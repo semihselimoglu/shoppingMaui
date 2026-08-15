@@ -54,6 +54,12 @@
     <Color x:Key="OnSecondaryFixedVariant">#852300</Color>
     <Color x:Key="Outline">#717A6D</Color>
     <Color x:Key="OutlineVariant">#C0C9BB</Color>
+    <Color x:Key="BorderSubtle">#E9E8E7</Color>
+    <Color x:Key="SurfaceSubtle">#FAF9F8</Color>
+    <Color x:Key="SuccessGreen">#2A6B2C</Color>
+    <Color x:Key="TertiaryWine">#6B1D3D</Color>
+    <Color x:Key="TertiaryFixed">#FFD9E2</Color>
+    <Color x:Key="CoralAlert">#FE6F42</Color>
 
     <Color x:Key="White">White</Color>
     <Color x:Key="Black">Black</Color>

@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+
 namespace ShoppingMaui.Data;
 
 public static class DbInitializer
@@ -5,5 +7,85 @@ public static class DbInitializer
     public static void EnsureCreated(AppDbContext db)
     {
         db.Database.EnsureCreated();
+        db.Database.ExecuteSqlRaw(
+            """
+            CREATE TABLE IF NOT EXISTS Users (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                FullName TEXT NOT NULL,
+                Phone TEXT NOT NULL,
+                Email TEXT NOT NULL,
+                Password TEXT NOT NULL,
+                IsAdmin INTEGER NOT NULL DEFAULT 0,
+                SelectedAddressId INTEGER NULL
+            );
+            CREATE TABLE IF NOT EXISTS Addresses (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                UserId INTEGER NOT NULL,
+                Title TEXT NOT NULL,
+                Detail TEXT NOT NULL,
+                IsDefault INTEGER NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS Orders (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                UserId INTEGER NOT NULL,
+                Number TEXT NOT NULL,
+                CreatedAt TEXT NOT NULL,
+                Summary TEXT NOT NULL,
+                Note TEXT NOT NULL,
+                PaymentMethod INTEGER NOT NULL,
+                AddressTitle TEXT NOT NULL,
+                AddressDetail TEXT NOT NULL,
+                CancelReason TEXT NOT NULL,
+                Subtotal TEXT NOT NULL,
+                DeliveryFee TEXT NOT NULL,
+                Discount TEXT NOT NULL,
+                Total TEXT NOT NULL,
+                Progress REAL NOT NULL,
+                Status INTEGER NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS OrderLines (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                OrderId INTEGER NOT NULL,
+                Name TEXT NOT NULL,
+                Quantity INTEGER NOT NULL,
+                Price TEXT NOT NULL,
+                ImageUrl TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS CartLines (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                UserId INTEGER NOT NULL,
+                ProductId TEXT NOT NULL,
+                Quantity INTEGER NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS Favorites (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                UserId INTEGER NOT NULL,
+                ProductId TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS Notifications (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                UserId INTEGER NOT NULL,
+                Kind INTEGER NOT NULL,
+                Title TEXT NOT NULL,
+                Message TEXT NOT NULL,
+                TimeText TEXT NOT NULL,
+                OrderNumber TEXT NULL,
+                IsRead INTEGER NOT NULL
+            );
+            """);
+
+        TryAddColumn(db, "ALTER TABLE Users ADD COLUMN IsAdmin INTEGER NOT NULL DEFAULT 0;");
+    }
+
+    private static void TryAddColumn(AppDbContext db, string sql)
+    {
+        try
+        {
+            db.Database.ExecuteSqlRaw(sql);
+        }
+        catch (Exception)
+        {
+            // Column already exists on databases created with the current schema.
+        }
     }
 }

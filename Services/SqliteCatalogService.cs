@@ -7,7 +7,6 @@ namespace ShoppingMaui.Services;
 public class SqliteCatalogService : ICatalogService
 {
     private readonly IDbContextFactory<AppDbContext> _dbFactory;
-    private readonly MockCatalogService _fallback = new();
 
     public SqliteCatalogService(IDbContextFactory<AppDbContext> dbFactory)
     {
@@ -16,7 +15,12 @@ public class SqliteCatalogService : ICatalogService
         DbInitializer.EnsureCreated(db);
     }
 
-    public PromoBanner GetBanner() => _fallback.GetBanner();
+    public PromoBanner GetBanner() => new()
+    {
+        Eyebrow = "Mahalle Market",
+        Title = "Taze ürünler kapına gelsin",
+        ImageUrl = string.Empty
+    };
 
     public IReadOnlyList<CategoryChip> GetChips()
     {
@@ -72,7 +76,12 @@ public class SqliteCatalogService : ICatalogService
             .ToList();
     }
 
-    public IReadOnlyList<Order> GetOrders() => _fallback.GetOrders();
+    public Product? GetProduct(string id)
+    {
+        using var db = _dbFactory.CreateDbContext();
+        var item = db.Products.AsNoTracking().FirstOrDefault(product => product.Id == id);
+        return item is null ? null : ToProduct(item);
+    }
 
     public IReadOnlyList<Product> GetCampaignProducts()
     {

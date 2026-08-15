@@ -19,6 +19,9 @@
         <VerticalStackLayout BackgroundColor="{StaticResource Surface}">
             <Grid Padding="20,12,20,8" ColumnDefinitions="*,Auto" ColumnSpacing="12">
                 <HorizontalStackLayout Spacing="8">
+                    <HorizontalStackLayout.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding OpenAddressesCommand}" />
+                    </HorizontalStackLayout.GestureRecognizers>
                     <Label Text="{x:Static helpers:MaterialIcons.Home}"
                            FontFamily="MaterialIcons"
                            FontSize="24"

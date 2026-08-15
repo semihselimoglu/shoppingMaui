@@ -10,23 +10,30 @@ namespace ShoppingMaui.ViewModels;
 public partial class OrdersViewModel : ObservableObject
 {
     private readonly OrderService _orders;
+    private readonly AddressService _addresses;
 
     [ObservableProperty]
     public partial bool IsActiveTab { get; set; } = true;
 
-    [ObservableProperty]
-    public partial string AddressLabel { get; set; } = "Ev";
-
-    [ObservableProperty]
-    public partial string AddressDetail { get; set; } = "Caferağa Mah. Moda Cd. N...";
+    public string AddressLabel => _addresses.Selected?.Title ?? "Adres ekle";
+    public string AddressDetail => _addresses.Selected?.Detail ?? "Teslimat için adres seçin";
 
     public ObservableCollection<Order> VisibleOrders { get; } = [];
     public bool IsEmpty => VisibleOrders.Count == 0;
 
-    public OrdersViewModel(OrderService orders)
+    public OrdersViewModel(OrderService orders, AddressService addresses)
     {
         _orders = orders;
+        _addresses = addresses;
         _orders.Orders.CollectionChanged += OnOrdersChanged;
+        _addresses.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(AddressService.Selected) or null)
+            {
+                OnPropertyChanged(nameof(AddressLabel));
+                OnPropertyChanged(nameof(AddressDetail));
+            }
+        };
         Refresh();
     }
 
@@ -40,6 +47,9 @@ public partial class OrdersViewModel : ObservableObject
 
     [RelayCommand]
     private void ShowPast() => IsActiveTab = false;
+
+    [RelayCommand]
+    private static Task OpenAddresses() => Shell.Current.GoToAsync("addresses?pick=1");
 
     [RelayCommand]
     private static Task OpenNotifications() => Shell.Current.GoToAsync("notifications");

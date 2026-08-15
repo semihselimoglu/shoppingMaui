@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:ShoppingMaui.Helpers"
+             xmlns:models="clr-namespace:ShoppingMaui.Models"
+             xmlns:vm="clr-namespace:ShoppingMaui.ViewModels"
+             x:Class="ShoppingMaui.Views.AddressesPage"
+             x:Name="Addresses"
+             x:DataType="vm:AddressesViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             BackgroundColor="{StaticResource Surface}">
+
+    <Grid RowDefinitions="Auto,*">
+        <Grid Padding="20,0"
+              HeightRequest="64"
+              ColumnDefinitions="40,*,40"
+              BackgroundColor="{StaticResource Surface}">
+            <BoxView Grid.ColumnSpan="3"
+                     HeightRequest="1"
+                     Color="{StaticResource SurfaceContainerHighest}"
+                     VerticalOptions="End" />
+
+            <Label Text="{x:Static helpers:MaterialIcons.ArrowBack}"
+                   FontFamily="MaterialIcons"
+                   FontSize="24"
+                   TextColor="{StaticResource OnSurface}"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center">
+                <Label.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding GoBackCommand}" />
+                </Label.GestureRecognizers>
+            </Label>
+
+            <Label Grid.Column="1"
+                   Text="{Binding PageTitle}"
+                   FontFamily="MontserratSemiBold"
+                   FontSize="20"
+                   TextColor="{StaticResource Primary}"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center" />
+
+            <Label Grid.Column="2"
+                   Text="{x:Static helpers:MaterialIcons.Add}"
+                   FontFamily="MaterialIcons"
+                   FontSize="24"
+                   TextColor="{StaticResource Primary}"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center">
+                <Label.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding AddCommand}" />
+                </Label.GestureRecognizers>
+            </Label>
+        </Grid>
+
+        <CollectionView Grid.Row="1"
+                        ItemsSource="{Binding Addresses}"
+                        IsVisible="{Binding HasItems}"
+                        SelectionMode="None"
+                        Margin="20,16">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="12" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:DeliveryAddress">
+                    <Border Padding="16"
+                            StrokeThickness="1.5"
+                            Stroke="{StaticResource SurfaceContainerHighest}"
+                            BackgroundColor="{StaticResource SurfaceContainerLowest}">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="16" />
+                        </Border.StrokeShape>
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                                <Setter Property="BackgroundColor" Value="#1A1B5E20" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding BindingContext.SelectCommand, Source={x:Reference Addresses}}"
+                                                  CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <VerticalStackLayout Spacing="6">
+                                <HorizontalStackLayout Spacing="8">
+                                    <Label Text="{Binding Title}"
+                                           FontFamily="Inter"
+                                           FontAttributes="Bold"
+                                           FontSize="16"
+                                           TextColor="{StaticResource OnSurface}"
+                                           VerticalOptions="Center" />
+                                    <Border Padding="8,2"
+                                            StrokeThickness="0"
+                                            BackgroundColor="#1A1B5E20"
+                                            IsVisible="{Binding IsDefault}"
+                                            VerticalOptions="Center">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="8" />
+                                        </Border.StrokeShape>
+                                        <Label Text="Varsayılan"
+                                               FontFamily="Inter"
+                                               FontAttributes="Bold"
+                                               FontSize="10"
+                                               TextColor="{StaticResource Primary}" />
+                                    </Border>
+                                </HorizontalStackLayout>
+                                <Label Text="{Binding Detail}"
+                                       FontFamily="Inter"
+                                       FontSize="14"
+                                       TextColor="{StaticResource OnSurfaceVariant}" />
+                            </VerticalStackLayout>
+
+                            <HorizontalStackLayout Grid.Column="1"
+                                                   Spacing="4"
+                                                   VerticalOptions="Center">
+                                <Label Text="{x:Static helpers:MaterialIcons.Edit}"
+                                       FontFamily="MaterialIcons"
+                                       FontSize="22"
+                                       TextColor="{StaticResource Outline}"
+                                       VerticalOptions="Center">
+                                    <Label.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding BindingContext.EditCommand, Source={x:Reference Addresses}}"
+                                                              CommandParameter="{Binding .}" />
+                                    </Label.GestureRecognizers>
+                                </Label>
+                                <Label Text="{x:Static helpers:MaterialIcons.Delete}"
+                                       FontFamily="MaterialIcons"
+                                       FontSize="22"
+                                       TextColor="{StaticResource Error}"
+                                       VerticalOptions="Center">
+                                    <Label.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding BindingContext.DeleteCommand, Source={x:Reference Addresses}}"
+                                                              CommandParameter="{Binding .}" />
+                                    </Label.GestureRecognizers>
+                                </Label>
+                            </HorizontalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <VerticalStackLayout Grid.Row="1"
+                             IsVisible="{Binding IsEmpty}"
+                             VerticalOptions="Center"
+                             HorizontalOptions="Center"
+                             Padding="32,0"
+                             Spacing="8">
+            <Label Text="{x:Static helpers:MaterialIcons.LocationOn}"
+                   FontFamily="MaterialIcons"
+                   FontSize="48"
+                   TextColor="{StaticResource Outline}"
+                   HorizontalOptions="Center" />
+            <Label Text="Kayıtlı adres yok"
+                   FontFamily="MontserratSemiBold"
+                   FontSize="20"
+                   TextColor="{StaticResource OnSurface}"
+                   HorizontalOptions="Center"
+                   HorizontalTextAlignment="Center" />
+            <Label Text="Teslimat için bir adres ekleyin."
+                   FontFamily="Inter"
+                   FontSize="14"
+                   TextColor="{StaticResource OnSurfaceVariant}"
+                   HorizontalOptions="Center"
+                   HorizontalTextAlignment="Center"
+                   Margin="0,0,0,8" />
+            <Border Padding="24,12"
+                    StrokeThickness="0"
+                    BackgroundColor="{StaticResource Primary}"
+                    HorizontalOptions="Center">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="24" />
+                </Border.StrokeShape>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding AddCommand}" />
+                </Border.GestureRecognizers>
+                <Label Text="Adres Ekle"
+                       FontFamily="Inter"
+                       FontAttributes="Bold"
+                       FontSize="12"
+                       TextColor="{StaticResource OnPrimary}"
+                       HorizontalOptions="Center" />
+            </Border>
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

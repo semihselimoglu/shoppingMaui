@@ -85,6 +85,12 @@
                                     <DataTrigger TargetType="Border" Binding="{Binding Kind}" Value="OrderPreparing">
                                         <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
                                     </DataTrigger>
+                                    <DataTrigger TargetType="Border" Binding="{Binding Kind}" Value="OrderReceived">
+                                        <Setter Property="BackgroundColor" Value="{StaticResource Secondary}" />
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Border" Binding="{Binding Kind}" Value="OrderDelivered">
+                                        <Setter Property="BackgroundColor" Value="{StaticResource SuccessGreen}" />
+                                    </DataTrigger>
                                 </Border.Triggers>
                             </Border>
 

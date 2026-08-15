@@ -64,6 +64,9 @@
                             <DataTrigger TargetType="Label" Binding="{Binding Order.Status}" Value="OnTheWay">
                                 <Setter Property="TextColor" Value="{StaticResource Secondary}" />
                             </DataTrigger>
+                            <DataTrigger TargetType="Label" Binding="{Binding Order.Status}" Value="New">
+                                <Setter Property="TextColor" Value="{StaticResource Secondary}" />
+                            </DataTrigger>
                             <DataTrigger TargetType="Label" Binding="{Binding Order.Status}" Value="Preparing">
                                 <Setter Property="TextColor" Value="{StaticResource Primary}" />
                             </DataTrigger>
@@ -196,6 +199,30 @@
                 </Border>
 
                 <Border Padding="12"
+                        IsVisible="{Binding Order.HasAddress}"
+                        StrokeThickness="0"
+                        BackgroundColor="{StaticResource SurfaceContainerLowest}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12" />
+                    </Border.StrokeShape>
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Teslimat Adresi"
+                               FontFamily="MontserratSemiBold"
+                               FontSize="16"
+                               TextColor="{StaticResource OnSurface}" />
+                        <Label Text="{Binding Order.AddressTitle}"
+                               FontFamily="Inter"
+                               FontAttributes="Bold"
+                               FontSize="14"
+                               TextColor="{StaticResource OnSurface}" />
+                        <Label Text="{Binding Order.AddressDetail}"
+                               FontFamily="Inter"
+                               FontSize="14"
+                               TextColor="{StaticResource OnSurfaceVariant}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Padding="12"
                         IsVisible="{Binding Order.HasNote}"
                         StrokeThickness="0"
                         BackgroundColor="{StaticResource SurfaceContainerLowest}">
@@ -232,6 +259,10 @@
                         <Grid ColumnDefinitions="*,Auto">
                             <Label Text="Teslimat Ücreti" FontFamily="Inter" FontSize="16" TextColor="{StaticResource OnSurfaceVariant}" />
                             <Label Grid.Column="1" Text="{Binding Order.DeliveryFeeText}" FontFamily="Inter" FontSize="16" TextColor="{StaticResource OnSurfaceVariant}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="Ödeme" FontFamily="Inter" FontSize="16" TextColor="{StaticResource OnSurfaceVariant}" />
+                            <Label Grid.Column="1" Text="{Binding Order.PaymentLabel}" FontFamily="Inter" FontSize="16" TextColor="{StaticResource OnSurfaceVariant}" />
                         </Grid>
                         <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding Order.HasDiscount}">
                             <Label Text="İndirim (Hoşgeldin)" FontFamily="Inter" FontSize="16" TextColor="{StaticResource Secondary}" />

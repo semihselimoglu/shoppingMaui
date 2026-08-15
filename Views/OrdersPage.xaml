@@ -25,6 +25,9 @@
                      VerticalOptions="End" />
 
             <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                <HorizontalStackLayout.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding OpenAddressesCommand}" />
+                </HorizontalStackLayout.GestureRecognizers>
                 <Label Text="{x:Static helpers:MaterialIcons.LocationOn}"
                        FontFamily="MaterialIcons"
                        FontSize="24"
@@ -183,6 +186,9 @@
                                             <RoundRectangle CornerRadius="4" />
                                         </Border.StrokeShape>
                                         <Border.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="New">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource SecondaryFixed}" />
+                                            </DataTrigger>
                                             <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="OnTheWay">
                                                 <Setter Property="BackgroundColor" Value="{StaticResource SecondaryFixed}" />
                                             </DataTrigger>
@@ -201,6 +207,9 @@
                                                FontAttributes="Bold"
                                                FontSize="12">
                                             <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding Status}" Value="New">
+                                                    <Setter Property="TextColor" Value="{StaticResource OnSecondaryFixedVariant}" />
+                                                </DataTrigger>
                                                 <DataTrigger TargetType="Label" Binding="{Binding Status}" Value="OnTheWay">
                                                     <Setter Property="TextColor" Value="{StaticResource OnSecondaryFixedVariant}" />
                                                 </DataTrigger>

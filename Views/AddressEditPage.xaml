@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:ShoppingMaui.Helpers"
+             xmlns:vm="clr-namespace:ShoppingMaui.ViewModels"
+             x:Class="ShoppingMaui.Views.AddressEditPage"
+             x:DataType="vm:AddressEditViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             BackgroundColor="{StaticResource Surface}">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Grid Padding="20,0"
+              HeightRequest="64"
+              ColumnDefinitions="40,*,40"
+              BackgroundColor="{StaticResource Surface}">
+            <BoxView Grid.ColumnSpan="3"
+                     HeightRequest="1"
+                     Color="{StaticResource SurfaceContainerHighest}"
+                     VerticalOptions="End" />
+
+            <Label Text="{x:Static helpers:MaterialIcons.ArrowBack}"
+                   FontFamily="MaterialIcons"
+                   FontSize="24"
+                   TextColor="{StaticResource OnSurface}"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center">
+                <Label.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding GoBackCommand}" />
+                </Label.GestureRecognizers>
+            </Label>
+
+            <Label Grid.Column="1"
+                   Text="{Binding PageTitle}"
+                   FontFamily="MontserratSemiBold"
+                   FontSize="20"
+                   TextColor="{StaticResource Primary}"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20,24" Spacing="16">
+                <Border Padding="16"
+                        StrokeThickness="0"
+                        BackgroundColor="{StaticResource SurfaceContainerLowest}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="16" />
+                    </Border.StrokeShape>
+                    <VerticalStackLayout Spacing="16">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Başlık"
+                                   FontFamily="Inter"
+                                   FontAttributes="Bold"
+                                   FontSize="12"
+                                   TextColor="{StaticResource Outline}" />
+                            <Entry Text="{Binding AddressTitle}"
+                                   Placeholder="Ev, İş, Yazlık..."
+                                   PlaceholderColor="{StaticResource Outline}"
+                                   FontFamily="Inter"
+                                   FontSize="16"
+                                   TextColor="{StaticResource OnSurface}"
+                                   BackgroundColor="{StaticResource SurfaceContainer}" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Açık Adres"
+                                   FontFamily="Inter"
+                                   FontAttributes="Bold"
+                                   FontSize="12"
+                                   TextColor="{StaticResource Outline}" />
+                            <Editor Text="{Binding AddressDetail}"
+                                    Placeholder="Mahalle, cadde, no, daire"
+                                    PlaceholderColor="{StaticResource Outline}"
+                                    FontFamily="Inter"
+                                    FontSize="16"
+                                    TextColor="{StaticResource OnSurface}"
+                                    BackgroundColor="{StaticResource SurfaceContainer}"
+                                    AutoSize="Disabled"
+                                    HeightRequest="96" />
+                        </VerticalStackLayout>
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="Varsayılan adres"
+                                   FontFamily="Inter"
+                                   FontSize="16"
+                                   TextColor="{StaticResource OnSurface}"
+                                   VerticalOptions="Center" />
+                            <Switch Grid.Column="1"
+                                    IsToggled="{Binding IsDefault}"
+                                    OnColor="{StaticResource Primary}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Grid Grid.Row="2" Padding="20,16">
+            <Border Padding="0,16"
+                    StrokeThickness="0"
+                    BackgroundColor="{StaticResource Primary}">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12" />
+                </Border.StrokeShape>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding SaveCommand}" />
+                </Border.GestureRecognizers>
+                <Label Text="Kaydet"
+                       FontFamily="MontserratSemiBold"
+                       FontSize="18"
+                       TextColor="{StaticResource OnPrimary}"
+                       HorizontalOptions="Center" />
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>

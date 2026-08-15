@@ -9,5 +9,6 @@ public class OrderLine
 
     public string PriceText => $"₺{Price:0.00}";
     public string QuantityText => $"{Quantity} adet";
+    public string QuantityPriceText => $"{Quantity} adet x {PriceText}";
     public string LineTotalText => $"₺{Price * Quantity:0.00}";
 }

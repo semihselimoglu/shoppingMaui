@@ -11,6 +11,13 @@ public class AppDbContext : DbContext
 
     public DbSet<CategoryEntity> Categories => Set<CategoryEntity>();
     public DbSet<ProductEntity> Products => Set<ProductEntity>();
+    public DbSet<UserEntity> Users => Set<UserEntity>();
+    public DbSet<AddressEntity> Addresses => Set<AddressEntity>();
+    public DbSet<OrderEntity> Orders => Set<OrderEntity>();
+    public DbSet<OrderLineEntity> OrderLines => Set<OrderLineEntity>();
+    public DbSet<CartLineEntity> CartLines => Set<CartLineEntity>();
+    public DbSet<FavoriteEntity> Favorites => Set<FavoriteEntity>();
+    public DbSet<NotificationEntity> Notifications => Set<NotificationEntity>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -28,6 +35,57 @@ public class AppDbContext : DbContext
                 .WithMany()
                 .HasForeignKey(item => item.CategoryId)
                 .OnDelete(DeleteBehavior.SetNull);
+        });
+        modelBuilder.Entity<UserEntity>(entity =>
+        {
+            entity.ToTable("Users");
+            entity.HasKey(item => item.Id);
+            entity.Property(item => item.Id).ValueGeneratedOnAdd();
+        });
+        modelBuilder.Entity<AddressEntity>(entity =>
+        {
+            entity.ToTable("Addresses");
+            entity.HasKey(item => item.Id);
+            entity.Property(item => item.Id).ValueGeneratedOnAdd();
+        });
+        modelBuilder.Entity<OrderEntity>(entity =>
+        {
+            entity.ToTable("Orders");
+            entity.HasKey(item => item.Id);
+            entity.Property(item => item.Id).ValueGeneratedOnAdd();
+            entity.Property(item => item.Subtotal).HasPrecision(18, 2);
+            entity.Property(item => item.DeliveryFee).HasPrecision(18, 2);
+            entity.Property(item => item.Discount).HasPrecision(18, 2);
+            entity.Property(item => item.Total).HasPrecision(18, 2);
+            entity.HasMany(item => item.Lines)
+                .WithOne()
+                .HasForeignKey(item => item.OrderId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<OrderLineEntity>(entity =>
+        {
+            entity.ToTable("OrderLines");
+            entity.HasKey(item => item.Id);
+            entity.Property(item => item.Id).ValueGeneratedOnAdd();
+            entity.Property(item => item.Price).HasPrecision(18, 2);
+        });
+        modelBuilder.Entity<CartLineEntity>(entity =>
+        {
+            entity.ToTable("CartLines");
+            entity.HasKey(item => item.Id);
+            entity.Property(item => item.Id).ValueGeneratedOnAdd();
+        });
+        modelBuilder.Entity<FavoriteEntity>(entity =>
+        {
+            entity.ToTable("Favorites");
+            entity.HasKey(item => item.Id);
+            entity.Property(item => item.Id).ValueGeneratedOnAdd();
+        });
+        modelBuilder.Entity<NotificationEntity>(entity =>
+        {
+            entity.ToTable("Notifications");
+            entity.HasKey(item => item.Id);
+            entity.Property(item => item.Id).ValueGeneratedOnAdd();
         });
     }
 }

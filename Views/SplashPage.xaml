@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:ShoppingMaui.Helpers"
+             xmlns:vm="clr-namespace:ShoppingMaui.ViewModels"
+             x:Class="ShoppingMaui.Views.SplashPage"
+             x:DataType="vm:SplashViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             BackgroundColor="{StaticResource Surface}">
+
+    <VerticalStackLayout VerticalOptions="Center"
+                         HorizontalOptions="Center"
+                         Padding="20"
+                         Spacing="8">
+        <Border WidthRequest="128"
+                HeightRequest="128"
+                StrokeThickness="0"
+                BackgroundColor="{StaticResource PrimaryContainer}"
+                HorizontalOptions="Center"
+                Margin="0,0,0,16">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="32" />
+            </Border.StrokeShape>
+            <Label Text="{x:Static helpers:MaterialIcons.Store}"
+                   FontFamily="MaterialIcons"
+                   FontSize="64"
+                   TextColor="{StaticResource OnPrimaryContainer}"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center" />
+        </Border>
+
+        <Label Text="MAHALLE&#x0a;MARKET"
+               FontFamily="MontserratBold"
+               FontSize="32"
+               TextColor="{StaticResource Primary}"
+               HorizontalTextAlignment="Center"
+               HorizontalOptions="Center" />
+
+        <Label Text="Kapına hızlı market"
+               FontFamily="Inter"
+               FontSize="16"
+               TextColor="{StaticResource OnSurfaceVariant}"
+               HorizontalTextAlignment="Center"
+               HorizontalOptions="Center"
+               Margin="0,4,0,24" />
+
+        <VerticalStackLayout IsVisible="{Binding IsPreparing}"
+                             Spacing="8"
+                             HorizontalOptions="Center">
+            <ActivityIndicator IsRunning="True"
+                               Color="{StaticResource Primary}"
+                               WidthRequest="32"
+                               HeightRequest="32"
+                               HorizontalOptions="Center" />
+            <Label Text="Hazırlanıyor..."
+                   FontFamily="MontserratSemiBold"
+                   FontSize="20"
+                   TextColor="{StaticResource OnSurface}"
+                   HorizontalOptions="Center" />
+            <Label Text="Ürünler yükleniyor"
+                   FontFamily="Inter"
+                   FontSize="14"
+                   TextColor="{StaticResource OnSurfaceVariant}"
+                   HorizontalOptions="Center" />
+        </VerticalStackLayout>
+    </VerticalStackLayout>
+</ContentPage>

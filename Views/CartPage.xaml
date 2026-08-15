@@ -24,6 +24,9 @@
                      VerticalOptions="End" />
 
             <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                <HorizontalStackLayout.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding OpenAddressesCommand}" />
+                </HorizontalStackLayout.GestureRecognizers>
                 <Label Text="{x:Static helpers:MaterialIcons.LocationOn}"
                        FontFamily="MaterialIcons"
                        FontSize="24"
@@ -178,6 +181,123 @@
                                 BackgroundColor="{StaticResource SurfaceContainer}"
                                 AutoSize="Disabled"
                                 HeightRequest="72" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Padding="12"
+                        StrokeThickness="0"
+                        BackgroundColor="{StaticResource SurfaceContainerLowest}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12" />
+                    </Border.StrokeShape>
+                    <Border.Shadow>
+                        <Shadow Brush="#1B5E20" Opacity="0.04" Radius="12" Offset="0,4" />
+                    </Border.Shadow>
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Ödeme Yöntemi"
+                               FontFamily="MontserratSemiBold"
+                               FontSize="20"
+                               TextColor="{StaticResource OnSurface}" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <Border StrokeThickness="1.5"
+                                    Stroke="{StaticResource SurfaceContainerHighest}"
+                                    BackgroundColor="{StaticResource SurfaceContainerLowest}"
+                                    Padding="12,14">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="12" />
+                                </Border.StrokeShape>
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsPosSelected}" Value="True">
+                                        <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                                        <Setter Property="BackgroundColor" Value="#1A1B5E20" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SelectPaymentCommand}"
+                                                          CommandParameter="pos" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                                    <Label Text="{x:Static helpers:MaterialIcons.CreditCard}"
+                                           FontFamily="MaterialIcons"
+                                           FontSize="24"
+                                           HorizontalOptions="Center">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsPosSelected}" Value="True">
+                                                <Setter Property="TextColor" Value="{StaticResource Primary}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsPosSelected}" Value="False">
+                                                <Setter Property="TextColor" Value="{StaticResource Outline}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                    <Label Text="Kapıda POS"
+                                           FontFamily="Inter"
+                                           FontAttributes="Bold"
+                                           FontSize="13"
+                                           HorizontalOptions="Center"
+                                           HorizontalTextAlignment="Center">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsPosSelected}" Value="True">
+                                                <Setter Property="TextColor" Value="{StaticResource Primary}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsPosSelected}" Value="False">
+                                                <Setter Property="TextColor" Value="{StaticResource OnSurface}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <Border Grid.Column="1"
+                                    StrokeThickness="1.5"
+                                    Stroke="{StaticResource SurfaceContainerHighest}"
+                                    BackgroundColor="{StaticResource SurfaceContainerLowest}"
+                                    Padding="12,14">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="12" />
+                                </Border.StrokeShape>
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsCashSelected}" Value="True">
+                                        <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                                        <Setter Property="BackgroundColor" Value="#1A1B5E20" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SelectPaymentCommand}"
+                                                          CommandParameter="cash" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                                    <Label Text="{x:Static helpers:MaterialIcons.Payments}"
+                                           FontFamily="MaterialIcons"
+                                           FontSize="24"
+                                           HorizontalOptions="Center">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsCashSelected}" Value="True">
+                                                <Setter Property="TextColor" Value="{StaticResource Primary}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsCashSelected}" Value="False">
+                                                <Setter Property="TextColor" Value="{StaticResource Outline}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                    <Label Text="Nakit"
+                                           FontFamily="Inter"
+                                           FontAttributes="Bold"
+                                           FontSize="13"
+                                           HorizontalOptions="Center"
+                                           HorizontalTextAlignment="Center">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsCashSelected}" Value="True">
+                                                <Setter Property="TextColor" Value="{StaticResource Primary}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsCashSelected}" Value="False">
+                                                <Setter Property="TextColor" Value="{StaticResource OnSurface}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </VerticalStackLayout>
+                            </Border>
+                        </Grid>
                     </VerticalStackLayout>
                 </Border>
 

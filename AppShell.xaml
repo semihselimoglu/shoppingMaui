@@ -9,6 +9,15 @@
     Shell.NavBarIsVisible="False"
     Shell.TabBarIsVisible="False">
 
+    <ShellContent Route="splash"
+                  ContentTemplate="{DataTemplate views:SplashPage}" />
+    <ShellContent Route="login"
+                  ContentTemplate="{DataTemplate views:LoginPage}" />
+    <ShellContent Route="register"
+                  ContentTemplate="{DataTemplate views:RegisterPage}" />
+    <ShellContent Route="admin-orders"
+                  ContentTemplate="{DataTemplate views:AdminOrdersPage}" />
+
     <TabBar>
         <Tab Title="Anasayfa">
             <ShellContent ContentTemplate="{DataTemplate views:HomePage}" Route="home" />

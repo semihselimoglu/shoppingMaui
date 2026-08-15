@@ -10,10 +10,10 @@ public partial class HomeViewModel : ObservableObject
 {
     private readonly ICatalogService _catalog;
     private readonly CartService _cart;
+    private readonly AddressService _addresses;
     private readonly NotificationService _notifications;
 
-    [ObservableProperty]
-    public partial string DeliveryAddress { get; set; } = "Ev • Caferağa Mah. Moda Cd. No:12";
+    public string DeliveryAddress => _addresses.Selected?.Summary ?? "Adres ekle";
 
     public int NotificationCount => _notifications.UnreadCount;
 
@@ -27,11 +27,17 @@ public partial class HomeViewModel : ObservableObject
     public ObservableCollection<Category> Categories { get; } = [];
     public ObservableCollection<Product> FrequentProducts { get; } = [];
 
-    public HomeViewModel(ICatalogService catalog, CartService cart, NotificationService notifications)
+    public HomeViewModel(ICatalogService catalog, CartService cart, AddressService addresses, NotificationService notifications)
     {
         _catalog = catalog;
         _cart = cart;
+        _addresses = addresses;
         _notifications = notifications;
+        _addresses.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(AddressService.Selected) or null)
+                OnPropertyChanged(nameof(DeliveryAddress));
+        };
         _notifications.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(NotificationService.UnreadCount))
@@ -88,6 +94,9 @@ public partial class HomeViewModel : ObservableObject
         var query = Uri.EscapeDataString(SearchText.Trim());
         return Shell.Current.GoToAsync($"category?title={Uri.EscapeDataString("Arama")}&q={query}");
     }
+
+    [RelayCommand]
+    private static Task OpenAddresses() => Shell.Current.GoToAsync("addresses?pick=1");
 
     [RelayCommand]
     private static Task OpenNotifications() => Shell.Current.GoToAsync("notifications");

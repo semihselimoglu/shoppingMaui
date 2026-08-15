@@ -10,15 +10,19 @@ public partial class CartViewModel : ObservableObject
 {
     private readonly CartService _cart;
     private readonly OrderService _orders;
+    private readonly AddressService _addresses;
 
-    [ObservableProperty]
-    public partial string AddressLabel { get; set; } = "Ev";
-
-    [ObservableProperty]
-    public partial string AddressDetail { get; set; } = "Caferağa Mah. Moda Cd. N...";
+    public string AddressLabel => _addresses.Selected?.Title ?? "Adres ekle";
+    public string AddressDetail => _addresses.Selected?.Detail ?? "Teslimat için adres seçin";
 
     [ObservableProperty]
     public partial string OrderNote { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial PaymentMethod PaymentMethod { get; set; } = PaymentMethod.Cash;
+
+    public bool IsCashSelected => PaymentMethod == PaymentMethod.Cash;
+    public bool IsPosSelected => PaymentMethod == PaymentMethod.PosOnDelivery;
 
     public ObservableCollection<CartLine> Lines => _cart.Lines;
     public bool HasItems => _cart.HasItems;
@@ -30,12 +34,19 @@ public partial class CartViewModel : ObservableObject
     public string TotalText => $"₺{_cart.Total:0.00}";
     public string CheckoutButtonText => $"Siparişi Tamamla  •  {TotalText}";
 
-    public CartViewModel(CartService cart, OrderService orders)
+    public CartViewModel(CartService cart, OrderService orders, AddressService addresses)
     {
         _cart = cart;
         _orders = orders;
+        _addresses = addresses;
         _cart.PropertyChanged += (_, _) => Refresh();
         Lines.CollectionChanged += (_, _) => Refresh();
+        _addresses.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(AddressService.Selected) or null)
+                RefreshAddress();
+        };
+        RefreshAddress();
     }
 
     [RelayCommand]
@@ -59,6 +70,13 @@ public partial class CartViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(HasItems))]
     private async Task Checkout()
     {
+        if (_addresses.Selected is null)
+        {
+            await Shell.Current.DisplayAlert("Adres", "Sipariş vermek için bir teslimat adresi seçin.", "Tamam");
+            await Shell.Current.GoToAsync("addresses?pick=1");
+            return;
+        }
+
         var note = string.IsNullOrWhiteSpace(OrderNote)
             ? string.Empty
             : $"\nNot: {OrderNote.Trim()}";
@@ -66,6 +84,9 @@ public partial class CartViewModel : ObservableObject
         var order = _orders.Place(
             Lines.ToList(),
             OrderNote,
+            PaymentMethod,
+            _addresses.Selected.Title,
+            _addresses.Selected.Detail,
             _cart.Subtotal,
             _cart.DeliveryFee,
             _cart.Discount,
@@ -76,11 +97,22 @@ public partial class CartViewModel : ObservableObject
 
         await Shell.Current.DisplayAlert(
             "Sipariş alındı",
-            $"Sipariş #{order.Number} hazırlanmaya başladı.{note}\nToplam: {order.TotalText}",
+            $"Sipariş #{order.Number} hazırlanmaya başladı.{note}\nAdres: {order.AddressText}\nÖdeme: {order.PaymentLabel}\nToplam: {order.TotalText}",
             "Tamam");
 
         await Shell.Current.GoToAsync("//orders");
     }
+
+    [RelayCommand]
+    private void SelectPayment(string? method)
+    {
+        PaymentMethod = method == "pos"
+            ? PaymentMethod.PosOnDelivery
+            : PaymentMethod.Cash;
+    }
+
+    [RelayCommand]
+    private static Task OpenAddresses() => Shell.Current.GoToAsync("addresses?pick=1");
 
     [RelayCommand]
     private static Task StartShopping() => Shell.Current.GoToAsync("//home");
@@ -99,5 +131,17 @@ public partial class CartViewModel : ObservableObject
         OnPropertyChanged(nameof(TotalText));
         OnPropertyChanged(nameof(CheckoutButtonText));
         CheckoutCommand.NotifyCanExecuteChanged();
+    }
+
+    private void RefreshAddress()
+    {
+        OnPropertyChanged(nameof(AddressLabel));
+        OnPropertyChanged(nameof(AddressDetail));
+    }
+
+    partial void OnPaymentMethodChanged(PaymentMethod value)
+    {
+        OnPropertyChanged(nameof(IsCashSelected));
+        OnPropertyChanged(nameof(IsPosSelected));
     }
 }

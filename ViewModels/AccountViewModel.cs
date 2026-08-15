@@ -3,14 +3,17 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ShoppingMaui.Helpers;
 using ShoppingMaui.Models;
+using ShoppingMaui.Services;
 
 namespace ShoppingMaui.ViewModels;
 
 public partial class AccountViewModel : ObservableObject
 {
-    public string Initials { get; } = "AY";
-    public string FullName { get; } = "Ahmet Yılmaz";
-    public string Phone { get; } = "+90 532 123 45 67";
+    private readonly AuthService _auth;
+
+    public string Initials => _auth.Initials;
+    public string FullName => _auth.FullName;
+    public string Phone => _auth.Phone;
     public string AppVersion { get; } = "v1.2.4 (Build 402)";
 
     public ObservableCollection<AccountMenuItem> MenuItems { get; } =
@@ -30,6 +33,20 @@ public partial class AccountViewModel : ObservableObject
         }
     ];
 
+    public AccountViewModel(AuthService auth)
+    {
+        _auth = auth;
+        _auth.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(AuthService.FullName) or nameof(AuthService.Phone) or nameof(AuthService.IsLoggedIn) or null)
+            {
+                OnPropertyChanged(nameof(Initials));
+                OnPropertyChanged(nameof(FullName));
+                OnPropertyChanged(nameof(Phone));
+            }
+        };
+    }
+
     [RelayCommand]
     private async Task OpenItem(AccountMenuItem? item)
     {
@@ -44,9 +61,23 @@ public partial class AccountViewModel : ObservableObject
                 "Çıkış Yap",
                 "Vazgeç");
 
-            if (confirmed)
-                await Shell.Current.DisplayAlert("Çıkış", "Giriş ekranı sonraki adımda eklenecek.", "Tamam");
+            if (!confirmed)
+                return;
 
+            _auth.Logout();
+            await Shell.Current.GoToAsync("//login");
+            return;
+        }
+
+        if (item.Key == "addresses")
+        {
+            await Shell.Current.GoToAsync("addresses");
+            return;
+        }
+
+        if (item.Key == "notifications")
+        {
+            await Shell.Current.GoToAsync("notifications");
             return;
         }
 

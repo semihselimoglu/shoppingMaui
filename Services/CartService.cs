@@ -1,5 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Microsoft.EntityFrameworkCore;
+using ShoppingMaui.Data;
 using ShoppingMaui.Models;
 
 namespace ShoppingMaui.Services;
@@ -8,6 +10,11 @@ public partial class CartService : ObservableObject
 {
     public const decimal DeliveryFeeAmount = 29m;
     public const decimal WelcomeDiscountAmount = 20m;
+
+    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly AuthService _auth;
+    private readonly ICatalogService _catalog;
+    private bool _suppressPersist;
 
     public ObservableCollection<CartLine> Lines { get; } = [];
 
@@ -19,6 +26,19 @@ public partial class CartService : ObservableObject
     public decimal Discount => Lines.Count == 0 ? 0 : WelcomeDiscountAmount;
     public decimal Total => Math.Max(0, Subtotal + DeliveryFee - Discount);
     public bool HasItems => Lines.Count > 0;
+
+    public CartService(IDbContextFactory<AppDbContext> dbFactory, AuthService auth, ICatalogService catalog)
+    {
+        _dbFactory = dbFactory;
+        _auth = auth;
+        _catalog = catalog;
+        _auth.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(AuthService.UserId) or null)
+                Load();
+        };
+        Load();
+    }
 
     public int GetQuantity(string productId) =>
         Lines.FirstOrDefault(line => line.Product.Id == productId)?.Quantity ?? 0;
@@ -66,6 +86,33 @@ public partial class CartService : ObservableObject
         Recalculate();
     }
 
+    private void Load()
+    {
+        _suppressPersist = true;
+        Lines.Clear();
+
+        if (_auth.UserId is int userId)
+        {
+            using var db = _dbFactory.CreateDbContext();
+            var rows = db.CartLines
+                .AsNoTracking()
+                .Where(item => item.UserId == userId)
+                .ToList();
+
+            foreach (var row in rows)
+            {
+                var product = _catalog.GetProduct(row.ProductId);
+                if (product is null)
+                    continue;
+
+                Lines.Add(new CartLine { Product = product, Quantity = row.Quantity });
+            }
+        }
+
+        Recalculate();
+        _suppressPersist = false;
+    }
+
     private void Recalculate()
     {
         Count = Lines.Sum(line => line.Quantity);
@@ -74,5 +121,26 @@ public partial class CartService : ObservableObject
         OnPropertyChanged(nameof(Discount));
         OnPropertyChanged(nameof(Total));
         OnPropertyChanged(nameof(HasItems));
+        Persist();
+    }
+
+    private void Persist()
+    {
+        if (_suppressPersist || _auth.UserId is not int userId)
+            return;
+
+        using var db = _dbFactory.CreateDbContext();
+        db.CartLines.RemoveRange(db.CartLines.Where(item => item.UserId == userId));
+        foreach (var line in Lines)
+        {
+            db.CartLines.Add(new CartLineEntity
+            {
+                UserId = userId,
+                ProductId = line.Product.Id,
+                Quantity = line.Quantity
+            });
+        }
+
+        db.SaveChanges();
     }
 }

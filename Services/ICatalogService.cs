@@ -12,5 +12,5 @@ public interface ICatalogService
     IReadOnlyList<Product> GetFavoriteProducts();
     IReadOnlyList<Product> GetProductsByCategory(int categoryId);
     IReadOnlyList<Product> SearchProducts(string query);
-    IReadOnlyList<Order> GetOrders();
+    Product? GetProduct(string id);
 }

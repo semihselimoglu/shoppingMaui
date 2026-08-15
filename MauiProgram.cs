@@ -30,10 +30,18 @@ public static class MauiProgram
         builder.Services.AddDbContextFactory<AppDbContext>(options =>
             options.UseSqlite($"Data Source={dbPath}"));
         builder.Services.AddSingleton<ICatalogService, SqliteCatalogService>();
+        builder.Services.AddSingleton<AuthService>();
         builder.Services.AddSingleton<CartService>();
+        builder.Services.AddSingleton<AddressService>();
         builder.Services.AddSingleton<NotificationService>();
         builder.Services.AddSingleton<OrderService>();
         builder.Services.AddSingleton<FavoritesService>();
+        builder.Services.AddTransient<SplashViewModel>();
+        builder.Services.AddTransient<SplashPage>();
+        builder.Services.AddTransient<LoginViewModel>();
+        builder.Services.AddTransient<LoginPage>();
+        builder.Services.AddTransient<RegisterViewModel>();
+        builder.Services.AddTransient<RegisterPage>();
         builder.Services.AddTransient<HomeViewModel>();
         builder.Services.AddTransient<HomePage>();
         builder.Services.AddTransient<FavoritesViewModel>();
@@ -50,6 +58,12 @@ public static class MauiProgram
         builder.Services.AddTransient<OrderDetailPage>();
         builder.Services.AddTransient<NotificationsViewModel>();
         builder.Services.AddTransient<NotificationsPage>();
+        builder.Services.AddTransient<AddressesViewModel>();
+        builder.Services.AddTransient<AddressesPage>();
+        builder.Services.AddTransient<AddressEditViewModel>();
+        builder.Services.AddTransient<AddressEditPage>();
+        builder.Services.AddTransient<AdminOrdersViewModel>();
+        builder.Services.AddTransient<AdminOrdersPage>();
 
 #if DEBUG
         builder.Logging.AddDebug();
