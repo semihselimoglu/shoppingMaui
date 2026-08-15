@@ -1,0 +1,183 @@
+<!DOCTYPE html><html class="light" lang="tr"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Mahalle Market - Giriş</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=Montserrat:wght@600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-tertiary-container": "#e2bdb0",
+                      "primary-fixed": "#acf4a4",
+                      "surface": "#faf9f8",
+                      "surface-container-highest": "#e3e2e1",
+                      "on-surface-variant": "#41493e",
+                      "on-secondary-container": "#631800",
+                      "on-primary-fixed": "#002203",
+                      "surface-container-high": "#e9e8e7",
+                      "surface-variant": "#e3e2e1",
+                      "on-primary-container": "#90d689",
+                      "surface-container-low": "#f4f3f2",
+                      "surface-container": "#eeeeed",
+                      "surface-container-lowest": "#ffffff",
+                      "primary": "#00450d",
+                      "secondary-fixed-dim": "#ffb59f",
+                      "on-tertiary-fixed-variant": "#5b4137",
+                      "outline-variant": "#c0c9bb",
+                      "on-surface": "#1a1c1c",
+                      "on-secondary": "#ffffff",
+                      "tertiary-container": "#674b41",
+                      "inverse-primary": "#91d78a",
+                      "surface-bright": "#faf9f8",
+                      "tertiary-fixed-dim": "#e4beb2",
+                      "on-primary-fixed-variant": "#0c5216",
+                      "secondary-fixed": "#ffdbd0",
+                      "on-tertiary-fixed": "#2b160f",
+                      "on-secondary-fixed": "#3a0a00",
+                      "primary-fixed-dim": "#91d78a",
+                      "on-tertiary": "#ffffff",
+                      "surface-tint": "#2a6b2c",
+                      "on-error-container": "#93000a",
+                      "background": "#faf9f8",
+                      "tertiary-fixed": "#ffdbce",
+                      "primary-container": "#1b5e20",
+                      "inverse-surface": "#2f3130",
+                      "surface-dim": "#dadad9",
+                      "error-container": "#ffdad6",
+                      "on-primary": "#ffffff",
+                      "secondary": "#ac3509",
+                      "on-error": "#ffffff",
+                      "outline": "#717a6d",
+                      "on-background": "#1a1c1c",
+                      "inverse-on-surface": "#f1f0f0",
+                      "secondary-container": "#fe6f42",
+                      "tertiary": "#4d352b",
+                      "on-secondary-fixed-variant": "#852300",
+                      "error": "#ba1a1a"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "base": "8px",
+                      "stack-sm": "4px",
+                      "stack-md": "12px",
+                      "gutter-grid": "16px",
+                      "margin-page": "20px",
+                      "stack-lg": "24px"
+              },
+              "fontFamily": {
+                      "body-md": ["Inter"],
+                      "price-display": ["Montserrat"],
+                      "body-lg": ["Inter"],
+                      "headline-md": ["Montserrat"],
+                      "display-lg": ["Montserrat"],
+                      "label-bold": ["Inter"],
+                      "headline-sm": ["Montserrat"]
+              },
+              "fontSize": {
+                      "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                      "price-display": ["18px", {"lineHeight": "24px", "fontWeight": "700"}],
+                      "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                      "display-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "label-bold": ["12px", {"lineHeight": "16px", "fontWeight": "700"}],
+                      "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}]
+              }
+            }
+          }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined.fill {
+            font-variation-settings: 'FILL' 1;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-md min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="docked full-width top-0 bg-background dark:bg-background flat no shadows">
+<div class="flex items-center justify-between px-margin-page h-16 w-full">
+<button aria-label="Geri" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-low dark:hover:bg-surface-container-low transition-colors duration-200 text-primary dark:text-primary-fixed">
+<span class="material-symbols-outlined" data-icon="arrow_back">arrow_back</span>
+</button>
+<h1 class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed flex-1 text-center pr-10">Mahalle Market</h1>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 flex flex-col px-margin-page pt-8 pb-12 w-full max-w-md mx-auto">
+<div class="mb-stack-lg text-center">
+<div class="w-24 h-24 mx-auto mb-stack-md rounded-2xl bg-surface-container-low flex items-center justify-center shadow-[0_4px_12px_rgba(27,94,32,0.04)]">
+<span class="material-symbols-outlined text-4xl text-primary-container fill" data-icon="storefront" data-weight="fill">storefront</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Tekrar Hoş Geldiniz</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-stack-sm">Alışverişe başlamak için giriş yapın.</p>
+</div>
+<!-- Error Message -->
+<div class="bg-error-container text-on-error-container p-stack-md rounded-lg flex items-center gap-stack-sm mb-stack-lg">
+<span class="material-symbols-outlined text-error" data-icon="error">error</span>
+<span class="font-body-md text-body-md text-error">Telefon veya şifre hatalı. Lütfen tekrar deneyin.</span>
+</div>
+<form class="flex flex-col gap-stack-lg" onsubmit="event.preventDefault();">
+<!-- Phone Input -->
+<div class="flex flex-col gap-stack-sm">
+<label class="font-label-bold text-label-bold text-on-surface" for="phone">Telefon Numarası</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-error" data-icon="phone_iphone">phone_iphone</span>
+<input class="w-full pl-12 pr-4 py-3 bg-surface-container-lowest border border-error rounded-xl font-body-lg text-body-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-error focus:border-transparent transition-all" id="phone" placeholder="05XX XXX XX XX" type="tel" value="0532 123 45 67">
+</div>
+</div>
+<!-- Password Input -->
+<div class="flex flex-col gap-stack-sm">
+<div class="flex justify-between items-center">
+<label class="font-label-bold text-label-bold text-on-surface" for="password">Şifre</label>
+<a class="font-label-bold text-label-bold text-primary hover:underline" href="#">Şifremi Unuttum</a>
+</div>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-error" data-icon="lock">lock</span>
+<input class="w-full pl-12 pr-12 py-3 bg-surface-container-lowest border border-error rounded-xl font-body-lg text-body-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-error focus:border-transparent transition-all" id="password" placeholder="Şifrenizi girin" type="password" value="********">
+<button class="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface" type="button">
+<span class="material-symbols-outlined" data-icon="visibility_off">visibility_off</span>
+</button>
+</div>
+</div>
+<!-- Submit Button -->
+<button class="w-full bg-primary-container text-on-primary py-4 rounded-xl font-headline-sm text-headline-sm flex items-center justify-center gap-2 mt-stack-md hover:bg-primary transition-colors" type="submit">
+                Giriş Yap
+            </button>
+</form>
+<!-- Divider -->
+<div class="flex items-center gap-4 my-stack-lg">
+<div class="flex-1 h-px bg-surface-container-highest"></div>
+<span class="font-body-md text-body-md text-on-surface-variant">veya</span>
+<div class="flex-1 h-px bg-surface-container-highest"></div>
+</div>
+<!-- Google Login -->
+<button class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface py-4 rounded-xl font-body-lg text-body-lg flex items-center justify-center gap-3 hover:bg-surface-container-low transition-colors" type="button">
+<img class="w-6 h-6 object-contain" data-alt="A clean, minimalist 24x24 pixel icon representing the Google 'G' logo, colorful on a transparent background, following flat modern design standards." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAibbad4t7qqtYFsOd6DkwKAZNvKhg_-MV9B_2Nj2NQht_TobJ7cdlN9elY25iaekBXFRu2zpNnGRKnWQtKzTWCwsdgSljNis9R40mcI7GKoh80toqvk5VnU_-HglHrDX8KoVN0lOwVR0HkdC_s9-HIm9KVhsn58vPieldQl5v21qCUn882Y0cf__okJ4aNPhLph1yZRZ0h0p1q2Z7cOHbL5esDn26aUJ8Aab9moTTEfN5XkEpijVdb">
+            Google ile devam et
+        </button>
+<!-- Sign Up Link -->
+<div class="mt-auto pt-stack-lg text-center">
+<p class="font-body-md text-body-md text-on-surface-variant">
+                Hesabın yok mu? <a class="font-label-bold text-label-bold text-primary hover:underline" href="#">Kayıt ol</a>
+</p>
+</div>
+</main>
+</body></html>

@@ -1,0 +1,64 @@
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using ShoppingMaui.Models;
+using ShoppingMaui.Services;
+
+namespace ShoppingMaui.ViewModels;
+
+public partial class OrdersViewModel : ObservableObject
+{
+    private readonly OrderService _orders;
+
+    [ObservableProperty]
+    public partial bool IsActiveTab { get; set; } = true;
+
+    [ObservableProperty]
+    public partial string AddressLabel { get; set; } = "Ev";
+
+    [ObservableProperty]
+    public partial string AddressDetail { get; set; } = "Caferağa Mah. Moda Cd. N...";
+
+    public ObservableCollection<Order> VisibleOrders { get; } = [];
+    public bool IsEmpty => VisibleOrders.Count == 0;
+
+    public OrdersViewModel(OrderService orders)
+    {
+        _orders = orders;
+        _orders.Orders.CollectionChanged += OnOrdersChanged;
+        Refresh();
+    }
+
+    private void OnOrdersChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
+        MainThread.BeginInvokeOnMainThread(Refresh);
+
+    partial void OnIsActiveTabChanged(bool value) => Refresh();
+
+    [RelayCommand]
+    private void ShowActive() => IsActiveTab = true;
+
+    [RelayCommand]
+    private void ShowPast() => IsActiveTab = false;
+
+    [RelayCommand]
+    private static Task OpenNotifications() => Shell.Current.GoToAsync("notifications");
+
+    [RelayCommand]
+    private static Task OpenDetail(Order? order)
+    {
+        if (order is null)
+            return Task.CompletedTask;
+
+        return Shell.Current.GoToAsync($"order?number={Uri.EscapeDataString(order.Number)}");
+    }
+
+    private void Refresh()
+    {
+        VisibleOrders.Clear();
+        foreach (var order in _orders.Orders.Where(item => item.IsActive == IsActiveTab))
+            VisibleOrders.Add(order);
+
+        OnPropertyChanged(nameof(IsEmpty));
+    }
+}

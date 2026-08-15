@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ShoppingMaui.Controls"
+             xmlns:helpers="clr-namespace:ShoppingMaui.Helpers"
+             xmlns:models="clr-namespace:ShoppingMaui.Models"
+             xmlns:vm="clr-namespace:ShoppingMaui.ViewModels"
+             x:Class="ShoppingMaui.Views.CartPage"
+             x:Name="Cart"
+             x:DataType="vm:CartViewModel"
+             Title="Sepet"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             BackgroundColor="{StaticResource Surface}">
+
+    <Grid RowDefinitions="Auto,*,Auto,Auto">
+        <Grid Padding="20,0"
+              HeightRequest="64"
+              ColumnDefinitions="*,Auto"
+              BackgroundColor="{StaticResource Surface}">
+            <BoxView Grid.ColumnSpan="2"
+                     HeightRequest="1"
+                     Color="{StaticResource SurfaceContainerHighest}"
+                     VerticalOptions="End" />
+
+            <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                <Label Text="{x:Static helpers:MaterialIcons.LocationOn}"
+                       FontFamily="MaterialIcons"
+                       FontSize="24"
+                       TextColor="{StaticResource Primary}"
+                       VerticalOptions="Center" />
+                <VerticalStackLayout Spacing="0" VerticalOptions="Center">
+                    <HorizontalStackLayout Spacing="2">
+                        <Label Text="{Binding AddressLabel}"
+                               FontFamily="Inter"
+                               FontAttributes="Bold"
+                               FontSize="12"
+                               TextColor="{StaticResource OnSurface}" />
+                        <Label Text="{x:Static helpers:MaterialIcons.ExpandMore}"
+                               FontFamily="MaterialIcons"
+                               FontSize="16"
+                               TextColor="{StaticResource OnSurfaceVariant}"
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                    <Label Text="{Binding AddressDetail}"
+                           FontFamily="Inter"
+                           FontSize="10"
+                           TextColor="{StaticResource OnSurfaceVariant}"
+                           LineBreakMode="TailTruncation"
+                           MaxLines="1" />
+                </VerticalStackLayout>
+            </HorizontalStackLayout>
+
+            <controls:NotificationBell Grid.Column="1" UseHomeStyle="False" />
+        </Grid>
+
+        <ScrollView Grid.Row="1" IsVisible="{Binding HasItems}">
+            <VerticalStackLayout Padding="20,24" Spacing="24">
+                <Label Text="Sepetim"
+                       FontFamily="MontserratSemiBold"
+                       FontSize="24"
+                       TextColor="{StaticResource OnSurface}" />
+
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Lines}"
+                                     Spacing="12">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:CartLine">
+                            <Border Padding="12"
+                                    StrokeThickness="0"
+                                    BackgroundColor="{StaticResource SurfaceContainerLowest}">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="12" />
+                                </Border.StrokeShape>
+                                <Border.Shadow>
+                                    <Shadow Brush="#1B5E20" Opacity="0.04" Radius="12" Offset="0,4" />
+                                </Border.Shadow>
+
+                                <Grid ColumnDefinitions="Auto,*,Auto"
+                                      ColumnSpacing="16"
+                                      VerticalOptions="Center">
+                                    <Border WidthRequest="80"
+                                            HeightRequest="80"
+                                            StrokeThickness="0"
+                                            BackgroundColor="{StaticResource SurfaceContainerLow}">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="8" />
+                                        </Border.StrokeShape>
+                                        <Image Source="{Binding ImageUrl}"
+                                               Aspect="AspectFill" />
+                                    </Border>
+
+                                    <VerticalStackLayout Grid.Column="1"
+                                                         Spacing="4"
+                                                         VerticalOptions="Center">
+                                        <Label Text="{Binding Name}"
+                                               FontFamily="Inter"
+                                               FontAttributes="Bold"
+                                               FontSize="16"
+                                               TextColor="{StaticResource OnSurface}"
+                                               LineBreakMode="TailTruncation"
+                                               MaxLines="2" />
+                                        <Label Text="{Binding PriceText}"
+                                               FontFamily="MontserratBold"
+                                               FontSize="18"
+                                               TextColor="{StaticResource Primary}" />
+                                    </VerticalStackLayout>
+
+                                    <Border Grid.Column="2"
+                                            HeightRequest="40"
+                                            Stroke="{StaticResource SurfaceContainerHighest}"
+                                            StrokeThickness="1"
+                                            BackgroundColor="{StaticResource SurfaceContainerHigh}"
+                                            VerticalOptions="Center">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="20" />
+                                        </Border.StrokeShape>
+                                        <Grid ColumnDefinitions="40,32,40">
+                                            <Grid>
+                                                <Grid.GestureRecognizers>
+                                                    <TapGestureRecognizer Command="{Binding BindingContext.DecrementCommand, Source={x:Reference Cart}}"
+                                                                          CommandParameter="{Binding .}" />
+                                                </Grid.GestureRecognizers>
+                                                <Label Text="{x:Static helpers:MaterialIcons.Remove}"
+                                                       FontFamily="MaterialIcons"
+                                                       FontSize="20"
+                                                       TextColor="{StaticResource OnSurfaceVariant}"
+                                                       HorizontalOptions="Center"
+                                                       VerticalOptions="Center" />
+                                            </Grid>
+                                            <Label Grid.Column="1"
+                                                   Text="{Binding Quantity}"
+                                                   FontFamily="Inter"
+                                                   FontAttributes="Bold"
+                                                   FontSize="16"
+                                                   TextColor="{StaticResource OnSurface}"
+                                                   HorizontalOptions="Center"
+                                                   VerticalOptions="Center" />
+                                            <Grid Grid.Column="2">
+                                                <Grid.GestureRecognizers>
+                                                    <TapGestureRecognizer Command="{Binding BindingContext.IncrementCommand, Source={x:Reference Cart}}"
+                                                                          CommandParameter="{Binding .}" />
+                                                </Grid.GestureRecognizers>
+                                                <Label Text="{x:Static helpers:MaterialIcons.Add}"
+                                                       FontFamily="MaterialIcons"
+                                                       FontSize="20"
+                                                       TextColor="{StaticResource OnSurfaceVariant}"
+                                                       HorizontalOptions="Center"
+                                                       VerticalOptions="Center" />
+                                            </Grid>
+                                        </Grid>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <Border Padding="12"
+                        StrokeThickness="0"
+                        BackgroundColor="{StaticResource SurfaceContainerLowest}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12" />
+                    </Border.StrokeShape>
+                    <Border.Shadow>
+                        <Shadow Brush="#1B5E20" Opacity="0.04" Radius="12" Offset="0,4" />
+                    </Border.Shadow>
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Sipariş Notu"
+                               FontFamily="MontserratSemiBold"
+                               FontSize="20"
+                               TextColor="{StaticResource OnSurface}" />
+                        <Editor Text="{Binding OrderNote}"
+                                Placeholder="Not ekle (kapıya bırakın vb.)"
+                                PlaceholderColor="{StaticResource Outline}"
+                                FontFamily="Inter"
+                                FontSize="14"
+                                TextColor="{StaticResource OnSurface}"
+                                BackgroundColor="{StaticResource SurfaceContainer}"
+                                AutoSize="Disabled"
+                                HeightRequest="72" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Padding="12"
+                        StrokeThickness="0"
+                        BackgroundColor="{StaticResource SurfaceContainerLowest}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12" />
+                    </Border.StrokeShape>
+                    <Border.Shadow>
+                        <Shadow Brush="#1B5E20" Opacity="0.04" Radius="12" Offset="0,4" />
+                    </Border.Shadow>
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Sipariş Özeti"
+                               FontFamily="MontserratSemiBold"
+                               FontSize="20"
+                               TextColor="{StaticResource OnSurface}"
+                               Margin="0,0,0,4" />
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="Ara Toplam"
+                                   FontFamily="Inter"
+                                   FontSize="16"
+                                   TextColor="{StaticResource OnSurfaceVariant}" />
+                            <Label Grid.Column="1"
+                                   Text="{Binding SubtotalText}"
+                                   FontFamily="Inter"
+                                   FontSize="16"
+                                   TextColor="{StaticResource OnSurfaceVariant}" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="Teslimat Ücreti"
+                                   FontFamily="Inter"
+                                   FontSize="16"
+                                   TextColor="{StaticResource OnSurfaceVariant}" />
+                            <Label Grid.Column="1"
+                                   Text="{Binding DeliveryFeeText}"
+                                   FontFamily="Inter"
+                                   FontSize="16"
+                                   TextColor="{StaticResource OnSurfaceVariant}" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,Auto"
+                              IsVisible="{Binding HasDiscount}">
+                            <Label Text="İndirim (Hoşgeldin)"
+                                   FontFamily="Inter"
+                                   FontSize="16"
+                                   TextColor="{StaticResource Secondary}" />
+                            <Label Grid.Column="1"
+                                   Text="{Binding DiscountText}"
+                                   FontFamily="Inter"
+                                   FontSize="16"
+                                   TextColor="{StaticResource Secondary}" />
+                        </Grid>
+
+                        <BoxView HeightRequest="1"
+                                 Color="{StaticResource SurfaceContainerHighest}"
+                                 Margin="0,4" />
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="Toplam"
+                                   FontFamily="MontserratBold"
+                                   FontSize="18"
+                                   TextColor="{StaticResource OnSurface}" />
+                            <Label Grid.Column="1"
+                                   Text="{Binding TotalText}"
+                                   FontFamily="MontserratBold"
+                                   FontSize="18"
+                                   TextColor="{StaticResource Primary}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <VerticalStackLayout Grid.Row="1"
+                             IsVisible="{Binding IsEmpty}"
+                             VerticalOptions="Center"
+                             HorizontalOptions="Center"
+                             Padding="32,0"
+                             Spacing="8">
+            <Border WidthRequest="160"
+                    HeightRequest="160"
+                    StrokeThickness="0"
+                    BackgroundColor="{StaticResource SurfaceContainer}"
+                    HorizontalOptions="Center"
+                    Margin="0,0,0,16">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="80" />
+                </Border.StrokeShape>
+                <Label Text="{x:Static helpers:MaterialIcons.ShoppingCart}"
+                       FontFamily="MaterialIcons"
+                       FontSize="64"
+                       TextColor="{StaticResource Outline}"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center" />
+            </Border>
+            <Label Text="Sepetin boş"
+                   FontFamily="MontserratSemiBold"
+                   FontSize="24"
+                   TextColor="{StaticResource OnSurface}"
+                   HorizontalOptions="Center"
+                   HorizontalTextAlignment="Center" />
+            <Label Text="Alışverişe başlayıp ürün eklediğinizde sepetiniz burada görünür."
+                   FontFamily="Inter"
+                   FontSize="16"
+                   TextColor="{StaticResource OnSurfaceVariant}"
+                   HorizontalOptions="Center"
+                   HorizontalTextAlignment="Center"
+                   WidthRequest="280"
+                   Margin="0,0,0,16" />
+            <Border Padding="24,12"
+                    StrokeThickness="0"
+                    BackgroundColor="{StaticResource Primary}"
+                    HorizontalOptions="Center">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="24" />
+                </Border.StrokeShape>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding StartShoppingCommand}" />
+                </Border.GestureRecognizers>
+                <Label Text="Alışverişe Başla"
+                       FontFamily="Inter"
+                       FontAttributes="Bold"
+                       FontSize="12"
+                       TextColor="{StaticResource OnPrimary}"
+                       HorizontalOptions="Center" />
+            </Border>
+        </VerticalStackLayout>
+
+        <Grid Grid.Row="2"
+              IsVisible="{Binding HasItems}"
+              Padding="20,16"
+              BackgroundColor="{StaticResource SurfaceContainerLowest}">
+            <BoxView HeightRequest="1"
+                     Color="{StaticResource SurfaceContainerHighest}"
+                     VerticalOptions="Start"
+                     Margin="0,-16,0,0" />
+            <Border Padding="0,16"
+                    StrokeThickness="0"
+                    BackgroundColor="{StaticResource Primary}"
+                    VerticalOptions="End">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12" />
+                </Border.StrokeShape>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding CheckoutCommand}" />
+                </Border.GestureRecognizers>
+                <Label Text="{Binding CheckoutButtonText}"
+                       FontFamily="MontserratSemiBold"
+                       FontSize="20"
+                       TextColor="{StaticResource OnPrimary}"
+                       HorizontalOptions="Center"
+                       HorizontalTextAlignment="Center" />
+            </Border>
+        </Grid>
+
+        <controls:BottomNavBar Grid.Row="3" CurrentRoute="cart" />
+    </Grid>
+</ContentPage>

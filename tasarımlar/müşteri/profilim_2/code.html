@@ -1,0 +1,214 @@
+<!DOCTYPE html><html class="light" lang="tr"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Hesap - Mahalle Market</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=Montserrat:wght@600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary": "#ffffff",
+                        "on-surface-variant": "#41493e",
+                        "on-tertiary-fixed": "#2b160f",
+                        "surface": "#faf9f8",
+                        "on-error": "#ffffff",
+                        "secondary-fixed-dim": "#ffb59f",
+                        "on-primary-container": "#90d689",
+                        "surface-dim": "#dadad9",
+                        "tertiary-container": "#674b41",
+                        "primary-container": "#1b5e20",
+                        "on-tertiary-container": "#e2bdb0",
+                        "background": "#faf9f8",
+                        "surface-bright": "#faf9f8",
+                        "tertiary-fixed": "#ffdbce",
+                        "surface-container": "#eeeeed",
+                        "inverse-on-surface": "#f1f0f0",
+                        "surface-tint": "#2a6b2c",
+                        "on-tertiary-fixed-variant": "#5b4137",
+                        "outline-variant": "#c0c9bb",
+                        "on-secondary-fixed-variant": "#852300",
+                        "secondary-container": "#fe6f42",
+                        "secondary": "#ac3509",
+                        "on-primary": "#ffffff",
+                        "on-secondary-container": "#631800",
+                        "inverse-surface": "#2f3130",
+                        "outline": "#717a6d",
+                        "surface-container-highest": "#e3e2e1",
+                        "on-surface": "#1a1c1c",
+                        "on-secondary-fixed": "#3a0a00",
+                        "on-error-container": "#93000a",
+                        "tertiary": "#4d352b",
+                        "primary-fixed-dim": "#91d78a",
+                        "error": "#ba1a1a",
+                        "tertiary-fixed-dim": "#e4beb2",
+                        "on-primary-fixed-variant": "#0c5216",
+                        "error-container": "#ffdad6",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary": "#ffffff",
+                        "surface-variant": "#e3e2e1",
+                        "on-primary-fixed": "#002203",
+                        "inverse-primary": "#91d78a",
+                        "surface-container-high": "#e9e8e7",
+                        "primary-fixed": "#acf4a4",
+                        "primary": "#00450d",
+                        "on-background": "#1a1c1c",
+                        "surface-container-low": "#f4f3f2",
+                        "secondary-fixed": "#ffdbd0"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-sm": "4px",
+                        "stack-lg": "24px",
+                        "gutter-grid": "16px",
+                        "stack-md": "12px",
+                        "margin-page": "20px",
+                        "base": "8px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Inter"],
+                        "headline-sm": ["Montserrat"],
+                        "price-display": ["Montserrat"],
+                        "label-bold": ["Inter"],
+                        "body-md": ["Inter"],
+                        "display-lg": ["Montserrat"],
+                        "headline-md": ["Montserrat"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "price-display": ["18px", { "lineHeight": "24px", "fontWeight": "700" }],
+                        "label-bold": ["12px", { "lineHeight": "16px", "fontWeight": "700" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "display-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen pb-[64px] flex flex-col md:hidden">
+<!-- TopAppBar -->
+<header class="bg-surface dark:bg-surface border-b border-surface-container-highest shadow-sm flex justify-between items-center px-margin-page h-16 w-full z-50 sticky top-0">
+<button class="hover:opacity-80 active:scale-95 transition-transform text-on-surface-variant dark:text-on-surface-variant p-2">
+<span class="material-symbols-outlined text-[24px]">location_on</span>
+</button>
+<h1 class="font-headline-sm text-headline-sm text-primary dark:text-primary-fixed-dim">Mahalle Market</h1>
+<button class="hover:opacity-80 active:scale-95 transition-transform text-on-surface-variant dark:text-on-surface-variant p-2">
+<span class="material-symbols-outlined text-[24px]">notifications</span>
+</button>
+</header>
+<main class="flex-1 p-margin-page flex flex-col gap-stack-lg">
+<!-- Profile Header -->
+<section class="bg-surface-container-lowest rounded-xl p-4 shadow-[0px_4px_12px_rgba(27,94,32,0.04)] flex items-center gap-4">
+<div class="w-16 h-16 rounded-full bg-primary flex items-center justify-center text-on-primary font-headline-md text-headline-md shrink-0">
+                AY
+            </div>
+<div class="flex flex-col">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Ahmet Yılmaz</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">+90 532 123 45 67</p>
+</div>
+</section>
+<!-- Menu List -->
+<nav class="bg-surface-container-lowest rounded-xl shadow-[0px_4px_12px_rgba(27,94,32,0.04)] overflow-hidden">
+<ul class="flex flex-col">
+<li class="border-b border-surface-container-highest mx-4">
+<a class="flex items-center justify-between py-4 hover:opacity-80 active:scale-95 transition-all" href="#">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-outline">location_on</span>
+<span class="font-body-lg text-body-lg text-on-surface">Adreslerim</span>
+</div>
+<span class="material-symbols-outlined text-outline">chevron_right</span>
+</a>
+</li>
+<li class="border-b border-surface-container-highest mx-4">
+<a class="flex items-center justify-between py-4 hover:opacity-80 active:scale-95 transition-all" href="#">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-outline">credit_card</span>
+<span class="font-body-lg text-body-lg text-on-surface">Ödeme Yöntemlerim</span>
+</div>
+<span class="material-symbols-outlined text-outline">chevron_right</span>
+</a>
+</li>
+<li class="border-b border-surface-container-highest mx-4">
+<a class="flex items-center justify-between py-4 hover:opacity-80 active:scale-95 transition-all" href="#">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-outline">notifications</span>
+<span class="font-body-lg text-body-lg text-on-surface">Bildirimler</span>
+</div>
+<span class="material-symbols-outlined text-outline">chevron_right</span>
+</a>
+</li>
+<li class="border-b border-surface-container-highest mx-4">
+<a class="flex items-center justify-between py-4 hover:opacity-80 active:scale-95 transition-all" href="#">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-outline">help</span>
+<span class="font-body-lg text-body-lg text-on-surface">Yardım / Destek</span>
+</div>
+<span class="material-symbols-outlined text-outline">chevron_right</span>
+</a>
+</li>
+<li class="border-b border-surface-container-highest mx-4">
+<a class="flex items-center justify-between py-4 hover:opacity-80 active:scale-95 transition-all" href="#">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-outline">settings</span>
+<span class="font-body-lg text-body-lg text-on-surface">Sipariş Ayarları</span>
+</div>
+<span class="material-symbols-outlined text-outline">chevron_right</span>
+</a>
+</li>
+<li class="mx-4">
+<a class="flex items-center justify-between py-4 hover:opacity-80 active:scale-95 transition-all" href="#">
+<div class="flex items-center gap-3 text-error">
+<span class="material-symbols-outlined">logout</span>
+<span class="font-body-lg text-body-lg">Çıkış Yap</span>
+</div>
+</a>
+</li>
+</ul>
+</nav>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full h-[64px] z-50 flex justify-around items-center bg-surface px-2 pb-safe border-t border-surface-container-highest shadow-[0px_-4px_12px_0px_rgba(27,94,32,0.04)] md:hidden">
+<a class="flex flex-col items-center justify-center text-outline hover:bg-surface-container-low active:scale-90 transition-all p-2 rounded-lg" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label-bold text-label-bold mt-1">Anasayfa</span>
+</a>
+<a class="flex flex-col items-center justify-center text-outline hover:bg-surface-container-low active:scale-90 transition-all p-2 rounded-lg" href="#">
+<span class="material-symbols-outlined">favorite</span>
+<span class="font-label-bold text-label-bold mt-1">Favoriler</span>
+</a>
+<a class="flex flex-col items-center justify-center text-outline hover:bg-surface-container-low active:scale-90 transition-all p-2 rounded-lg" href="#">
+<span class="material-symbols-outlined">shopping_cart</span>
+<span class="font-label-bold text-label-bold mt-1">Sepet</span>
+</a>
+<a class="flex flex-col items-center justify-center text-outline hover:bg-surface-container-low active:scale-90 transition-all p-2 rounded-lg" href="#">
+<span class="material-symbols-outlined">receipt_long</span>
+<span class="font-label-bold text-label-bold mt-1">Siparişler</span>
+</a>
+<a class="flex flex-col items-center justify-center text-primary dark:text-primary-fixed-dim hover:bg-surface-container-low active:scale-90 transition-all p-2 rounded-lg" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">person</span>
+<span class="font-label-bold text-label-bold mt-1">Hesap</span>
+</a>
+</nav>
+</body></html>

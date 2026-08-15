@@ -1,0 +1,86 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<?xaml-comp compile="true" ?>
+<ResourceDictionary 
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Mahalle Market palette -->
+    <Color x:Key="Primary">#00450D</Color>
+    <Color x:Key="OnPrimary">#FFFFFF</Color>
+    <Color x:Key="PrimaryContainer">#1B5E20</Color>
+    <Color x:Key="OnPrimaryContainer">#90D689</Color>
+    <Color x:Key="PrimaryDark">#91D78A</Color>
+    <Color x:Key="PrimaryDarkText">#002203</Color>
+    <Color x:Key="InversePrimary">#91D78A</Color>
+    <Color x:Key="SurfaceTint">#2A6B2C</Color>
+
+    <Color x:Key="Secondary">#AC3509</Color>
+    <Color x:Key="OnSecondary">#FFFFFF</Color>
+    <Color x:Key="SecondaryContainer">#FE6F42</Color>
+    <Color x:Key="OnSecondaryContainer">#631800</Color>
+    <Color x:Key="SecondaryDarkText">#852300</Color>
+
+    <Color x:Key="Tertiary">#4D352B</Color>
+    <Color x:Key="OnTertiary">#FFFFFF</Color>
+    <Color x:Key="TertiaryContainer">#674B41</Color>
+    <Color x:Key="OnTertiaryContainer">#E2BDB0</Color>
+
+    <Color x:Key="Error">#BA1A1A</Color>
+    <Color x:Key="OnError">#FFFFFF</Color>
+    <Color x:Key="ErrorContainer">#FFDAD6</Color>
+    <Color x:Key="OnErrorContainer">#93000A</Color>
+
+    <Color x:Key="Background">#FAF9F8</Color>
+    <Color x:Key="OnBackground">#1A1C1C</Color>
+    <Color x:Key="Surface">#FAF9F8</Color>
+    <Color x:Key="OnSurface">#1A1C1C</Color>
+    <Color x:Key="OnSurfaceVariant">#41493E</Color>
+    <Color x:Key="SurfaceDim">#DADAD9</Color>
+    <Color x:Key="SurfaceBright">#FAF9F8</Color>
+    <Color x:Key="SurfaceContainerLowest">#FFFFFF</Color>
+    <Color x:Key="SurfaceContainerLow">#F4F3F2</Color>
+    <Color x:Key="SurfaceContainer">#EEEEED</Color>
+    <Color x:Key="SurfaceContainerHigh">#E9E8E7</Color>
+    <Color x:Key="SurfaceContainerHighest">#E3E2E1</Color>
+    <Color x:Key="SurfaceVariant">#E3E2E1</Color>
+    <Color x:Key="InverseSurface">#2F3130</Color>
+    <Color x:Key="InverseOnSurface">#F1F0F0</Color>
+
+    <Color x:Key="PrimaryFixed">#ACF4A4</Color>
+    <Color x:Key="OnPrimaryFixed">#002203</Color>
+    <Color x:Key="OnPrimaryFixedVariant">#0C5216</Color>
+    <Color x:Key="SecondaryFixed">#FFDBD0</Color>
+    <Color x:Key="OnSecondaryFixed">#3A0A00</Color>
+    <Color x:Key="OnSecondaryFixedVariant">#852300</Color>
+    <Color x:Key="Outline">#717A6D</Color>
+    <Color x:Key="OutlineVariant">#C0C9BB</Color>
+
+    <Color x:Key="White">White</Color>
+    <Color x:Key="Black">Black</Color>
+    <Color x:Key="Magenta">#AC3509</Color>
+    <Color x:Key="MidnightBlue">#00450D</Color>
+    <Color x:Key="OffBlack">#1A1C1C</Color>
+
+    <Color x:Key="Gray100">#F4F3F2</Color>
+    <Color x:Key="Gray200">#E3E2E1</Color>
+    <Color x:Key="Gray300">#C0C9BB</Color>
+    <Color x:Key="Gray400">#717A6D</Color>
+    <Color x:Key="Gray500">#717A6D</Color>
+    <Color x:Key="Gray600">#41493E</Color>
+    <Color x:Key="Gray900">#1A1C1C</Color>
+    <Color x:Key="Gray950">#1A1C1C</Color>
+
+    <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}"/>
+    <SolidColorBrush x:Key="SecondaryBrush" Color="{StaticResource Secondary}"/>
+    <SolidColorBrush x:Key="TertiaryBrush" Color="{StaticResource Tertiary}"/>
+    <SolidColorBrush x:Key="WhiteBrush" Color="{StaticResource White}"/>
+    <SolidColorBrush x:Key="BlackBrush" Color="{StaticResource Black}"/>
+    <SolidColorBrush x:Key="Gray100Brush" Color="{StaticResource Gray100}"/>
+    <SolidColorBrush x:Key="Gray200Brush" Color="{StaticResource Gray200}"/>
+    <SolidColorBrush x:Key="Gray300Brush" Color="{StaticResource Gray300}"/>
+    <SolidColorBrush x:Key="Gray400Brush" Color="{StaticResource Gray400}"/>
+    <SolidColorBrush x:Key="Gray500Brush" Color="{StaticResource Gray500}"/>
+    <SolidColorBrush x:Key="Gray600Brush" Color="{StaticResource Gray600}"/>
+    <SolidColorBrush x:Key="Gray900Brush" Color="{StaticResource Gray900}"/>
+    <SolidColorBrush x:Key="Gray950Brush" Color="{StaticResource Gray950}"/>
+</ResourceDictionary>

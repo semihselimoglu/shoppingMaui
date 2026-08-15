@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ShoppingMaui.Controls"
+             xmlns:helpers="clr-namespace:ShoppingMaui.Helpers"
+             xmlns:models="clr-namespace:ShoppingMaui.Models"
+             xmlns:vm="clr-namespace:ShoppingMaui.ViewModels"
+             x:Class="ShoppingMaui.Views.OrderDetailPage"
+             x:DataType="vm:OrderDetailViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             BackgroundColor="{StaticResource Surface}">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Grid Padding="20,0"
+              HeightRequest="64"
+              ColumnDefinitions="40,*,40"
+              BackgroundColor="{StaticResource Surface}">
+            <BoxView Grid.ColumnSpan="3"
+                     HeightRequest="1"
+                     Color="{StaticResource SurfaceContainerHighest}"
+                     VerticalOptions="End" />
+
+            <Label Text="{x:Static helpers:MaterialIcons.ArrowBack}"
+                   FontFamily="MaterialIcons"
+                   FontSize="24"
+                   TextColor="{StaticResource OnSurface}"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center">
+                <Label.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding GoBackCommand}" />
+                </Label.GestureRecognizers>
+            </Label>
+
+            <Label Grid.Column="1"
+                   Text="Sipariş Detayı"
+                   FontFamily="MontserratSemiBold"
+                   FontSize="20"
+                   TextColor="{StaticResource Primary}"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20,24" Spacing="16">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{Binding Order.Number, StringFormat='Sipariş #{0}'}"
+                           FontFamily="Inter"
+                           FontAttributes="Bold"
+                           FontSize="12"
+                           TextColor="{StaticResource Outline}" />
+                    <Label Text="{Binding Order.DateText}"
+                           FontFamily="MontserratSemiBold"
+                           FontSize="20"
+                           TextColor="{StaticResource OnSurface}" />
+                    <Label Text="{Binding Order.StatusLabel}"
+                           FontFamily="Inter"
+                           FontAttributes="Bold"
+                           FontSize="14">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding Order.Status}" Value="Cancelled">
+                                <Setter Property="TextColor" Value="{StaticResource Error}" />
+                            </DataTrigger>
+                            <DataTrigger TargetType="Label" Binding="{Binding Order.Status}" Value="OnTheWay">
+                                <Setter Property="TextColor" Value="{StaticResource Secondary}" />
+                            </DataTrigger>
+                            <DataTrigger TargetType="Label" Binding="{Binding Order.Status}" Value="Preparing">
+                                <Setter Property="TextColor" Value="{StaticResource Primary}" />
+                            </DataTrigger>
+                            <DataTrigger TargetType="Label" Binding="{Binding Order.Status}" Value="Delivered">
+                                <Setter Property="TextColor" Value="{StaticResource Primary}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                    <Label Text="{Binding Order.Summary}"
+                           FontFamily="Inter"
+                           FontSize="14"
+                           TextColor="{StaticResource OnSurfaceVariant}" />
+                </VerticalStackLayout>
+
+                <ProgressBar Progress="{Binding Order.Progress}"
+                             HeightRequest="6"
+                             ProgressColor="{StaticResource Primary}"
+                             BackgroundColor="{StaticResource SurfaceContainerHighest}" />
+
+                <Label Text="Ürünler"
+                       FontFamily="MontserratSemiBold"
+                       FontSize="18"
+                       TextColor="{StaticResource OnSurface}" />
+
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Order.Items}"
+                                     Spacing="12">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:OrderLine">
+                            <Border Padding="12"
+                                    StrokeThickness="0"
+                                    BackgroundColor="{StaticResource SurfaceContainerLowest}">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="12" />
+                                </Border.StrokeShape>
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                    <Border WidthRequest="56"
+                                            HeightRequest="56"
+                                            StrokeThickness="0"
+                                            BackgroundColor="{StaticResource SurfaceContainerLow}">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="8" />
+                                        </Border.StrokeShape>
+                                        <Image Source="{Binding ImageUrl}" Aspect="AspectFill" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                        <Label Text="{Binding Name}"
+                                               FontFamily="Inter"
+                                               FontAttributes="Bold"
+                                               FontSize="14"
+                                               TextColor="{StaticResource OnSurface}"
+                                               LineBreakMode="TailTruncation"
+                                               MaxLines="2" />
+                                        <Label Text="{Binding QuantityText}"
+                                               FontFamily="Inter"
+                                               FontSize="12"
+                                               TextColor="{StaticResource OnSurfaceVariant}" />
+                                    </VerticalStackLayout>
+                                    <Label Grid.Column="2"
+                                           Text="{Binding LineTotalText}"
+                                           FontFamily="MontserratBold"
+                                           FontSize="14"
+                                           TextColor="{StaticResource Primary}"
+                                           VerticalOptions="Center" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <Border Padding="12"
+                        IsVisible="{Binding HasCancelReason}"
+                        StrokeThickness="0"
+                        BackgroundColor="{StaticResource ErrorContainer}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12" />
+                    </Border.StrokeShape>
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="İptal Sebebi"
+                               FontFamily="MontserratSemiBold"
+                               FontSize="16"
+                               TextColor="{StaticResource OnErrorContainer}" />
+                        <Label Text="{Binding Order.CancelReason}"
+                               FontFamily="Inter"
+                               FontSize="14"
+                               TextColor="{StaticResource OnErrorContainer}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Padding="12"
+                        IsVisible="{Binding CanCancel}"
+                        StrokeThickness="0"
+                        BackgroundColor="{StaticResource SurfaceContainerLowest}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12" />
+                    </Border.StrokeShape>
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Siparişi İptal Et"
+                               FontFamily="MontserratSemiBold"
+                               FontSize="18"
+                               TextColor="{StaticResource OnSurface}" />
+                        <Label Text="Sipariş yola çıkmadan önce iptal edebilirsiniz."
+                               FontFamily="Inter"
+                               FontSize="13"
+                               TextColor="{StaticResource OnSurfaceVariant}" />
+                        <Editor Text="{Binding CancelReason}"
+                                Placeholder="İptal sebebini yazın"
+                                PlaceholderColor="{StaticResource Outline}"
+                                FontFamily="Inter"
+                                FontSize="14"
+                                TextColor="{StaticResource OnSurface}"
+                                BackgroundColor="{StaticResource SurfaceContainer}"
+                                AutoSize="Disabled"
+                                HeightRequest="72" />
+                        <Border Padding="0,14"
+                                StrokeThickness="0"
+                                BackgroundColor="{StaticResource Error}">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="12" />
+                            </Border.StrokeShape>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding CancelCommand}" />
+                            </Border.GestureRecognizers>
+                            <Label Text="Siparişi İptal Et"
+                                   FontFamily="MontserratSemiBold"
+                                   FontSize="16"
+                                   TextColor="{StaticResource OnError}"
+                                   HorizontalOptions="Center" />
+                        </Border>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Padding="12"
+                        IsVisible="{Binding Order.HasNote}"
+                        StrokeThickness="0"
+                        BackgroundColor="{StaticResource SurfaceContainerLowest}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12" />
+                    </Border.StrokeShape>
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Sipariş Notu"
+                               FontFamily="MontserratSemiBold"
+                               FontSize="16"
+                               TextColor="{StaticResource OnSurface}" />
+                        <Label Text="{Binding Order.Note}"
+                               FontFamily="Inter"
+                               FontSize="14"
+                               TextColor="{StaticResource OnSurfaceVariant}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Padding="12"
+                        StrokeThickness="0"
+                        BackgroundColor="{StaticResource SurfaceContainerLowest}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12" />
+                    </Border.StrokeShape>
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Sipariş Özeti"
+                               FontFamily="MontserratSemiBold"
+                               FontSize="18"
+                               TextColor="{StaticResource OnSurface}" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="Ara Toplam" FontFamily="Inter" FontSize="16" TextColor="{StaticResource OnSurfaceVariant}" />
+                            <Label Grid.Column="1" Text="{Binding Order.SubtotalText}" FontFamily="Inter" FontSize="16" TextColor="{StaticResource OnSurfaceVariant}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="Teslimat Ücreti" FontFamily="Inter" FontSize="16" TextColor="{StaticResource OnSurfaceVariant}" />
+                            <Label Grid.Column="1" Text="{Binding Order.DeliveryFeeText}" FontFamily="Inter" FontSize="16" TextColor="{StaticResource OnSurfaceVariant}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding Order.HasDiscount}">
+                            <Label Text="İndirim (Hoşgeldin)" FontFamily="Inter" FontSize="16" TextColor="{StaticResource Secondary}" />
+                            <Label Grid.Column="1" Text="{Binding Order.DiscountText}" FontFamily="Inter" FontSize="16" TextColor="{StaticResource Secondary}" />
+                        </Grid>
+                        <BoxView HeightRequest="1" Color="{StaticResource SurfaceContainerHighest}" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="Toplam" FontFamily="MontserratBold" FontSize="18" TextColor="{StaticResource OnSurface}" />
+                            <Label Grid.Column="1" Text="{Binding Order.TotalText}" FontFamily="MontserratBold" FontSize="18" TextColor="{StaticResource Primary}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <controls:BottomNavBar Grid.Row="2" CurrentRoute="orders" />
+    </Grid>
+</ContentPage>

@@ -1,0 +1,60 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using ShoppingMaui.Data;
+using ShoppingMaui.Services;
+using ShoppingMaui.ViewModels;
+using ShoppingMaui.Views;
+
+namespace ShoppingMaui;
+
+public static class MauiProgram
+{
+    public static MauiApp CreateMauiApp()
+    {
+        var builder = MauiApp.CreateBuilder();
+        builder
+            .UseMauiApp<App>()
+            .ConfigureFonts(fonts =>
+            {
+                fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
+                fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
+                fonts.AddFont("Inter-Variable.ttf", "Inter");
+                fonts.AddFont("Montserrat-SemiBold.ttf", "MontserratSemiBold");
+                fonts.AddFont("Montserrat-Bold.ttf", "MontserratBold");
+                fonts.AddFont("MaterialIcons-Regular.ttf", "MaterialIcons");
+            });
+
+        var dbPath = Path.Combine(FileSystem.AppDataDirectory, "mahalle.db");
+        Directory.CreateDirectory(FileSystem.AppDataDirectory);
+
+        builder.Services.AddDbContextFactory<AppDbContext>(options =>
+            options.UseSqlite($"Data Source={dbPath}"));
+        builder.Services.AddSingleton<ICatalogService, SqliteCatalogService>();
+        builder.Services.AddSingleton<CartService>();
+        builder.Services.AddSingleton<NotificationService>();
+        builder.Services.AddSingleton<OrderService>();
+        builder.Services.AddSingleton<FavoritesService>();
+        builder.Services.AddTransient<HomeViewModel>();
+        builder.Services.AddTransient<HomePage>();
+        builder.Services.AddTransient<FavoritesViewModel>();
+        builder.Services.AddTransient<FavoritesPage>();
+        builder.Services.AddTransient<AccountViewModel>();
+        builder.Services.AddTransient<AccountPage>();
+        builder.Services.AddTransient<OrdersViewModel>();
+        builder.Services.AddTransient<OrdersPage>();
+        builder.Services.AddTransient<CartViewModel>();
+        builder.Services.AddTransient<CartPage>();
+        builder.Services.AddTransient<CategoryProductsViewModel>();
+        builder.Services.AddTransient<CategoryProductsPage>();
+        builder.Services.AddTransient<OrderDetailViewModel>();
+        builder.Services.AddTransient<OrderDetailPage>();
+        builder.Services.AddTransient<NotificationsViewModel>();
+        builder.Services.AddTransient<NotificationsPage>();
+
+#if DEBUG
+        builder.Logging.AddDebug();
+#endif
+
+        return builder.Build();
+    }
+}

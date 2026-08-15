@@ -1,0 +1,65 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using ShoppingMaui.Models;
+using ShoppingMaui.Services;
+
+namespace ShoppingMaui.ViewModels;
+
+public partial class CategoryProductsViewModel : ObservableObject, IQueryAttributable
+{
+    private readonly ICatalogService _catalog;
+    private readonly CartService _cart;
+
+    [ObservableProperty]
+    public partial string Title { get; set; } = "Ürünler";
+
+    public ObservableCollection<Product> Products { get; } = [];
+    public bool HasItems => Products.Count > 0;
+    public bool IsEmpty => Products.Count == 0;
+
+    public CategoryProductsViewModel(ICatalogService catalog, CartService cart)
+    {
+        _catalog = catalog;
+        _cart = cart;
+    }
+
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        Title = Read(query, "title") is { Length: > 0 } title
+            ? Uri.UnescapeDataString(title)
+            : "Ürünler";
+
+        var search = Read(query, "q");
+        var campaigns = Read(query, "campaigns") is "1" or "true";
+        IReadOnlyList<Product> items = !string.IsNullOrWhiteSpace(search)
+            ? _catalog.SearchProducts(Uri.UnescapeDataString(search))
+            : campaigns
+                ? _catalog.GetCampaignProducts()
+                : int.TryParse(Read(query, "categoryId"), out var categoryId)
+                    ? _catalog.GetProductsByCategory(categoryId)
+                    : [];
+
+        Products.Clear();
+        foreach (var product in items)
+            Products.Add(product);
+
+        OnPropertyChanged(nameof(HasItems));
+        OnPropertyChanged(nameof(IsEmpty));
+    }
+
+    [RelayCommand]
+    private void AddToCart(Product? product)
+    {
+        if (product is null)
+            return;
+
+        _cart.Add(product);
+    }
+
+    [RelayCommand]
+    private static Task GoBack() => Shell.Current.GoToAsync("..");
+
+    private static string Read(IDictionary<string, object> query, string key)
+        => query.TryGetValue(key, out var value) ? value?.ToString() ?? string.Empty : string.Empty;
+}

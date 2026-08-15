@@ -1,0 +1,128 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Mahalle Market - Splash</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=Montserrat:wght@600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface": "#faf9f8",
+                        "error-container": "#ffdad6",
+                        "outline-variant": "#c0c9bb",
+                        "surface-container-high": "#e9e8e7",
+                        "outline": "#717a6d",
+                        "surface-container-highest": "#e3e2e1",
+                        "on-primary-container": "#90d689",
+                        "primary": "#00450d",
+                        "inverse-primary": "#91d78a",
+                        "tertiary": "#4d352b",
+                        "on-tertiary": "#ffffff",
+                        "tertiary-fixed": "#ffdbce",
+                        "on-tertiary-fixed": "#2b160f",
+                        "on-secondary-fixed": "#3a0a00",
+                        "secondary-fixed-dim": "#ffb59f",
+                        "on-background": "#1a1c1c",
+                        "on-secondary-fixed-variant": "#852300",
+                        "on-secondary-container": "#631800",
+                        "surface-container": "#eeeeed",
+                        "on-primary-fixed-variant": "#0c5216",
+                        "error": "#ba1a1a",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-tint": "#2a6b2c",
+                        "surface-variant": "#e3e2e1",
+                        "tertiary-fixed-dim": "#e4beb2",
+                        "primary-fixed-dim": "#91d78a",
+                        "on-primary-fixed": "#002203",
+                        "surface-bright": "#faf9f8",
+                        "tertiary-container": "#674b41",
+                        "inverse-on-surface": "#f1f0f0",
+                        "primary-container": "#1b5e20",
+                        "on-surface": "#1a1c1c",
+                        "secondary": "#ac3509",
+                        "on-surface-variant": "#41493e",
+                        "on-tertiary-fixed-variant": "#5b4137",
+                        "surface-dim": "#dadad9",
+                        "on-primary": "#ffffff",
+                        "secondary-container": "#fe6f42",
+                        "surface-container-low": "#f4f3f2",
+                        "on-tertiary-container": "#e2bdb0",
+                        "secondary-fixed": "#ffdbd0",
+                        "on-error-container": "#93000a",
+                        "background": "#faf9f8",
+                        "on-error": "#ffffff",
+                        "on-secondary": "#ffffff",
+                        "inverse-surface": "#2f3130",
+                        "primary-fixed": "#acf4a4"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "base": "8px",
+                        "stack-lg": "24px",
+                        "stack-md": "12px",
+                        "gutter-grid": "16px",
+                        "stack-sm": "4px",
+                        "margin-page": "20px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Inter"],
+                        "headline-sm": ["Montserrat"],
+                        "display-lg": ["Montserrat"],
+                        "label-bold": ["Inter"],
+                        "price-display": ["Montserrat"],
+                        "headline-md": ["Montserrat"],
+                        "body-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "display-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "label-bold": ["12px", { "lineHeight": "16px", "fontWeight": "700" }],
+                        "price-display": ["18px", { "lineHeight": "24px", "fontWeight": "700" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .fade-in-up {
+            animation: fadeInUp 0.8s ease-out forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="bg-surface h-screen w-screen flex flex-col items-center justify-center overflow-hidden antialiased text-on-surface font-body-lg">
+<div class="flex flex-col items-center justify-center w-full max-w-sm px-margin-page">
+<!-- Logo -->
+<div class="mb-stack-lg fade-in-up" style="animation-delay: 0.1s;">
+<img alt="Mahalle Market Logo" class="w-48 h-48 object-contain" src="https://lh3.googleusercontent.com/aida/AP1WRLvLw34p51yB8xaiAMK4YJBxzlBQn1SR-cM8C_sVTZmeABqQNr9CHfAE0hSvPSMSO38JLtTQELaDPXJ6VwOFmtG5-6WGlGX92wqxaVdfDjfqo0vYDeDshLVLkrmEfMCB7X8K7lEAX9LzXFOOSQUYDnmi7liFJGZpA0oE-u8UeMUmekpSCxpZ2c28HJPnykF3S3bE9aD3-_I8cOZKu1wC9SZReODvvN-527Q22Eu27lLpOoxqAxFVwcQKC80">
+</div>
+<!-- App Name -->
+<h1 class="font-display-lg text-display-lg text-primary text-center mb-stack-sm fade-in-up" style="animation-delay: 0.3s;">
+            MAHALLE<br>MARKET
+        </h1>
+<!-- Tagline -->
+<p class="font-body-lg text-body-lg text-on-surface-variant text-center fade-in-up" style="animation-delay: 0.5s;">
+            Kapına hızlı market
+        </p>
+</div>
+</body></html>

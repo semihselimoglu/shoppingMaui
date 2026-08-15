@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ShoppingMaui.Controls"
+             xmlns:helpers="clr-namespace:ShoppingMaui.Helpers"
+             xmlns:vm="clr-namespace:ShoppingMaui.ViewModels"
+             x:Class="ShoppingMaui.Views.CategoryProductsPage"
+             x:Name="CategoryProducts"
+             x:DataType="vm:CategoryProductsViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             BackgroundColor="{StaticResource Surface}">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Grid Padding="20,0"
+              HeightRequest="64"
+              ColumnDefinitions="40,*,40"
+              BackgroundColor="{StaticResource Surface}">
+            <BoxView Grid.ColumnSpan="3"
+                     HeightRequest="1"
+                     Color="{StaticResource SurfaceContainerHighest}"
+                     VerticalOptions="End" />
+
+            <Label Text="{x:Static helpers:MaterialIcons.ArrowBack}"
+                   FontFamily="MaterialIcons"
+                   FontSize="24"
+                   TextColor="{StaticResource OnSurface}"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center">
+                <Label.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding GoBackCommand}" />
+                </Label.GestureRecognizers>
+            </Label>
+
+            <Label Grid.Column="1"
+                   Text="{Binding Title}"
+                   FontFamily="MontserratSemiBold"
+                   FontSize="20"
+                   TextColor="{StaticResource Primary}"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center"
+                   LineBreakMode="TailTruncation"
+                   MaxLines="1" />
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <CollectionView ItemsSource="{Binding Products}"
+                            IsVisible="{Binding HasItems}"
+                            SelectionMode="None"
+                            Margin="20,16">
+                <CollectionView.ItemsLayout>
+                    <GridItemsLayout Orientation="Vertical"
+                                     Span="2"
+                                     HorizontalItemSpacing="16"
+                                     VerticalItemSpacing="16" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <controls:ProductCard CardWidth="-1"
+                                              HorizontalOptions="Fill"
+                                              AddCommand="{Binding BindingContext.AddToCartCommand, Source={x:Reference CategoryProducts}}" />
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <VerticalStackLayout IsVisible="{Binding IsEmpty}"
+                                 VerticalOptions="Center"
+                                 HorizontalOptions="Center"
+                                 Padding="32,0"
+                                 Spacing="8">
+                <Label Text="Bu listede ürün yok"
+                       FontFamily="MontserratSemiBold"
+                       FontSize="20"
+                       TextColor="{StaticResource OnSurface}"
+                       HorizontalOptions="Center"
+                       HorizontalTextAlignment="Center" />
+                <Label Text="Bu kategoriye ürün ekleyince burada görünür."
+                       FontFamily="Inter"
+                       FontSize="14"
+                       TextColor="{StaticResource OnSurfaceVariant}"
+                       HorizontalOptions="Center"
+                       HorizontalTextAlignment="Center"
+                       WidthRequest="280" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <controls:BottomNavBar Grid.Row="2" CurrentRoute="home" />
+    </Grid>
+</ContentPage>

@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ShoppingMaui.Controls"
+             xmlns:helpers="clr-namespace:ShoppingMaui.Helpers"
+             xmlns:models="clr-namespace:ShoppingMaui.Models"
+             xmlns:views="clr-namespace:ShoppingMaui.Views"
+             xmlns:vm="clr-namespace:ShoppingMaui.ViewModels"
+             x:Class="ShoppingMaui.Views.OrdersPage"
+             x:Name="Orders"
+             x:DataType="vm:OrdersViewModel"
+             Title="Siparişler"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             BackgroundColor="{StaticResource Surface}">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Grid Padding="20,0"
+              HeightRequest="64"
+              ColumnDefinitions="*,Auto"
+              BackgroundColor="{StaticResource Surface}">
+            <BoxView Grid.ColumnSpan="2"
+                     HeightRequest="1"
+                     Color="{StaticResource SurfaceContainerHighest}"
+                     VerticalOptions="End" />
+
+            <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                <Label Text="{x:Static helpers:MaterialIcons.LocationOn}"
+                       FontFamily="MaterialIcons"
+                       FontSize="24"
+                       TextColor="{StaticResource Primary}"
+                       VerticalOptions="Center" />
+                <VerticalStackLayout Spacing="0" VerticalOptions="Center">
+                    <HorizontalStackLayout Spacing="2">
+                        <Label Text="{Binding AddressLabel}"
+                               FontFamily="Inter"
+                               FontAttributes="Bold"
+                               FontSize="12"
+                               TextColor="{StaticResource OnSurface}" />
+                        <Label Text="{x:Static helpers:MaterialIcons.ExpandMore}"
+                               FontFamily="MaterialIcons"
+                               FontSize="16"
+                               TextColor="{StaticResource OnSurface}"
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                    <Label Text="{Binding AddressDetail}"
+                           FontFamily="Inter"
+                           FontSize="10"
+                           TextColor="{StaticResource OnSurfaceVariant}"
+                           LineBreakMode="TailTruncation"
+                           MaxLines="1" />
+                </VerticalStackLayout>
+            </HorizontalStackLayout>
+
+            <controls:NotificationBell Grid.Column="1" UseHomeStyle="False" />
+        </Grid>
+
+        <Grid Grid.Row="1" RowDefinitions="Auto,*" Padding="20,16,20,0">
+            <VerticalStackLayout Spacing="12">
+                <Label Text="Siparişlerim"
+                       FontFamily="MontserratSemiBold"
+                       FontSize="24"
+                       TextColor="{StaticResource Primary}" />
+
+                <Grid ColumnDefinitions="*,*" HeightRequest="44">
+                    <BoxView Grid.ColumnSpan="2"
+                             HeightRequest="1"
+                             Color="{StaticResource SurfaceContainerHighest}"
+                             VerticalOptions="End" />
+
+                    <VerticalStackLayout>
+                        <VerticalStackLayout.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ShowActiveCommand}" />
+                        </VerticalStackLayout.GestureRecognizers>
+                        <Label Text="Aktif"
+                               FontFamily="Inter"
+                               FontAttributes="Bold"
+                               FontSize="12"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding IsActiveTab}" Value="True">
+                                    <Setter Property="TextColor" Value="{StaticResource Primary}" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Label" Binding="{Binding IsActiveTab}" Value="False">
+                                    <Setter Property="TextColor" Value="{StaticResource Outline}" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                        <BoxView HeightRequest="2" HorizontalOptions="Fill">
+                            <BoxView.Triggers>
+                                <DataTrigger TargetType="BoxView" Binding="{Binding IsActiveTab}" Value="True">
+                                    <Setter Property="Color" Value="{StaticResource Primary}" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="BoxView" Binding="{Binding IsActiveTab}" Value="False">
+                                    <Setter Property="Color" Value="Transparent" />
+                                </DataTrigger>
+                            </BoxView.Triggers>
+                        </BoxView>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Column="1">
+                        <VerticalStackLayout.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ShowPastCommand}" />
+                        </VerticalStackLayout.GestureRecognizers>
+                        <Label Text="Geçmiş"
+                               FontFamily="Inter"
+                               FontAttributes="Bold"
+                               FontSize="12"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding IsActiveTab}" Value="False">
+                                    <Setter Property="TextColor" Value="{StaticResource Primary}" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Label" Binding="{Binding IsActiveTab}" Value="True">
+                                    <Setter Property="TextColor" Value="{StaticResource Outline}" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                        <BoxView HeightRequest="2" HorizontalOptions="Fill">
+                            <BoxView.Triggers>
+                                <DataTrigger TargetType="BoxView" Binding="{Binding IsActiveTab}" Value="False">
+                                    <Setter Property="Color" Value="{StaticResource Primary}" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="BoxView" Binding="{Binding IsActiveTab}" Value="True">
+                                    <Setter Property="Color" Value="Transparent" />
+                                </DataTrigger>
+                            </BoxView.Triggers>
+                        </BoxView>
+                    </VerticalStackLayout>
+                </Grid>
+            </VerticalStackLayout>
+
+            <CollectionView Grid.Row="1"
+                            ItemsSource="{Binding VisibleOrders}"
+                            SelectionMode="None"
+                            Margin="0,16,0,8">
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Padding="24">
+                        <Label Text="Bu listede sipariş yok."
+                               FontFamily="Inter"
+                               FontSize="14"
+                               TextColor="{StaticResource Outline}"
+                               HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="12" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:Order">
+                        <Border Padding="16"
+                                Stroke="{StaticResource SurfaceContainer}"
+                                StrokeThickness="1"
+                                BackgroundColor="{StaticResource SurfaceContainerLowest}">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="16" />
+                            </Border.StrokeShape>
+                            <Border.Shadow>
+                                <Shadow Brush="#1B5E20" Opacity="0.04" Radius="12" Offset="0,4" />
+                            </Border.Shadow>
+
+                            <VerticalStackLayout Spacing="8">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <VerticalStackLayout Spacing="4">
+                                        <Label Text="{Binding Number, StringFormat='Sipariş #{0}'}"
+                                               FontFamily="Inter"
+                                               FontAttributes="Bold"
+                                               FontSize="12"
+                                               TextColor="{StaticResource Outline}" />
+                                        <Label Text="{Binding DateText}"
+                                               FontFamily="Inter"
+                                               FontSize="14"
+                                               TextColor="{StaticResource OnSurface}" />
+                                    </VerticalStackLayout>
+
+                                    <Border Grid.Column="1"
+                                            Padding="8,4"
+                                            StrokeThickness="0"
+                                            VerticalOptions="Start">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="4" />
+                                        </Border.StrokeShape>
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="OnTheWay">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource SecondaryFixed}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="Preparing">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource PrimaryFixed}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="Delivered">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource PrimaryFixed}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="Cancelled">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource ErrorContainer}" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        <Label Text="{Binding StatusLabel}"
+                                               FontFamily="Inter"
+                                               FontAttributes="Bold"
+                                               FontSize="12">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding Status}" Value="OnTheWay">
+                                                    <Setter Property="TextColor" Value="{StaticResource OnSecondaryFixedVariant}" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Label" Binding="{Binding Status}" Value="Preparing">
+                                                    <Setter Property="TextColor" Value="{StaticResource OnPrimaryFixedVariant}" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Label" Binding="{Binding Status}" Value="Delivered">
+                                                    <Setter Property="TextColor" Value="{StaticResource OnPrimaryFixedVariant}" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Label" Binding="{Binding Status}" Value="Cancelled">
+                                                    <Setter Property="TextColor" Value="{StaticResource OnErrorContainer}" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                    </Border>
+                                </Grid>
+
+                                <Label Text="{Binding Summary}"
+                                       FontFamily="Inter"
+                                       FontSize="13"
+                                       TextColor="{StaticResource OnSurfaceVariant}" />
+
+                                <ProgressBar Progress="{Binding Progress}"
+                                             HeightRequest="6"
+                                             BackgroundColor="{StaticResource SurfaceContainerHighest}">
+                                    <ProgressBar.Triggers>
+                                        <DataTrigger TargetType="ProgressBar" Binding="{Binding Status}" Value="OnTheWay">
+                                            <Setter Property="ProgressColor" Value="{StaticResource Secondary}" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="ProgressBar" Binding="{Binding Status}" Value="Preparing">
+                                            <Setter Property="ProgressColor" Value="{StaticResource Primary}" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="ProgressBar" Binding="{Binding Status}" Value="Delivered">
+                                            <Setter Property="ProgressColor" Value="{StaticResource Primary}" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="ProgressBar" Binding="{Binding Status}" Value="Cancelled">
+                                            <Setter Property="ProgressColor" Value="{StaticResource Error}" />
+                                        </DataTrigger>
+                                    </ProgressBar.Triggers>
+                                </ProgressBar>
+
+                                <Grid ColumnDefinitions="*,Auto"
+                                      Margin="0,4,0,0"
+                                      Padding="0,8,0,0">
+                                    <BoxView Grid.ColumnSpan="2"
+                                             HeightRequest="1"
+                                             Color="{StaticResource SurfaceContainerHighest}"
+                                             VerticalOptions="Start" />
+                                    <Label Text="{Binding TotalText}"
+                                           FontFamily="MontserratBold"
+                                           FontSize="18"
+                                           TextColor="{StaticResource Primary}"
+                                           VerticalOptions="End" />
+                                    <Border Grid.Column="1"
+                                            Padding="16,8"
+                                            Stroke="{StaticResource Primary}"
+                                            StrokeThickness="1"
+                                            BackgroundColor="Transparent"
+                                            VerticalOptions="End">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="8" />
+                                        </Border.StrokeShape>
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding BindingContext.OpenDetailCommand, Source={x:Reference Orders}}"
+                                                                  CommandParameter="{Binding .}" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="Detay"
+                                               FontFamily="Inter"
+                                               FontAttributes="Bold"
+                                               FontSize="12"
+                                               TextColor="{StaticResource Primary}" />
+                                    </Border>
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+
+        <controls:BottomNavBar Grid.Row="2" CurrentRoute="orders" />
+    </Grid>
+</ContentPage>

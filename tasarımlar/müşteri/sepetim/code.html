@@ -1,0 +1,243 @@
+<!DOCTYPE html><html class="light" lang="tr" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Sepetim - Mahalle Market</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=Montserrat:wght@600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary": "#ffffff",
+                        "on-surface-variant": "#41493e",
+                        "on-tertiary-fixed": "#2b160f",
+                        "surface": "#faf9f8",
+                        "on-error": "#ffffff",
+                        "secondary-fixed-dim": "#ffb59f",
+                        "on-primary-container": "#90d689",
+                        "surface-dim": "#dadad9",
+                        "tertiary-container": "#674b41",
+                        "primary-container": "#1b5e20",
+                        "on-tertiary-container": "#e2bdb0",
+                        "background": "#faf9f8",
+                        "surface-bright": "#faf9f8",
+                        "tertiary-fixed": "#ffdbce",
+                        "surface-container": "#eeeeed",
+                        "inverse-on-surface": "#f1f0f0",
+                        "surface-tint": "#2a6b2c",
+                        "on-tertiary-fixed-variant": "#5b4137",
+                        "outline-variant": "#c0c9bb",
+                        "on-secondary-fixed-variant": "#852300",
+                        "secondary-container": "#fe6f42",
+                        "secondary": "#ac3509",
+                        "on-primary": "#ffffff",
+                        "on-secondary-container": "#631800",
+                        "inverse-surface": "#2f3130",
+                        "outline": "#717a6d",
+                        "surface-container-highest": "#e3e2e1",
+                        "on-surface": "#1a1c1c",
+                        "on-secondary-fixed": "#3a0a00",
+                        "on-error-container": "#93000a",
+                        "tertiary": "#4d352b",
+                        "primary-fixed-dim": "#91d78a",
+                        "error": "#ba1a1a",
+                        "tertiary-fixed-dim": "#e4beb2",
+                        "on-primary-fixed-variant": "#0c5216",
+                        "error-container": "#ffdad6",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary": "#ffffff",
+                        "surface-variant": "#e3e2e1",
+                        "on-primary-fixed": "#002203",
+                        "inverse-primary": "#91d78a",
+                        "surface-container-high": "#e9e8e7",
+                        "primary-fixed": "#acf4a4",
+                        "primary": "#00450d",
+                        "on-background": "#1a1c1c",
+                        "surface-container-low": "#f4f3f2",
+                        "secondary-fixed": "#ffdbd0"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-sm": "4px",
+                        "stack-lg": "24px",
+                        "gutter-grid": "16px",
+                        "stack-md": "12px",
+                        "margin-page": "20px",
+                        "base": "8px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Inter"],
+                        "headline-sm": ["Montserrat"],
+                        "price-display": ["Montserrat"],
+                        "label-bold": ["Inter"],
+                        "body-md": ["Inter"],
+                        "display-lg": ["Montserrat"],
+                        "headline-md": ["Montserrat"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "price-display": ["18px", { "lineHeight": "24px", "fontWeight": "700" }],
+                        "label-bold": ["12px", { "lineHeight": "16px", "fontWeight": "700" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "display-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { background-color: theme('colors.background'); color: theme('colors.on-background'); }
+        /* Hide scrollbar for a cleaner UI */
+        ::-webkit-scrollbar { width: 0px; background: transparent; }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col relative pb-[140px] md:pb-[80px]">
+<!-- TopAppBar (Web & Mobile Sticky Header) -->
+<header class="w-full sticky top-0 border-b border-surface-container-highest shadow-sm bg-surface dark:bg-surface text-primary dark:text-primary-fixed-dim font-headline-sm text-headline-sm hover:opacity-80 active:scale-95 transition-transform flex justify-between items-center px-margin-page h-16 w-full z-50"><div class="flex items-center gap-2 cursor-pointer">
+<span class="material-symbols-outlined text-primary">location_on</span>
+<div class="flex flex-col">
+<div class="flex items-center gap-1">
+<span class="text-on-surface text-label-bold">Ev</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">expand_more</span>
+</div>
+<span class="text-body-md text-on-surface-variant truncate max-w-[180px]">Caferağa Mah. Moda Cd. N...</span>
+</div>
+</div>
+<div class="flex items-center gap-stack-sm text-on-surface-variant dark:text-on-surface-variant">
+<span class="material-symbols-outlined text-[24px]">notifications</span>
+</div></header>
+<!-- Main Content Canvas -->
+<main class="flex-1 w-full max-w-3xl mx-auto px-margin-page pt-stack-lg pb-stack-lg flex flex-col gap-stack-lg">
+<h2 class="font-headline-md text-headline-md text-on-background">Sepetim</h2>
+<!-- Cart Items List -->
+<section class="flex flex-col gap-stack-md">
+<!-- Item 1 -->
+<div class="flex items-center gap-gutter-grid bg-surface-container-lowest p-stack-md rounded-xl shadow-[0_4px_12px_rgba(27,94,32,0.04)]">
+<img class="w-20 h-20 object-cover rounded-lg" data-alt="A carton of high-quality local fresh milk, brightly lit on a white marble countertop in a modern sunny kitchen, emphasizing fresh reliability and clean aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBn_-xBrKGwc8ZgJVVhLL1bM7noYslL2vUglo8jUiU9vId6T03GAnGDkvF3UuOJZj9kjBCRVhCKrBidWja_JWw7zEj46CTR5_RY7x6FI3f_hsrusWnOSBT1Y2FqqV47lxg2qzMe7dwKAhAr4kOepVMumrvLMyIv__r21SPmUBTy918A4ESodw7njNfoJO7O9yKJGaHP7f_a-Ls2Fvr0bC_qNMXir-ZMLlBHMhyR48ESwQXpfNA20nkQ">
+<div class="flex-1 flex flex-col justify-center">
+<h3 class="font-body-lg text-body-lg font-semibold text-on-surface">Sütaş Süt 1L</h3>
+<p class="font-price-display text-price-display text-primary mt-stack-sm">₺32,50</p>
+</div>
+<!-- Stepper -->
+<div class="flex items-center bg-surface-container-high rounded-full overflow-hidden h-10 border border-surface-container-highest">
+<button class="w-10 h-full flex items-center justify-center text-on-surface-variant hover:bg-surface-variant active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[20px]">remove</span>
+</button>
+<span class="w-8 text-center font-body-lg text-body-lg font-semibold text-on-surface">2</span>
+<button class="w-10 h-full flex items-center justify-center text-on-surface-variant hover:bg-surface-variant active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="flex items-center gap-gutter-grid bg-surface-container-lowest p-stack-md rounded-xl shadow-[0_4px_12px_rgba(27,94,32,0.04)]">
+<img class="w-20 h-20 object-cover rounded-lg" data-alt="A bunch of vibrant yellow ripe local bananas sitting in a rustic wooden bowl on a clean white surface, natural sunlight highlighting their freshness, minimalistic and wholesome." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBe6hDkHMS_7faqdbAzvW-0MIr68yZOwZnYdGxTpYy-PTAA8P8pxggk1P-NGIEr86PKIooIpTWxuDlcpUiynmYt0tsT8KBUykwGxsnj_y4A7PZtzEv0ziiD3AKRVUxveAd_Z0HT3Y7oxMSErYtGJMQ6pqQiwL8ArEhowTvAkk4Fjwer8eBl8J9FTK3KGbzvn2jk6a3eJnmLTf7nIB8iQsBLcCfaGADxZTH-dQjkOhDI3ZYXDKksAnnV">
+<div class="flex-1 flex flex-col justify-center">
+<h3 class="font-body-lg text-body-lg font-semibold text-on-surface">Muz Yerli 1kg</h3>
+<p class="font-price-display text-price-display text-primary mt-stack-sm">₺54,90</p>
+</div>
+<!-- Stepper -->
+<div class="flex items-center bg-surface-container-high rounded-full overflow-hidden h-10 border border-surface-container-highest">
+<button class="w-10 h-full flex items-center justify-center text-on-surface-variant hover:bg-surface-variant active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[20px]">remove</span>
+</button>
+<span class="w-8 text-center font-body-lg text-body-lg font-semibold text-on-surface">1</span>
+<button class="w-10 h-full flex items-center justify-center text-on-surface-variant hover:bg-surface-variant active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+</div>
+</div>
+<!-- Item 3 -->
+<div class="flex items-center gap-gutter-grid bg-surface-container-lowest p-stack-md rounded-xl shadow-[0_4px_12px_rgba(27,94,32,0.04)]">
+<img class="w-20 h-20 object-cover rounded-lg" data-alt="A loaf of freshly baked artisan bread with a crusty golden exterior, resting on a white cloth napkin in a well-lit modern bakery setting, evoking warmth and quality." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9fI-SYmTrOOfQz7YAmKbbnxFKsQmoMAs2jfJMBS6TCiZQmW8bDplzqWWFmdVk9axK7RzXa7r9-wBEGRhyf7gCV4dG2n_NRYNEON02789l8hiBN_Phe7OAE-gopyyUk2_Wbnl5oT0jsJnOt4QzmpKmDKN1OeqO5QfOSr-i5CVvsjvxzgTlTAnJISPaIsxxOeBX8Io_5jaL9zg6EfP8Z6FaIuoCqhPe8zxh9bxlQaH_8H9lAOQr0olr">
+<div class="flex-1 flex flex-col justify-center">
+<h3 class="font-body-lg text-body-lg font-semibold text-on-surface">Köy Ekmeği 500g</h3>
+<p class="font-price-display text-price-display text-primary mt-stack-sm">₺25,00</p>
+</div>
+<!-- Stepper -->
+<div class="flex items-center bg-surface-container-high rounded-full overflow-hidden h-10 border border-surface-container-highest">
+<button class="w-10 h-full flex items-center justify-center text-on-surface-variant hover:bg-surface-variant active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[20px]">remove</span>
+</button>
+<span class="w-8 text-center font-body-lg text-body-lg font-semibold text-on-surface">1</span>
+<button class="w-10 h-full flex items-center justify-center text-on-surface-variant hover:bg-surface-variant active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Delivery Note -->
+<section class="bg-surface-container-lowest p-stack-md rounded-xl shadow-[0_4px_12px_rgba(27,94,32,0.04)]">
+<label class="block font-headline-sm text-headline-sm text-on-surface mb-stack-sm" for="delivery-note">Sipariş Notu</label>
+<textarea class="w-full bg-surface-container rounded-lg border-none focus:ring-2 focus:ring-primary text-body-md font-body-md text-on-surface placeholder-outline p-stack-md resize-none" id="delivery-note" placeholder="Not ekle (kapıya bırakın vb.)" rows="2"></textarea>
+</section>
+<!-- Order Summary -->
+<section class="bg-surface-container-lowest p-stack-md rounded-xl shadow-[0_4px_12px_rgba(27,94,32,0.04)] flex flex-col gap-stack-sm">
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-stack-sm">Sipariş Özeti</h3>
+<div class="flex justify-between items-center text-body-lg font-body-lg text-on-surface-variant">
+<span class="">Ara Toplam</span>
+<span class="">₺144,90</span>
+</div>
+<div class="flex justify-between items-center text-body-lg font-body-lg text-on-surface-variant">
+<span class="">Teslimat Ücreti</span>
+<span class="">₺29,00</span>
+</div>
+<div class="flex justify-between items-center text-body-lg font-body-lg text-secondary">
+<span class="">İndirim (Hoşgeldin)</span>
+<span class="">-₺20,00</span>
+</div>
+<div class="border-t border-surface-container-highest my-stack-sm"></div>
+<div class="flex justify-between items-center font-price-display text-price-display text-on-surface">
+<span class="">Toplam</span>
+<span class="text-primary">₺153,90</span>
+</div>
+</section>
+</main>
+<!-- Sticky Bottom CTA -->
+<div class="fixed bottom-[64px] md:bottom-0 left-0 w-full bg-surface-container-lowest p-margin-page border-t border-surface-container-highest shadow-[0_-8px_16px_rgba(27,94,32,0.08)] z-40 md:z-50">
+<div class="max-w-3xl mx-auto">
+<button class="w-full bg-primary text-on-primary py-4 rounded-xl font-headline-sm text-headline-sm flex justify-center items-center gap-2 active:scale-[0.98] transition-transform">
+<span class="">Siparişi Tamamla</span>
+<span class="">•</span>
+<span class="">₺153,90</span>
+</button>
+</div>
+</div>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center bg-surface px-2 pb-safe h-16 border-t border-surface-container-highest shadow-[0px_-4px_12px_0px_rgba(27,94,32,0.04)] bg-surface dark:bg-surface text-primary dark:text-primary-fixed-dim font-label-bold text-label-bold">
+<a class="flex flex-col items-center justify-center text-outline dark:text-outline hover:bg-surface-container-low active:scale-90 transition-all w-16 h-full rounded-lg" href="#">
+<span class="material-symbols-outlined text-[24px] mb-1">home</span>
+<span class="">Anasayfa</span>
+</a>
+<a class="flex flex-col items-center justify-center text-outline dark:text-outline hover:bg-surface-container-low active:scale-90 transition-all w-16 h-full rounded-lg" href="#">
+<span class="material-symbols-outlined text-[24px] mb-1">favorite</span>
+<span class="">Favoriler</span>
+</a>
+<!-- Active Tab: Sepet -->
+<a class="flex flex-col items-center justify-center text-primary dark:text-primary-fixed-dim hover:bg-surface-container-low active:scale-90 transition-all w-16 h-full rounded-lg" href="#">
+<span class="material-symbols-outlined text-[24px] mb-1" style="font-variation-settings: &quot;FILL&quot; 1;">shopping_cart</span>
+<span class="">Sepet</span>
+</a>
+<a class="flex flex-col items-center justify-center text-outline dark:text-outline hover:bg-surface-container-low active:scale-90 transition-all w-16 h-full rounded-lg" href="#">
+<span class="material-symbols-outlined text-[24px] mb-1">receipt_long</span>
+<span class="">Siparişler</span>
+</a>
+<a class="flex flex-col items-center justify-center text-outline dark:text-outline hover:bg-surface-container-low active:scale-90 transition-all w-16 h-full rounded-lg" href="#">
+<span class="material-symbols-outlined text-[24px] mb-1">person</span>
+<span class="">Hesap</span>
+</a>
+</nav>
+
+
+</body></html>

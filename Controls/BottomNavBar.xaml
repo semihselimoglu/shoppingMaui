@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:ShoppingMaui.Helpers"
+             x:Class="ShoppingMaui.Controls.BottomNavBar"
+             x:Name="Nav">
+
+    <Grid HeightRequest="64"
+          BackgroundColor="{StaticResource Surface}"
+          RowDefinitions="1,*">
+        <BoxView Color="{StaticResource SurfaceContainerHighest}" />
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,*,*,*,*" Padding="4,0">
+            <!-- Anasayfa -->
+            <VerticalStackLayout x:Name="HomeTab"
+                                 Spacing="2"
+                                 VerticalOptions="Center"
+                                 HorizontalOptions="Fill">
+                <VerticalStackLayout.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnHomeTapped" />
+                </VerticalStackLayout.GestureRecognizers>
+                <Label x:Name="HomeIcon"
+                       Text="{x:Static helpers:MaterialIcons.Home}"
+                       FontFamily="MaterialIcons"
+                       FontSize="24"
+                       HorizontalOptions="Center" />
+                <Label x:Name="HomeLabel"
+                       Text="Anasayfa"
+                       FontFamily="Inter"
+                       FontAttributes="Bold"
+                       FontSize="10"
+                       HorizontalOptions="Center" />
+            </VerticalStackLayout>
+
+            <!-- Favoriler -->
+            <VerticalStackLayout x:Name="FavoritesTab"
+                                 Grid.Column="1"
+                                 Spacing="2"
+                                 VerticalOptions="Center"
+                                 HorizontalOptions="Fill">
+                <VerticalStackLayout.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnFavoritesTapped" />
+                </VerticalStackLayout.GestureRecognizers>
+                <Label x:Name="FavoritesIcon"
+                       Text="{x:Static helpers:MaterialIcons.Favorite}"
+                       FontFamily="MaterialIcons"
+                       FontSize="24"
+                       HorizontalOptions="Center" />
+                <Label x:Name="FavoritesLabel"
+                       Text="Favoriler"
+                       FontFamily="Inter"
+                       FontAttributes="Bold"
+                       FontSize="10"
+                       HorizontalOptions="Center" />
+            </VerticalStackLayout>
+
+            <!-- Sepet -->
+            <VerticalStackLayout x:Name="CartTab"
+                                 Grid.Column="2"
+                                 Spacing="2"
+                                 VerticalOptions="Center"
+                                 HorizontalOptions="Fill">
+                <VerticalStackLayout.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnCartTapped" />
+                </VerticalStackLayout.GestureRecognizers>
+                <Grid WidthRequest="28"
+                      HeightRequest="24"
+                      HorizontalOptions="Center">
+                    <Label x:Name="CartIcon"
+                           Text="{x:Static helpers:MaterialIcons.ShoppingCart}"
+                           FontFamily="MaterialIcons"
+                           FontSize="24"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+                    <Border x:Name="CartBadge"
+                            BackgroundColor="{StaticResource Secondary}"
+                            StrokeThickness="0"
+                            WidthRequest="16"
+                            HeightRequest="16"
+                            Padding="0"
+                            HorizontalOptions="End"
+                            VerticalOptions="Start"
+                            TranslationX="6"
+                            TranslationY="-2">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="8" />
+                        </Border.StrokeShape>
+                        <Label x:Name="CartBadgeLabel"
+                               FontFamily="Inter"
+                               FontAttributes="Bold"
+                               FontSize="9"
+                               TextColor="{StaticResource OnSecondary}"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center" />
+                    </Border>
+                </Grid>
+                <Label x:Name="CartLabel"
+                       Text="Sepet"
+                       FontFamily="Inter"
+                       FontAttributes="Bold"
+                       FontSize="10"
+                       HorizontalOptions="Center" />
+            </VerticalStackLayout>
+
+            <!-- Siparişler -->
+            <VerticalStackLayout x:Name="OrdersTab"
+                                 Grid.Column="3"
+                                 Spacing="2"
+                                 VerticalOptions="Center"
+                                 HorizontalOptions="Fill">
+                <VerticalStackLayout.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnOrdersTapped" />
+                </VerticalStackLayout.GestureRecognizers>
+                <Label x:Name="OrdersIcon"
+                       Text="{x:Static helpers:MaterialIcons.Receipt}"
+                       FontFamily="MaterialIcons"
+                       FontSize="24"
+                       HorizontalOptions="Center" />
+                <Label x:Name="OrdersLabel"
+                       Text="Siparişler"
+                       FontFamily="Inter"
+                       FontAttributes="Bold"
+                       FontSize="10"
+                       HorizontalOptions="Center" />
+            </VerticalStackLayout>
+
+            <!-- Hesap -->
+            <VerticalStackLayout x:Name="AccountTab"
+                                 Grid.Column="4"
+                                 Spacing="2"
+                                 VerticalOptions="Center"
+                                 HorizontalOptions="Fill">
+                <VerticalStackLayout.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnAccountTapped" />
+                </VerticalStackLayout.GestureRecognizers>
+                <Label x:Name="AccountIcon"
+                       Text="{x:Static helpers:MaterialIcons.Person}"
+                       FontFamily="MaterialIcons"
+                       FontSize="24"
+                       HorizontalOptions="Center" />
+                <Label x:Name="AccountLabel"
+                       Text="Hesap"
+                       FontFamily="Inter"
+                       FontAttributes="Bold"
+                       FontSize="10"
+                       HorizontalOptions="Center" />
+            </VerticalStackLayout>
+        </Grid>
+    </Grid>
+</ContentView>

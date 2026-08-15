@@ -1,0 +1,351 @@
+<!DOCTYPE html><html lang="tr"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport">
+<title>Anasayfa - Mahalle Market</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=Montserrat:wght@600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary": "#ffffff",
+                        "on-surface-variant": "#41493e",
+                        "on-tertiary-fixed": "#2b160f",
+                        "surface": "#faf9f8",
+                        "on-error": "#ffffff",
+                        "secondary-fixed-dim": "#ffb59f",
+                        "on-primary-container": "#90d689",
+                        "surface-dim": "#dadad9",
+                        "tertiary-container": "#674b41",
+                        "primary-container": "#1b5e20",
+                        "on-tertiary-container": "#e2bdb0",
+                        "background": "#faf9f8",
+                        "surface-bright": "#faf9f8",
+                        "tertiary-fixed": "#ffdbce",
+                        "surface-container": "#eeeeed",
+                        "inverse-on-surface": "#f1f0f0",
+                        "surface-tint": "#2a6b2c",
+                        "on-tertiary-fixed-variant": "#5b4137",
+                        "outline-variant": "#c0c9bb",
+                        "on-secondary-fixed-variant": "#852300",
+                        "secondary-container": "#fe6f42",
+                        "secondary": "#ac3509",
+                        "on-primary": "#ffffff",
+                        "on-secondary-container": "#631800",
+                        "inverse-surface": "#2f3130",
+                        "outline": "#717a6d",
+                        "surface-container-highest": "#e3e2e1",
+                        "on-surface": "#1a1c1c",
+                        "on-secondary-fixed": "#3a0a00",
+                        "on-error-container": "#93000a",
+                        "tertiary": "#4d352b",
+                        "primary-fixed-dim": "#91d78a",
+                        "error": "#ba1a1a",
+                        "tertiary-fixed-dim": "#e4beb2",
+                        "on-primary-fixed-variant": "#0c5216",
+                        "error-container": "#ffdad6",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary": "#ffffff",
+                        "surface-variant": "#e3e2e1",
+                        "on-primary-fixed": "#002203",
+                        "inverse-primary": "#91d78a",
+                        "surface-container-high": "#e9e8e7",
+                        "primary-fixed": "#acf4a4",
+                        "primary": "#00450d",
+                        "on-background": "#1a1c1c",
+                        "surface-container-low": "#f4f3f2",
+                        "secondary-fixed": "#ffdbd0"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-sm": "4px",
+                        "stack-lg": "24px",
+                        "gutter-grid": "16px",
+                        "stack-md": "12px",
+                        "margin-page": "20px",
+                        "base": "8px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Inter"],
+                        "headline-sm": ["Montserrat"],
+                        "price-display": ["Montserrat"],
+                        "label-bold": ["Inter"],
+                        "body-md": ["Inter"],
+                        "display-lg": ["Montserrat"],
+                        "headline-md": ["Montserrat"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "price-display": ["18px", { "lineHeight": "24px", "fontWeight": "700" }],
+                        "label-bold": ["12px", { "lineHeight": "16px", "fontWeight": "700" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "display-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .card-shadow {
+            box-shadow: 0px 4px 12px 0px rgba(27, 94, 32, 0.04);
+        }
+        .bottom-nav-shadow {
+            box-shadow: 0px -4px 12px 0px rgba(27, 94, 32, 0.04);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-lg pb-[80px]">
+<!-- Top Navigation / Address Bar -->
+<header class="w-full sticky top-0 bg-surface border-b border-surface-container-highest shadow-sm z-50">
+<div class="flex justify-between items-center px-margin-page h-16 w-full">
+<div class="flex items-center gap-2 hover:opacity-80 active:scale-95 transition-transform cursor-pointer">
+<div class="flex flex-col">
+<span class="font-label-bold text-label-bold text-on-surface-variant">Teslimat Adresi</span>
+<div class="flex items-center gap-1 text-primary">
+<span class="font-body-md text-body-md font-semibold truncate max-w-[200px]">Ev • Caferağa Mah. Moda Cd. No:12</span>
+<span class="material-symbols-outlined text-[20px]">expand_more</span>
+</div>
+</div>
+</div>
+<button class="relative p-2 text-primary hover:opacity-80 active:scale-95 transition-transform rounded-full">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">notifications</span>
+<span class="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-secondary text-on-secondary text-[10px] font-bold">2</span>
+</button>
+</div>
+<!-- Search Bar -->
+<div class="px-margin-page pb-3 pt-1">
+<div class="relative w-full">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-outline">search</span>
+</div>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-full py-2.5 pl-10 pr-4 font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-sm placeholder:text-outline" placeholder="Ürün veya marka ara" type="text">
+</div>
+</div>
+<!-- Categories Chips -->
+<div class="px-margin-page pb-3 overflow-x-auto no-scrollbar">
+<div class="flex gap-2">
+<button class="whitespace-nowrap px-4 py-1.5 rounded-full bg-primary-container text-on-primary-container font-label-bold text-label-bold active:scale-95 transition-transform">Kampanyalar</button>
+<button class="whitespace-nowrap px-4 py-1.5 rounded-full bg-surface-container border border-outline-variant text-on-surface font-label-bold text-label-bold active:scale-95 transition-transform">Süt Ürünleri</button>
+<button class="whitespace-nowrap px-4 py-1.5 rounded-full bg-surface-container border border-outline-variant text-on-surface font-label-bold text-label-bold active:scale-95 transition-transform">İçecek</button>
+<button class="whitespace-nowrap px-4 py-1.5 rounded-full bg-surface-container border border-outline-variant text-on-surface font-label-bold text-label-bold active:scale-95 transition-transform">Atıştırmalık</button>
+<button class="whitespace-nowrap px-4 py-1.5 rounded-full bg-surface-container border border-outline-variant text-on-surface font-label-bold text-label-bold active:scale-95 transition-transform">Meyve Sebze</button>
+</div>
+</div>
+</header>
+<main class="flex flex-col gap-stack-lg pt-stack-sm px-margin-page overflow-hidden">
+<!-- Banner Carousel -->
+<section class="w-full rounded-xl overflow-hidden relative">
+<div class="flex overflow-x-auto snap-x snap-mandatory no-scrollbar rounded-xl">
+<div class="snap-center shrink-0 w-full relative">
+<div class="w-full h-40 bg-surface-container-low rounded-xl relative overflow-hidden" data-alt="A vibrant, high-quality promotional banner image for a fresh grocery app, showcasing beautifully arranged fresh colorful fruits and vegetables in a well-lit, modern setting. The lighting is bright and inviting, creating a fresh and appetizing mood that aligns with a clean, light-mode minimalist UI. Soft shadows and a warm color palette evoke a sense of premium local quality." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDtwdGYSzJlBp0bZQdUgqSR3t74EgdGkp6M7bmoAs_oi-PSTrO70zsU07p1xAwfLJcWxC6FfYkWMmZPsyMJAo5BOK15bRC_kYhYa-yMhEYQxnqVhn9vycQE2qOcEq9pXzfFB-iTEIqKmEWrHxHRgOACZTVfH8j-HbZ306PJYSUmbrsnHx5Vs7MNCk1qIC0-4FlQLRiq7jtZ7i-nI9tUr_6saI7IHNtvjN_O9F1C7ue52nV0pzMkYvj4')">
+<div class="absolute inset-0 bg-gradient-to-r from-black/60 to-transparent p-4 flex flex-col justify-center">
+<span class="text-on-secondary font-headline-md text-headline-md font-bold mb-1">%20 İndirim</span>
+<span class="text-on-secondary font-body-md text-body-md opacity-90">Seçili Taze Meyvelerde</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Pagination Dots -->
+<div class="absolute bottom-2 left-0 right-0 flex justify-center gap-1">
+<div class="w-2 h-2 rounded-full bg-on-secondary"></div>
+<div class="w-2 h-2 rounded-full bg-on-secondary/50"></div>
+<div class="w-2 h-2 rounded-full bg-on-secondary/50"></div>
+</div>
+</section>
+<!-- Kampanyalı Ürünler (Horizontal Scroll) -->
+<section>
+<div class="flex justify-between items-center mb-stack-sm">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Kampanyalı Ürünler</h2>
+<a class="font-label-bold text-label-bold text-primary" href="#">Tümü</a>
+</div>
+<div class="flex gap-gutter-grid overflow-x-auto no-scrollbar pb-2 -mx-margin-page px-margin-page">
+<!-- Product Card 1 -->
+<div class="flex-none w-36 bg-surface-container-lowest rounded-xl card-shadow border border-surface-container-highest relative flex flex-col h-full">
+<!-- Discount Badge -->
+<div class="absolute top-2 left-2 z-10 bg-secondary/10 text-secondary px-2 py-0.5 rounded font-label-bold text-[10px]">
+                        %15 İndirim
+                    </div>
+<!-- Image -->
+<div class="w-full h-32 bg-surface-container-low rounded-t-xl overflow-hidden relative">
+<img class="object-cover w-full h-full mix-blend-multiply p-2" data-alt="A clean, high-resolution product shot of a block of premium local cheese on a pristine white background. The lighting is soft and studio-quality, highlighting the texture of the cheese, fitting seamlessly into a clean, minimalist e-commerce interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD2ET_qe8v1iwIFiyzbIzlt2QccOVh8UXj7DO_kmWBdPR_WYjGcQ9Zg90u9uCx7y3deiLWKMlh31t2VoDgOPCAUmAOJz8FfFwhvpUV8IvXYFTiMgbKdb-WbJRGMZiykzQ4eclZXd2AIC_Lh9VoNMkdd5g6YvGE7DDL4g-mxyD2i4ogFgKQjIlsai8eFm4AaLbjZYwmRPq6alquD8HWLkZNNlYWR3A-dCm58xVhFrBqJjtiPmpwMHMJO">
+</div>
+<!-- Details -->
+<div class="p-3 flex flex-col flex-grow">
+<h3 class="font-body-md text-body-md text-on-surface-variant font-semibold leading-tight mb-1 line-clamp-2">Ezine Klasik İnek Peyniri 500g</h3>
+<div class="mt-auto pt-2 flex justify-between items-end">
+<div>
+<span class="block text-outline text-[11px] line-through">120,00 TL</span>
+<span class="font-price-display text-[16px] text-primary">102,00 TL</span>
+</div>
+<button class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center hover:opacity-80 active:scale-95 transition-transform shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">add</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Product Card 2 -->
+<div class="flex-none w-36 bg-surface-container-lowest rounded-xl card-shadow border border-surface-container-highest relative flex flex-col h-full">
+<div class="w-full h-32 bg-surface-container-low rounded-t-xl overflow-hidden relative">
+<img class="object-cover w-full h-full mix-blend-multiply p-2" data-alt="A professional studio photo of a fresh carton of organic milk isolated on a pure white background. The lighting is bright and even, giving a hygienic and wholesome feeling suitable for a premium grocery app design." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC0Uws5ga2N8m-GYsXETBr8zDZCqudZ7UlTC-hb62PgjnefbQrNoqCp-kI3TMvbNhhl6N9vrbhebErYvKT1AlApbzC01w3PBMl5c_6TWH-fQ2DFQ1gc8By1vocACg1ZKgCv6MR8tNzOfl6HAgqF4zdK3lNvNeNj2wKFVo9y1Rq2QtwmC229dywo597jGOakUQlB_buKgtHz-qG8o1zfPtpwL_vlvUg0P_-toDFbjqZ-pMnTsyT-WZ5h">
+</div>
+<div class="p-3 flex flex-col flex-grow">
+<h3 class="font-body-md text-body-md text-on-surface-variant font-semibold leading-tight mb-1 line-clamp-2">Organik Günlük Süt 1L</h3>
+<div class="mt-auto pt-2 flex justify-between items-end">
+<div>
+<span class="font-price-display text-[16px] text-primary">35,50 TL</span>
+</div>
+<button class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center hover:opacity-80 active:scale-95 transition-transform shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">add</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Product Card 3 -->
+<div class="flex-none w-36 bg-surface-container-lowest rounded-xl card-shadow border border-surface-container-highest relative flex flex-col h-full">
+<div class="absolute top-2 left-2 z-10 bg-primary/10 text-primary px-2 py-0.5 rounded font-label-bold text-[10px]">
+                        Taze
+                    </div>
+<div class="w-full h-32 bg-surface-container-low rounded-t-xl overflow-hidden relative">
+<img class="object-cover w-full h-full mix-blend-multiply p-2" data-alt="A bright, clear top-down view of fresh, vibrant red tomatoes still on the vine, set against a stark white background. The studio lighting emphasizes the freshness and water droplets, perfect for a high-end clean UI aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBusw4Vky4TK8JdT45ZMTcAPI7hgC2XRup-e9Gh-OLLe-qk85vevo3XKSKJ1neO6ZZY58gBwrxUl1mWIka16ujAM0brtquYLF4qAMVdKOWOqum94tjALAS_xo54u9n8BC7KyiXYSv-DIjqezr6zbkplefar2x9PRJuYltuEGml_lluKdL81Q-Ow7EAHHRqCJhk1Yo86-X3vRpTF5WcmbBiomF1ILtYbHc20-1yMhgARu3DNy5ZAE_Dx">
+</div>
+<div class="p-3 flex flex-col flex-grow">
+<h3 class="font-body-md text-body-md text-on-surface-variant font-semibold leading-tight mb-1 line-clamp-2">Salkım Domates 1kg</h3>
+<div class="mt-auto pt-2 flex justify-between items-end">
+<div>
+<span class="font-price-display text-[16px] text-primary">42,90 TL</span>
+</div>
+<button class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center hover:opacity-80 active:scale-95 transition-transform shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">add</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Kategorilere Göz At (2-column tiles) -->
+<section>
+<h2 class="font-headline-sm text-headline-sm text-on-surface mb-stack-md">Kategorilere Göz At</h2>
+<div class="grid grid-cols-2 gap-gutter-grid">
+<div class="bg-surface-container rounded-lg p-3 flex flex-col h-24 relative overflow-hidden active:scale-95 transition-transform cursor-pointer">
+<span class="font-label-bold text-label-bold text-on-surface z-10">Meyve &amp; Sebze</span>
+<div class="absolute bottom-0 right-0 w-16 h-16 transform translate-x-2 translate-y-2">
+<img class="object-cover w-full h-full mix-blend-multiply opacity-80" data-alt="A stylized, clean composition of various fresh fruits and vegetables arranged neatly in the corner of a frame on a solid, light neutral background. It serves as a category icon for a minimal, premium grocery application." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC4sgL-F_SFaOtP_Q1qpKtw21YtU-J-6wMUPgCiKyf6pp2NZgYhIEPLETLLptLSH4jAMSk1ZRT7QkqyGl_lwVyRN7KPxwUd12NBRQIqBacgSHRDh1SwifBaVIOalGdaN8mXMU8xCttohZqhbQTSItf0gxKjj7FjDSc7zpbfAomIxXeNxCNFIzI7NlC5lH2mnRLrG0CdZKryNtgUvh8PBak4mzAjNZm42issUME9_K8nWq5ojReQuv9m">
+</div>
+</div>
+<div class="bg-surface-container rounded-lg p-3 flex flex-col h-24 relative overflow-hidden active:scale-95 transition-transform cursor-pointer">
+<span class="font-label-bold text-label-bold text-on-surface z-10">Süt &amp; Kahvaltı</span>
+<div class="absolute bottom-0 right-0 w-16 h-16 transform translate-x-2 translate-y-2">
+<img class="object-cover w-full h-full mix-blend-multiply opacity-80" data-alt="A clean, modern photographic icon of a glass of milk and an egg on a light background, designed to represent a dairy category in a high-quality, minimal UI app." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDhNfslH-oyKR4SkGYafeL33rujsRweGfPEa8pAQYr8DcaELgGjjQWU2FH17dd9MALMhyU7ag7vOutjB4gV3lUzCGNexioMLhHbKJgHsZek8rT6fIH6wPExr5EWCl1GcRCyk668QhnV88CqRxobHF7npxTqQzWsFuO5RvUs1fbsOmnDM1kA2MnpPakwbXzBXhL_iSQUE2D43sO2fBaPvHkbd-3p33Xxkjvc850PSW8acoFax_sZ-ya5">
+</div>
+</div>
+<div class="bg-surface-container rounded-lg p-3 flex flex-col h-24 relative overflow-hidden active:scale-95 transition-transform cursor-pointer">
+<span class="font-label-bold text-label-bold text-on-surface z-10">Fırın</span>
+<div class="absolute bottom-0 right-0 w-16 h-16 transform translate-x-2 translate-y-2">
+<img class="object-cover w-full h-full mix-blend-multiply opacity-80" data-alt="A fresh crusty loaf of bread cleanly isolated against a soft light background, intended as a category tile graphic for a bakery section in a clean e-commerce interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAY24qpBYXidOIa_XIORSOZiLN4SAOMNrzQakQi4pZy3eqEGXOLvkTdmH7M6FjXEnV4bHPmyapWPvV3w7dAmk-ef-8cFK_PyG8pWzGUzXHV_E63TGvEm2HtcnQ2IaOKhdW_8rtOe19RSvUySEujuVq5FJV06EAIqM4Y0JQCt1Vx7k7Lp01F46RM3FXuci73FWZ3kSKwzZ0dw8hTKUP0qXxVR8eGKZTI4P_ZunTvUT4zmCn1FjtHVx0Q">
+</div>
+</div>
+<div class="bg-surface-container rounded-lg p-3 flex flex-col h-24 relative overflow-hidden active:scale-95 transition-transform cursor-pointer">
+<span class="font-label-bold text-label-bold text-on-surface z-10">İçecekler</span>
+<div class="absolute bottom-0 right-0 w-16 h-16 transform translate-x-2 translate-y-2">
+<img class="object-cover w-full h-full mix-blend-multiply opacity-80" data-alt="Assorted chilled beverage bottles smartly arranged in a corner view on a pristine background, acting as a category visual for drinks in a sophisticated light-mode app design." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDZDQsAl56aie5WC6ktwfOzlFDfKoy7N3Fupho7pWUrjF5Y30wXnF-ePvoNGK6D1BxMvilEwhEu7H-RBAczEBrTimDtS1R4m5TjNfKMp9FXMK0bRLteBlpw-vMwWQvPJdOswEc_VxrzfJ0knfy9pqKa_u_DM7FHgqI9hfWjFMG1YRpl3EKB9hBRqb5MNGiuT8K-a-6un-phn32E9vYg1i6FReQcPDJ8BGzmz2zJvR6LJcCP4BHbhldg">
+</div>
+</div>
+</div>
+</section>
+<!-- Sık Alınanlar (Horizontal Scroll) -->
+<section class="mb-stack-lg">
+<div class="flex justify-between items-center mb-stack-sm">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Sık Alınanlar</h2>
+</div>
+<div class="flex gap-gutter-grid overflow-x-auto no-scrollbar pb-2 -mx-margin-page px-margin-page">
+<div class="flex-none w-36 bg-surface-container-lowest rounded-xl card-shadow border border-surface-container-highest relative flex flex-col h-full">
+<div class="w-full h-32 bg-surface-container-low rounded-t-xl overflow-hidden relative">
+<img class="object-cover w-full h-full mix-blend-multiply p-2" data-alt="A high-quality studio shot of a loaf of sliced white bread in clear packaging against a pure white background. Minimalist and clean, fitting for a premium grocery store interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB0ItS11h7qQnRacUFrA1EJmU_nPVL1aJzyh335ZpzEZ73Tt8lDSrTm7Z4WdhP0VZEPsU3kxUqpEK-aeU6MnIiSqTL-3U52imU_HHD4IgCFWJ46yzTdDe2EWRNVgsOP0PZiOTlZ8XcHx-dWFZtR0UaeSBqlnlSlI_yPxnmV537Uy2ve_HSq32w5royTcKCLJO9LIbrjorrqd5m77YwnrT7m3JQro6rx1nIbrRA5uiDnjMH8F5TO-gpl">
+</div>
+<div class="p-3 flex flex-col flex-grow">
+<h3 class="font-body-md text-body-md text-on-surface-variant font-semibold leading-tight mb-1 line-clamp-2">Dilimli Tost Ekmeği 500g</h3>
+<div class="mt-auto pt-2 flex justify-between items-end">
+<div>
+<span class="font-price-display text-[16px] text-primary">24,50 TL</span>
+</div>
+<button class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center hover:opacity-80 active:scale-95 transition-transform shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">add</span>
+</button>
+</div>
+</div>
+</div>
+<div class="flex-none w-36 bg-surface-container-lowest rounded-xl card-shadow border border-surface-container-highest relative flex flex-col h-full">
+<div class="w-full h-32 bg-surface-container-low rounded-t-xl overflow-hidden relative">
+<img class="object-cover w-full h-full mix-blend-multiply p-2" data-alt="A crisp, studio-lit photo of a bottle of natural spring water isolated on white. The presentation is sleek and clean, designed to look perfect in a modern light-theme e-commerce app." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA4I4XVQWCfz5NLKfHdC2hTMA-WTjBeG9mxAnUBw-bwsT2mbNDnkXdb0REOId_MTQDOc07zYA8wVfOEvkXmAbPZEJnBWaoQTJTEROQJiKT1nO5UWGKQXj_sOeKaD3Vt_McWjsasFBgPA_uav-7p72-KtunvQVHk-SqTpmElz0avqhMuvLDXSrU0xQqxuCKhi-X0uVWNqU0IdO0XWiNZf42tEDn_Dvj21BR5uzOnKg-QL6sjw9tQV8NC">
+</div>
+<div class="p-3 flex flex-col flex-grow">
+<h3 class="font-body-md text-body-md text-on-surface-variant font-semibold leading-tight mb-1 line-clamp-2">Doğal Kaynak Suyu 1.5L</h3>
+<div class="mt-auto pt-2 flex justify-between items-end">
+<div>
+<span class="font-price-display text-[16px] text-primary">9,75 TL</span>
+</div>
+<button class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center hover:opacity-80 active:scale-95 transition-transform shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">add</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar (Shared Component) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center bg-surface px-2 pb-safe border-t border-surface-container-highest bottom-nav-shadow h-16">
+<!-- Anasayfa (Active) -->
+<a class="flex flex-col items-center justify-center text-primary active:scale-90 transition-all hover:bg-surface-container-low w-16 h-full rounded-lg" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="font-label-bold text-[10px] mt-1">Anasayfa</span>
+</a>
+<!-- Favoriler (Inactive) -->
+<a class="flex flex-col items-center justify-center text-outline active:scale-90 transition-all hover:bg-surface-container-low w-16 h-full rounded-lg" href="#">
+<span class="material-symbols-outlined">favorite</span>
+<span class="font-label-bold text-[10px] mt-1">Favoriler</span>
+</a>
+<!-- Sepet (Inactive) -->
+<a class="flex flex-col items-center justify-center text-outline active:scale-90 transition-all hover:bg-surface-container-low w-16 h-full rounded-lg relative" href="#">
+<span class="material-symbols-outlined">shopping_cart</span>
+<span class="font-label-bold text-[10px] mt-1">Sepet</span>
+<!-- Cart Badge Example -->
+<span class="absolute top-1 right-2 w-4 h-4 bg-secondary text-on-secondary rounded-full flex items-center justify-center text-[9px] font-bold">1</span>
+</a>
+<!-- Siparişler (Inactive) -->
+<a class="flex flex-col items-center justify-center text-outline active:scale-90 transition-all hover:bg-surface-container-low w-16 h-full rounded-lg" href="#">
+<span class="material-symbols-outlined">receipt_long</span>
+<span class="font-label-bold text-[10px] mt-1">Siparişler</span>
+</a>
+<!-- Hesap (Inactive) -->
+<a class="flex flex-col items-center justify-center text-outline active:scale-90 transition-all hover:bg-surface-container-low w-16 h-full rounded-lg" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-bold text-[10px] mt-1">Hesap</span>
+</a>
+</nav>
+</body></html>

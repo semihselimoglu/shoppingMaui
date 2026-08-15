@@ -1,0 +1,591 @@
+<!DOCTYPE html><html class="light" lang="tr"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Siparişler - Market Intelligence</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=Montserrat:wght@600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary": "#6b1d3d",
+                    "secondary-fixed-dim": "#ffb59f",
+                    "border-subtle": "#e9e8e7",
+                    "on-surface-variant": "#41493e",
+                    "surface-container": "#ecefe6",
+                    "surface-variant": "#e0e4db",
+                    "primary-container": "#1b5e20",
+                    "secondary-container": "#fe6f42",
+                    "on-error": "#ffffff",
+                    "on-primary-fixed-variant": "#0c5216",
+                    "outline": "#717a6d",
+                    "success-green": "#2a6b2c",
+                    "on-secondary": "#ffffff",
+                    "on-tertiary-fixed-variant": "#7a2949",
+                    "inverse-primary": "#91d78a",
+                    "surface-container-highest": "#e0e4db",
+                    "surface-container-high": "#e6e9e0",
+                    "on-surface": "#191d17",
+                    "surface": "#f7fbf1",
+                    "on-background": "#191d17",
+                    "status-warning": "#e2bdb0",
+                    "outline-variant": "#c0c9bb",
+                    "surface-dim": "#d8dbd2",
+                    "surface-container-lowest": "#ffffff",
+                    "background": "#f7fbf1",
+                    "secondary": "#ac3509",
+                    "on-secondary-fixed": "#3a0a00",
+                    "primary-fixed-dim": "#91d78a",
+                    "on-tertiary-container": "#ffaec6",
+                    "inverse-on-surface": "#eff2e9",
+                    "tertiary-fixed-dim": "#ffb1c8",
+                    "on-primary-container": "#90d689",
+                    "error-container": "#ffdad6",
+                    "on-tertiary": "#ffffff",
+                    "on-primary": "#ffffff",
+                    "error": "#ba1a1a",
+                    "coral-alert": "#fe6f42",
+                    "tertiary-fixed": "#ffd9e2",
+                    "surface-bright": "#f7fbf1",
+                    "surface-container-low": "#f2f5ec",
+                    "primary": "#00450d",
+                    "on-error-container": "#93000a",
+                    "inverse-surface": "#2d322c",
+                    "on-secondary-fixed-variant": "#852400",
+                    "secondary-fixed": "#ffdbd0",
+                    "on-secondary-container": "#631800",
+                    "tertiary-container": "#883454",
+                    "surface-tint": "#2a6b2c",
+                    "surface-subtle": "#faf9f8",
+                    "primary-fixed": "#acf4a4",
+                    "on-primary-fixed": "#002203",
+                    "on-tertiary-fixed": "#3e001d"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "sidebar-width": "260px",
+                    "stack-xl": "40px",
+                    "gutter": "24px",
+                    "margin-page": "32px",
+                    "sidebar-collapsed": "72px",
+                    "stack-md": "16px",
+                    "stack-sm": "8px",
+                    "stack-lg": "24px",
+                    "stack-xs": "4px"
+            },
+            "fontFamily": {
+                    "kpi-value": ["Montserrat"],
+                    "label-bold": ["Inter"],
+                    "body-md": ["Inter"],
+                    "headline-sm": ["Montserrat"],
+                    "headline-md": ["Montserrat"],
+                    "table-header": ["Inter"],
+                    "body-sm": ["Inter"],
+                    "display-lg": ["Montserrat"],
+                    "body-lg": ["Inter"]
+            },
+            "fontSize": {
+                    "kpi-value": ["28px", {"lineHeight": "34px", "fontWeight": "700"}],
+                    "label-bold": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "headline-sm": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "table-header": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}],
+                    "body-sm": ["13px", {"lineHeight": "18px", "fontWeight": "400"}],
+                    "display-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .icon-fill {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        /* Custom scrollbar for data tables and drawers to maintain dense admin look */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d8dbd2;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #c0c9bb;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md flex min-h-screen overflow-hidden">
+<!-- SideNavBar -->
+<aside class="w-sidebar-width h-screen sticky left-0 top-0 bg-primary-container dark:bg-inverse-surface border-r border-outline-variant dark:border-outline flex flex-col h-full py-stack-lg z-40 hidden md:flex flex-shrink-0">
+<!-- Brand Logo -->
+<div class="px-margin-page mb-stack-lg flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-highest flex items-center justify-center">
+<span class="material-symbols-outlined text-primary-container icon-fill">storefront</span>
+</div>
+<div>
+<h1 class="font-headline-sm text-headline-sm font-bold text-on-primary-container dark:text-inverse-on-surface leading-tight">Market Intelligence</h1>
+<span class="font-label-bold text-label-bold text-on-primary-container/80">Admin Panel</span>
+</div>
+</div>
+<!-- Navigation Tabs -->
+<nav class="flex-1 overflow-y-auto px-4 flex flex-col gap-1">
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-primary-container/80 hover:text-on-primary-container hover:bg-primary/20 transition-colors duration-200 cursor-pointer active:scale-95 transition-transform group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary-fixed">dashboard</span>
+<span class="font-label-bold text-label-bold">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-primary-fixed-variant font-bold border-l-4 border-white bg-on-primary-fixed/10 cursor-pointer active:scale-95 transition-transform" href="#">
+<span class="material-symbols-outlined icon-fill">shopping_cart</span>
+<span class="font-label-bold text-label-bold">Siparişler</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-primary-container/80 hover:text-on-primary-container hover:bg-primary/20 transition-colors duration-200 cursor-pointer active:scale-95 transition-transform group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary-fixed">inventory_2</span>
+<span class="font-label-bold text-label-bold">Ürünler</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-primary-container/80 hover:text-on-primary-container hover:bg-primary/20 transition-colors duration-200 cursor-pointer active:scale-95 transition-transform group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary-fixed">category</span>
+<span class="font-label-bold text-label-bold">Kategoriler</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-primary-container/80 hover:text-on-primary-container hover:bg-primary/20 transition-colors duration-200 cursor-pointer active:scale-95 transition-transform group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary-fixed">sell</span>
+<span class="font-label-bold text-label-bold">Kampanyalar</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-primary-container/80 hover:text-on-primary-container hover:bg-primary/20 transition-colors duration-200 cursor-pointer active:scale-95 transition-transform group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary-fixed">group</span>
+<span class="font-label-bold text-label-bold">Müşteriler</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-primary-container/80 hover:text-on-primary-container hover:bg-primary/20 transition-colors duration-200 cursor-pointer active:scale-95 transition-transform group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary-fixed">inventory</span>
+<span class="font-label-bold text-label-bold">Stok</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-primary-container/80 hover:text-on-primary-container hover:bg-primary/20 transition-colors duration-200 cursor-pointer active:scale-95 transition-transform group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary-fixed">delivery_dining</span>
+<span class="font-label-bold text-label-bold">Kuryeler / Teslimat</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-primary-container/80 hover:text-on-primary-container hover:bg-primary/20 transition-colors duration-200 cursor-pointer active:scale-95 transition-transform group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary-fixed">analytics</span>
+<span class="font-label-bold text-label-bold">Raporlar</span>
+</a>
+</nav>
+<!-- Bottom Actions -->
+<div class="px-4 mt-auto pt-4 border-t border-primary/20">
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-primary-container/80 hover:text-on-primary-container hover:bg-primary/20 transition-colors duration-200 cursor-pointer active:scale-95 transition-transform group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary-fixed">settings</span>
+<span class="font-label-bold text-label-bold">Ayarlar</span>
+</a>
+</div>
+</aside>
+<!-- Main Workspace -->
+<div class="flex-1 flex flex-col h-screen overflow-hidden bg-surface relative">
+<!-- TopNavBar -->
+<header class="w-full h-16 sticky top-0 z-30 bg-surface dark:bg-surface-dim border-b border-border-subtle dark:border-outline-variant flex justify-between items-center px-margin-page flex-shrink-0">
+<!-- Mobile Menu Toggle (Visible only on small screens) -->
+<button class="md:hidden p-2 text-on-surface-variant hover:bg-surface-container rounded-lg focus-within:ring-2 focus-within:ring-primary transition-colors">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<!-- Contextual Search (on_left) -->
+<div class="hidden md:flex items-center bg-surface-container rounded-full px-4 py-2 w-96 border border-transparent focus-within:bg-surface focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all">
+<span class="material-symbols-outlined text-outline mr-2">search</span>
+<input class="bg-transparent border-none outline-none focus:ring-0 w-full text-body-sm font-body-sm placeholder:text-outline" placeholder="Global search..." type="text">
+</div>
+<div class="md:hidden font-headline-sm text-headline-sm font-bold text-primary">Market Admin</div>
+<!-- Trailing Actions -->
+<div class="flex items-center gap-2">
+<button class="p-2 rounded-full text-on-surface-variant dark:text-outline hover:bg-surface-container dark:hover:bg-surface-container-highest transition-colors relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 bg-coral-alert rounded-full"></span>
+</button>
+<button class="p-2 rounded-full text-on-surface-variant dark:text-outline hover:bg-surface-container dark:hover:bg-surface-container-highest transition-colors">
+<span class="material-symbols-outlined">help</span>
+</button>
+<div class="w-px h-6 bg-border-subtle mx-2"></div>
+<button class="flex items-center gap-2 p-1 pl-2 pr-3 rounded-full hover:bg-surface-container transition-colors border border-border-subtle">
+<div class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container font-label-bold text-label-bold">
+                        MA
+                    </div>
+<span class="font-label-bold text-label-bold text-on-surface hidden lg:block">Admin User</span>
+<span class="material-symbols-outlined text-outline hidden lg:block text-[18px]">expand_more</span>
+</button>
+</div>
+</header>
+<!-- Page Content Canvas -->
+<main class="flex-1 overflow-y-auto p-margin-page">
+<!-- Page Header & Actions -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-stack-lg">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Sipariş Yönetimi</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Bugün toplam 42 aktif sipariş bulunmaktadır.</p>
+</div>
+<button class="bg-primary text-on-primary px-4 py-2 rounded-lg font-label-bold text-label-bold flex items-center gap-2 hover:bg-primary/90 transition-colors shadow-sm">
+<span class="material-symbols-outlined text-[18px]">add</span>
+                    Yeni Sipariş Oluştur
+                </button>
+</div>
+<!-- Toolbar: Filters & Search -->
+<div class="bg-surface-container-lowest border border-border-subtle rounded-xl p-4 mb-stack-lg flex flex-col lg:flex-row justify-between items-center gap-4">
+<!-- Filter Tabs -->
+<div class="flex flex-wrap gap-2">
+<button class="px-4 py-1.5 rounded-full bg-primary-container text-on-primary-container font-label-bold text-label-bold border border-transparent">Tümü (42)</button>
+<button class="px-4 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-variant font-label-bold text-label-bold border border-border-subtle transition-colors">Yeni (12)</button>
+<button class="px-4 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-variant font-label-bold text-label-bold border border-border-subtle transition-colors">Hazırlanıyor (8)</button>
+<button class="px-4 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-variant font-label-bold text-label-bold border border-border-subtle transition-colors">Yolda (15)</button>
+<button class="px-4 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-variant font-label-bold text-label-bold border border-border-subtle transition-colors">Teslim Edildi (5)</button>
+<button class="px-4 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-variant font-label-bold text-label-bold border border-border-subtle transition-colors">İptal Edildi (2)</button>
+</div>
+<!-- Specific Search -->
+<div class="w-full lg:w-80 flex items-center bg-surface rounded-lg px-3 py-2 border border-border-subtle focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all">
+<span class="material-symbols-outlined text-outline text-[20px] mr-2">search</span>
+<input class="bg-transparent border-none outline-none focus:ring-0 w-full text-body-sm font-body-sm placeholder:text-outline" placeholder="Sipariş no, telefon veya isim ile ara" type="text">
+</div>
+</div>
+<!-- Data Table Container -->
+<div class="bg-surface-container-lowest border border-border-subtle rounded-xl overflow-hidden shadow-sm">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container border-b border-border-subtle">
+<th class="py-3 px-4 font-table-header text-table-header text-on-surface-variant w-12 text-center">
+<input class="rounded border-outline-variant text-primary focus:ring-primary" type="checkbox">
+</th>
+<th class="py-3 px-4 font-table-header text-table-header text-on-surface-variant">Sipariş No</th>
+<th class="py-3 px-4 font-table-header text-table-header text-on-surface-variant">Müşteri</th>
+<th class="py-3 px-4 font-table-header text-table-header text-on-surface-variant">Tutar</th>
+<th class="py-3 px-4 font-table-header text-table-header text-on-surface-variant">Ödeme Türü</th>
+<th class="py-3 px-4 font-table-header text-table-header text-on-surface-variant">Durum</th>
+<th class="py-3 px-4 font-table-header text-table-header text-on-surface-variant">Saat</th>
+<th class="py-3 px-4 font-table-header text-table-header text-on-surface-variant text-right">Aksiyon</th>
+</tr>
+</thead>
+<tbody class="font-body-sm text-body-sm text-on-surface">
+<!-- Row 1 (The one we will open drawer for) -->
+<tr class="border-b border-border-subtle hover:bg-surface-subtle transition-colors cursor-pointer bg-surface-subtle" onclick="document.getElementById('order-drawer').classList.remove('translate-x-full'); document.getElementById('drawer-backdrop').classList.remove('opacity-0', 'pointer-events-none');">
+<td class="py-3 px-4 text-center">
+<input class="rounded border-outline-variant text-primary focus:ring-primary" type="checkbox">
+</td>
+<td class="py-3 px-4 font-label-bold text-label-bold">#1024</td>
+<td class="py-3 px-4">
+<div class="font-label-bold">Ayşe Yılmaz</div>
+<div class="text-on-surface-variant text-[11px]">+90 532 123 4567</div>
+</td>
+<td class="py-3 px-4 font-label-bold">₺345.50</td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">credit_card</span>
+                                        Kredi Kartı
+                                    </div>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center px-2 py-1 rounded-md text-[11px] font-bold tracking-wide bg-secondary-fixed text-secondary">
+                                        YENİ
+                                    </span>
+</td>
+<td class="py-3 px-4 text-on-surface-variant">14:32</td>
+<td class="py-3 px-4 text-right">
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="border-b border-border-subtle hover:bg-surface-subtle transition-colors">
+<td class="py-3 px-4 text-center">
+<input class="rounded border-outline-variant text-primary focus:ring-primary" type="checkbox">
+</td>
+<td class="py-3 px-4 font-label-bold text-label-bold">#1023</td>
+<td class="py-3 px-4">
+<div class="font-label-bold">Mehmet Demir</div>
+<div class="text-on-surface-variant text-[11px]">+90 555 987 6543</div>
+</td>
+<td class="py-3 px-4 font-label-bold">₺120.00</td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">payments</span>
+                                        Nakit
+                                    </div>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center px-2 py-1 rounded-md text-[11px] font-bold tracking-wide bg-tertiary-fixed text-tertiary">
+                                        HAZIRLANIYOR
+                                    </span>
+</td>
+<td class="py-3 px-4 text-on-surface-variant">14:15</td>
+<td class="py-3 px-4 text-right">
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="border-b border-border-subtle hover:bg-surface-subtle transition-colors">
+<td class="py-3 px-4 text-center">
+<input class="rounded border-outline-variant text-primary focus:ring-primary" type="checkbox">
+</td>
+<td class="py-3 px-4 font-label-bold text-label-bold">#1022</td>
+<td class="py-3 px-4">
+<div class="font-label-bold">Canan Kaya</div>
+<div class="text-on-surface-variant text-[11px]">+90 544 321 0987</div>
+</td>
+<td class="py-3 px-4 font-label-bold">₺560.75</td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">credit_card</span>
+                                        Kredi Kartı
+                                    </div>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center px-2 py-1 rounded-md text-[11px] font-bold tracking-wide bg-primary-fixed text-primary">
+                                        YOLDA
+                                    </span>
+</td>
+<td class="py-3 px-4 text-on-surface-variant">13:50</td>
+<td class="py-3 px-4 text-right">
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="border-b border-border-subtle hover:bg-surface-subtle transition-colors">
+<td class="py-3 px-4 text-center">
+<input class="rounded border-outline-variant text-primary focus:ring-primary" type="checkbox">
+</td>
+<td class="py-3 px-4 font-label-bold text-label-bold">#1021</td>
+<td class="py-3 px-4">
+<div class="font-label-bold">Burak Çelik</div>
+<div class="text-on-surface-variant text-[11px]">+90 533 444 5566</div>
+</td>
+<td class="py-3 px-4 font-label-bold">₺85.00</td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">payments</span>
+                                        Nakit
+                                    </div>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center px-2 py-1 rounded-md text-[11px] font-bold tracking-wide bg-surface-container-high text-success-green border border-success-green/20">
+                                        TESLİM EDİLDİ
+                                    </span>
+</td>
+<td class="py-3 px-4 text-on-surface-variant">13:10</td>
+<td class="py-3 px-4 text-right">
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="hover:bg-surface-subtle transition-colors">
+<td class="py-3 px-4 text-center">
+<input class="rounded border-outline-variant text-primary focus:ring-primary" type="checkbox">
+</td>
+<td class="py-3 px-4 font-label-bold text-label-bold">#1020</td>
+<td class="py-3 px-4">
+<div class="font-label-bold">Elif Şahin</div>
+<div class="text-on-surface-variant text-[11px]">+90 505 777 8899</div>
+</td>
+<td class="py-3 px-4 font-label-bold text-outline line-through">₺210.00</td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">credit_card</span>
+                                        Kredi Kartı
+                                    </div>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center px-2 py-1 rounded-md text-[11px] font-bold tracking-wide bg-error-container text-error">
+                                        İPTAL EDİLDİ
+                                    </span>
+</td>
+<td class="py-3 px-4 text-on-surface-variant">12:45</td>
+<td class="py-3 px-4 text-right">
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination Footer -->
+<div class="bg-surface-container border-t border-border-subtle p-3 flex items-center justify-between">
+<span class="text-body-sm font-body-sm text-on-surface-variant">42 siparişten 1-5 arası gösteriliyor</span>
+<div class="flex items-center gap-1">
+<button class="p-1 rounded text-outline hover:bg-surface-variant disabled:opacity-50" disabled="">
+<span class="material-symbols-outlined">chevron_left</span>
+</button>
+<button class="w-8 h-8 rounded bg-primary text-on-primary font-label-bold flex items-center justify-center">1</button>
+<button class="w-8 h-8 rounded text-on-surface-variant hover:bg-surface-variant font-label-bold flex items-center justify-center">2</button>
+<button class="w-8 h-8 rounded text-on-surface-variant hover:bg-surface-variant font-label-bold flex items-center justify-center">...</button>
+<button class="w-8 h-8 rounded text-on-surface-variant hover:bg-surface-variant font-label-bold flex items-center justify-center">9</button>
+<button class="p-1 rounded text-on-surface-variant hover:bg-surface-variant">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- Right Drawer Overlay for Order #1024 -->
+<!-- Backdrop -->
+<div class="fixed inset-0 bg-on-background/20 backdrop-blur-sm z-50 transition-opacity duration-300 pointer-events-none opacity-0" id="drawer-backdrop" onclick="document.getElementById('order-drawer').classList.add('translate-x-full'); this.classList.add('opacity-0', 'pointer-events-none');"></div>
+<!-- Drawer Panel -->
+<aside class="fixed right-0 top-0 h-screen w-full max-w-md bg-surface-container-lowest shadow-2xl z-50 transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col border-l border-border-subtle overflow-hidden" id="order-drawer">
+<!-- Drawer Header -->
+<div class="flex items-center justify-between p-4 border-b border-border-subtle bg-surface flex-shrink-0">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-secondary-fixed flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined icon-fill">receipt_long</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface m-0 leading-tight">Sipariş #1024</h3>
+<span class="text-[12px] text-on-surface-variant font-medium">Bugün, 14:32</span>
+</div>
+</div>
+<button class="p-2 rounded-full text-on-surface-variant hover:bg-surface-container transition-colors" onclick="document.getElementById('order-drawer').classList.add('translate-x-full'); document.getElementById('drawer-backdrop').classList.add('opacity-0', 'pointer-events-none');">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<!-- Drawer Content (Scrollable) -->
+<div class="flex-1 overflow-y-auto p-4 flex flex-col gap-4 bg-surface-subtle">
+<!-- Customer & Address Bento Card -->
+<div class="bg-surface-container-lowest rounded-xl border border-border-subtle p-4 shadow-sm">
+<div class="flex justify-between items-start mb-4">
+<div>
+<h4 class="font-label-bold text-label-bold text-on-surface mb-1">Müşteri Bilgileri</h4>
+<div class="font-headline-sm text-[16px] font-semibold text-on-surface">Ayşe Yılmaz</div>
+<div class="text-body-sm text-on-surface-variant flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-[16px]">call</span>
+                            +90 532 123 4567
+                        </div>
+</div>
+<span class="inline-flex items-center px-2 py-1 rounded-md text-[11px] font-bold tracking-wide bg-secondary-fixed text-secondary">
+                        YENİ SİPARİŞ
+                    </span>
+</div>
+<hr class="border-border-subtle my-3">
+<div>
+<h4 class="font-label-bold text-label-bold text-on-surface mb-2 flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-outline">location_on</span>
+                        Teslimat Adresi
+                    </h4>
+<p class="text-body-sm text-on-surface-variant leading-relaxed">
+                        Caferağa Mah. Moda Cad. No:123 Daire:4<br>
+                        Kadıköy, İstanbul
+                    </p>
+<div class="mt-3 bg-surface-container-high rounded-lg p-3 text-body-sm border border-border-subtle">
+<span class="font-label-bold text-label-bold text-on-surface block mb-1">Müşteri Notu:</span>
+<span class="italic text-on-surface-variant">"Zili çalmayın lütfen, bebek uyuyor. Kapıya bırakabilirsiniz."</span>
+</div>
+</div>
+</div>
+<!-- Products List -->
+<div class="bg-surface-container-lowest rounded-xl border border-border-subtle p-4 shadow-sm">
+<h4 class="font-label-bold text-label-bold text-on-surface mb-3 border-b border-border-subtle pb-2">Sipariş İçeriği (3 Ürün)</h4>
+<ul class="flex flex-col gap-3">
+<li class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-surface-container rounded border border-border-subtle flex items-center justify-center overflow-hidden">
+<img alt="Placeholder" class="w-full h-full object-cover" data-alt="A small icon-sized photo of fresh red apples on a clean white background, high quality, studio lighting, hyper-realistic, vibrant colors, clean and professional product shot." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC7Ul7N_7KZbUbEO_XTWk8wljS7y8tyC35yoHTluObcEtrbLdKMul_iteE6LYRCkvEcQEJrM0Uxb1macISs0vQeQ_HSWsd5NV7cQRYzPEkspXc2PjdQ-S96S2MPIgHtF6ygDBf351kKpUcDlAgal2UimkZSAcP4skhF-L4Pc3r68XmcO_hE2MVsu8kVjZyNQAfAbPCXKZIqqZ-aZq17Lc6pMrqyGvYwivb13oeLnCmuyFO5HNkoh3Ay">
+</div>
+<div>
+<div class="font-label-bold text-on-surface">Amasya Elması</div>
+<div class="text-[12px] text-on-surface-variant">1 Kg x ₺45.00</div>
+</div>
+</div>
+<div class="font-label-bold text-on-surface">₺45.00</div>
+</li>
+<li class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-surface-container rounded border border-border-subtle flex items-center justify-center overflow-hidden">
+<img alt="Placeholder" class="w-full h-full object-cover" data-alt="A small icon-sized photo of a glass bottle of fresh milk on a clean white background, high quality, studio lighting, hyper-realistic, vibrant colors, clean and professional product shot." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBaogSn6RQ3SBs8jIy8-Em3WspKVZ7T72YM09ETcRBAo-7vlMHu_pTcr7Y08SBNw2umNZQqHMLrljRnUH8qLdyEt5k-Htr2IABNq4WWx_HvfdpZZTyXYJhJFt0P2tq5Zt6_wQT5UBhPbrUaeB3IGcbeM-sRG5tTIrnaFbU4njrx5bKFRKvJXc2V_L3I9lNB3BpLtFkQD-GUrFZtq-rVu2eYORKHFYf4RwSY2wGoG1yVbxwkItWDFdqy">
+</div>
+<div>
+<div class="font-label-bold text-on-surface">Organik İnek Sütü</div>
+<div class="text-[12px] text-on-surface-variant">2 Adet x ₺55.00</div>
+</div>
+</div>
+<div class="font-label-bold text-on-surface">₺110.00</div>
+</li>
+<li class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-surface-container rounded border border-border-subtle flex items-center justify-center overflow-hidden">
+<img alt="Placeholder" class="w-full h-full object-cover" data-alt="A small icon-sized photo of a freshly baked crusty artisan bread loaf on a clean white background, high quality, studio lighting, hyper-realistic, vibrant colors, clean and professional product shot." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAeSFuKkAlA02ipFi5LL6NqiDlSfx3JLrFzFjHj307E6CDOkNxy0vVNhT7x223x8eKyXK9IbHcHlKe44Mndjoxrv_PcAjRPWAmuX5FN69vRVbG9V9KOKh7eecGKlQYoKtAvFy6iLScNhdCo_bazbhY50bsnZXmTHoytWZALuX1ciVt-qce3KoZAafT5nnKmJlZdgxLWdIo4_kQhbP4geEheXVRmo31qQDt2LVAErBDbgfi0OyKayYnW">
+</div>
+<div>
+<div class="font-label-bold text-on-surface">Ekşi Mayalı Köy Ekmeği</div>
+<div class="text-[12px] text-on-surface-variant">1 Adet x ₺90.50</div>
+</div>
+</div>
+<div class="font-label-bold text-on-surface">₺90.50</div>
+</li>
+</ul>
+</div>
+<!-- Payment Summary -->
+<div class="bg-surface-container-lowest rounded-xl border border-border-subtle p-4 shadow-sm">
+<div class="flex justify-between items-center mb-2">
+<span class="text-body-sm text-on-surface-variant">Ara Toplam</span>
+<span class="font-label-bold text-on-surface">₺245.50</span>
+</div>
+<div class="flex justify-between items-center mb-3">
+<span class="text-body-sm text-on-surface-variant">Teslimat Ücreti</span>
+<span class="font-label-bold text-on-surface">₺100.00</span>
+</div>
+<hr class="border-border-subtle mb-3">
+<div class="flex justify-between items-center">
+<span class="font-label-bold text-label-bold text-on-surface">Genel Toplam</span>
+<span class="font-kpi-value text-[20px] text-primary leading-none">₺345.50</span>
+</div>
+<div class="mt-3 flex items-center gap-2 bg-surface-container px-3 py-2 rounded-lg text-body-sm font-medium text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+                    Kredi Kartı ile Ödendi
+                </div>
+</div>
+</div>
+<!-- Drawer Footer (Sticky Actions) -->
+<div class="p-4 bg-surface border-t border-border-subtle flex-shrink-0 flex flex-col gap-2 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+<div class="grid grid-cols-2 gap-2">
+<button class="bg-tertiary text-on-tertiary py-2.5 rounded-lg font-label-bold hover:bg-tertiary/90 transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]">inventory</span>
+                    Hazırlanıyor
+                </button>
+<button class="bg-primary text-on-primary py-2.5 rounded-lg font-label-bold hover:bg-primary/90 transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]">two_wheeler</span>
+                    Kuryeye Ver
+                </button>
+</div>
+<div class="grid grid-cols-2 gap-2 mt-1">
+<button class="bg-surface-container text-on-surface-variant py-2 rounded-lg font-label-bold border border-border-subtle hover:bg-surface-variant transition-colors text-[13px]">
+                    Teslim Edildi
+                </button>
+<button class="bg-error-container/50 text-error py-2 rounded-lg font-label-bold border border-error/20 hover:bg-error-container transition-colors text-[13px]">
+                    İptal Et
+                </button>
+</div>
+</div>
+</aside>
+<script>
+        // Optional: Open drawer automatically for demonstration if needed, 
+        // currently it's triggered by clicking the first row.
+        setTimeout(() => {
+            document.getElementById('order-drawer').classList.remove('translate-x-full'); 
+            document.getElementById('drawer-backdrop').classList.remove('opacity-0', 'pointer-events-none');
+        }, 500);
+    </script>
+</body></html>

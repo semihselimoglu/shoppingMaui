@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ShoppingMaui.Controls"
+             xmlns:helpers="clr-namespace:ShoppingMaui.Helpers"
+             xmlns:models="clr-namespace:ShoppingMaui.Models"
+             x:Class="ShoppingMaui.Controls.ProductCard"
+             x:Name="Card"
+             x:DataType="models:Product">
+
+    <Border WidthRequest="{Binding CardWidth, Source={x:Reference Card}}"
+            StrokeThickness="0"
+            BackgroundColor="{StaticResource SurfaceContainerLowest}"
+            Stroke="{StaticResource SurfaceContainerHighest}">
+        <Border.StrokeShape>
+            <RoundRectangle CornerRadius="16" />
+        </Border.StrokeShape>
+        <Border.Shadow>
+            <Shadow Brush="#1B5E20"
+                    Opacity="0.06"
+                    Radius="12"
+                    Offset="0,4" />
+        </Border.Shadow>
+
+        <Grid RowDefinitions="112,*">
+                <Grid>
+                    <Image Source="{Binding ImageUrl}"
+                           Aspect="AspectFill"
+                           BackgroundColor="{StaticResource SurfaceContainerLow}" />
+
+                    <Border IsVisible="{Binding HasBadge}"
+                            Margin="8"
+                            Padding="6,3"
+                            HorizontalOptions="Start"
+                            VerticalOptions="Start"
+                            StrokeThickness="0">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="4" />
+                        </Border.StrokeShape>
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsDiscountBadge}" Value="True">
+                                <Setter Property="BackgroundColor" Value="#1AAC3509" />
+                            </DataTrigger>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsDiscountBadge}" Value="False">
+                                <Setter Property="BackgroundColor" Value="#1A1B5E20" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Label Text="{Binding Badge}"
+                               FontFamily="Inter"
+                               FontAttributes="Bold"
+                               FontSize="10">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding IsDiscountBadge}" Value="True">
+                                    <Setter Property="TextColor" Value="{StaticResource Secondary}" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Label" Binding="{Binding IsDiscountBadge}" Value="False">
+                                    <Setter Property="TextColor" Value="{StaticResource PrimaryContainer}" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                    </Border>
+
+                    <Border IsVisible="{Binding ShowFavoriteButton, Source={x:Reference Card}}"
+                            Margin="8"
+                            WidthRequest="28"
+                            HeightRequest="28"
+                            Padding="0"
+                            HorizontalOptions="End"
+                            VerticalOptions="Start"
+                            BackgroundColor="{StaticResource SurfaceContainerLowest}"
+                            StrokeThickness="0">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="14" />
+                        </Border.StrokeShape>
+                        <Border.Shadow>
+                            <Shadow Brush="#1A1C1C" Opacity="0.12" Radius="4" Offset="0,1" />
+                        </Border.Shadow>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ToggleFavoriteCommand, Source={x:Reference Card}}"
+                                                  CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+                        <Label Text="{x:Static helpers:MaterialIcons.Favorite}"
+                               FontFamily="MaterialIcons"
+                               FontSize="16"
+                               TextColor="{StaticResource Error}"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center" />
+                    </Border>
+                </Grid>
+
+                <VerticalStackLayout Grid.Row="1"
+                                     Padding="12,10,12,12"
+                                     Spacing="6">
+                    <Label Text="{Binding Name}"
+                           FontFamily="Inter"
+                           FontAttributes="Bold"
+                           FontSize="14"
+                           TextColor="{StaticResource OnSurface}"
+                           LineBreakMode="TailTruncation"
+                           MaxLines="2"
+                           HeightRequest="40" />
+
+                    <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                        <Label Text="{Binding Unit}"
+                               FontFamily="Inter"
+                               FontSize="12"
+                               TextColor="{StaticResource Outline}"
+                               VerticalOptions="Center" />
+                        <VerticalStackLayout Spacing="0" VerticalOptions="Center">
+                            <Label Text="{Binding OriginalPriceText}"
+                                   IsVisible="{Binding HasDiscount}"
+                                   FontFamily="Inter"
+                                   FontSize="11"
+                                   TextColor="{StaticResource Outline}"
+                                   TextDecorations="Strikethrough" />
+                            <Label Text="{Binding PriceText}"
+                                   FontFamily="MontserratBold"
+                                   FontSize="16"
+                                   TextColor="{StaticResource Primary}" />
+                        </VerticalStackLayout>
+                    </HorizontalStackLayout>
+
+                    <Grid HeightRequest="36">
+                        <Border x:Name="AddButton"
+                                WidthRequest="32"
+                                HeightRequest="32"
+                                StrokeThickness="0"
+                                BackgroundColor="{StaticResource SecondaryContainer}"
+                                HorizontalOptions="End"
+                                VerticalOptions="Center">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="16" />
+                            </Border.StrokeShape>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnAddTapped" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{x:Static helpers:MaterialIcons.Add}"
+                                   FontFamily="MaterialIcons"
+                                   FontSize="18"
+                                   TextColor="{StaticResource OnSecondaryContainer}"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
+
+                        <Border x:Name="QtyStepper"
+                                IsVisible="False"
+                                HeightRequest="36"
+                                Padding="4,0"
+                                HorizontalOptions="Fill"
+                                VerticalOptions="Center"
+                                BackgroundColor="White"
+                                Stroke="#111111"
+                                StrokeThickness="1.5">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="18" />
+                            </Border.StrokeShape>
+                            <Grid ColumnDefinitions="*,Auto,*">
+                                <Grid x:Name="TrashButton">
+                                    <Grid.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnDecrementTapped" />
+                                    </Grid.GestureRecognizers>
+                                    <Label Text="{x:Static helpers:MaterialIcons.Delete}"
+                                           FontFamily="MaterialIcons"
+                                           FontSize="18"
+                                           TextColor="#111111"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center" />
+                                </Grid>
+
+                                <Grid x:Name="MinusButton"
+                                      IsVisible="False">
+                                    <Grid.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnDecrementTapped" />
+                                    </Grid.GestureRecognizers>
+                                    <Label Text="{x:Static helpers:MaterialIcons.Remove}"
+                                           FontFamily="MaterialIcons"
+                                           FontSize="20"
+                                           TextColor="#111111"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center" />
+                                </Grid>
+
+                                <Border Grid.Column="1"
+                                        WidthRequest="24"
+                                        HeightRequest="24"
+                                        StrokeThickness="0"
+                                        BackgroundColor="#E6E6E6"
+                                        VerticalOptions="Center">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="12" />
+                                    </Border.StrokeShape>
+                                    <Label x:Name="QtyLabel"
+                                           Text="1"
+                                           FontFamily="Inter"
+                                           FontAttributes="Bold"
+                                           FontSize="12"
+                                           TextColor="#111111"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center" />
+                                </Border>
+
+                                <Grid Grid.Column="2">
+                                    <Grid.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnIncrementTapped" />
+                                    </Grid.GestureRecognizers>
+                                    <Label Text="{x:Static helpers:MaterialIcons.Add}"
+                                           FontFamily="MaterialIcons"
+                                           FontSize="20"
+                                           TextColor="#111111"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center" />
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </VerticalStackLayout>
+            </Grid>
+    </Border>
+</ContentView>
