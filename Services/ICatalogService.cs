@@ -8,6 +8,11 @@ public interface ICatalogService
     IReadOnlyList<CategoryChip> GetChips();
     IReadOnlyList<Product> GetCampaignProducts();
     IReadOnlyList<Category> GetCategories();
+    IReadOnlyList<Category> GetAllCategories();
+    Category SaveCategory(Category category);
+    void DeleteCategory(int id);
+    void SetCategoryActive(int id, bool isActive);
+    void MoveCategory(int id, int direction);
     IReadOnlyList<Product> GetFrequentProducts();
     IReadOnlyList<Product> GetFavoriteProducts();
     IReadOnlyList<Product> GetProductsByCategory(int categoryId);

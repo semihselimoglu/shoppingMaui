@@ -44,4 +44,17 @@ public static class MaterialIcons
     public const string Analytics = "\uea3b";
     public const string Warning = "\ue002";
     public const string AddAPhoto = "\ue439";
+    public const string ArrowUpward = "\ue5d8";
+    public const string ArrowDownward = "\ue5db";
+    public const string BakeryDining = "\uea53";
+    public const string Icecream = "\uea69";
+    public const string Egg = "\ueacc";
+    public const string Liquor = "\ueb3e";
+    public const string WaterDrop = "\ue798";
+    public const string LocalDrink = "\ue541";
+    public const string SetMeal = "\uf13d";
+    public const string Coffee = "\uefef";
+    public const string Kitchen = "\ueb47";
+    public const string Spa = "\ueb4c";
+    public const string CleaningServices = "\uf0ff";
 }

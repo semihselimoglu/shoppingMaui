@@ -163,14 +163,105 @@ public class SqliteCatalogService : ICatalogService
         using var db = _dbFactory.CreateDbContext();
         return db.Categories
             .AsNoTracking()
+            .Where(item => item.IsActive)
+            .OrderBy(item => item.SortOrder)
+            .ThenBy(item => item.Name)
             .ToList()
-            .Select(item => new Category
-            {
-                Id = item.Id,
-                Name = item.Name,
-                ImageUrl = item.ImageUrl
-            })
+            .Select(ToCategory)
             .ToList();
+    }
+
+    public IReadOnlyList<Category> GetAllCategories()
+    {
+        using var db = _dbFactory.CreateDbContext();
+        var counts = db.Products
+            .AsNoTracking()
+            .GroupBy(item => item.CategoryId)
+            .Select(group => new { group.Key, Count = group.Count() })
+            .ToList()
+            .Where(item => item.Key is int)
+            .ToDictionary(item => item.Key!.Value, item => item.Count);
+
+        return db.Categories
+            .AsNoTracking()
+            .OrderBy(item => item.SortOrder)
+            .ThenBy(item => item.Name)
+            .ToList()
+            .Select(item => ToCategory(item, counts.GetValueOrDefault(item.Id)))
+            .ToList();
+    }
+
+    public Category SaveCategory(Category category)
+    {
+        using var db = _dbFactory.CreateDbContext();
+        var entity = category.Id > 0
+            ? db.Categories.FirstOrDefault(item => item.Id == category.Id)
+            : null;
+        var isNew = entity is null;
+        entity ??= new CategoryEntity();
+
+        entity.Name = category.Name.Trim();
+        entity.ImageUrl = category.ImageUrl.Trim();
+        entity.IconKey = string.IsNullOrWhiteSpace(category.IconKey) ? "category" : category.IconKey;
+        entity.IsActive = category.IsActive;
+        if (isNew)
+        {
+            entity.SortOrder = db.Categories.Any()
+                ? db.Categories.Max(item => item.SortOrder) + 1
+                : 1;
+            db.Categories.Add(entity);
+        }
+        else if (category.SortOrder > 0)
+        {
+            entity.SortOrder = category.SortOrder;
+        }
+
+        db.SaveChanges();
+        return ToCategory(entity, db.Products.Count(item => item.CategoryId == entity.Id));
+    }
+
+    public void DeleteCategory(int id)
+    {
+        using var db = _dbFactory.CreateDbContext();
+        var entity = db.Categories.FirstOrDefault(item => item.Id == id);
+        if (entity is null)
+            return;
+
+        db.Categories.Remove(entity);
+        db.SaveChanges();
+    }
+
+    public void SetCategoryActive(int id, bool isActive)
+    {
+        using var db = _dbFactory.CreateDbContext();
+        var entity = db.Categories.FirstOrDefault(item => item.Id == id);
+        if (entity is null)
+            return;
+
+        entity.IsActive = isActive;
+        db.SaveChanges();
+    }
+
+    public void MoveCategory(int id, int direction)
+    {
+        if (direction is not 1 and not -1)
+            return;
+
+        using var db = _dbFactory.CreateDbContext();
+        var rows = db.Categories.OrderBy(item => item.SortOrder).ThenBy(item => item.Name).ToList();
+        var index = rows.FindIndex(item => item.Id == id);
+        var swap = index + direction;
+        if (index < 0 || swap < 0 || swap >= rows.Count)
+            return;
+
+        (rows[index].SortOrder, rows[swap].SortOrder) = (rows[swap].SortOrder, rows[index].SortOrder);
+        if (rows[index].SortOrder == rows[swap].SortOrder)
+        {
+            rows[index].SortOrder = index + 1;
+            rows[swap].SortOrder = swap + 1;
+        }
+
+        db.SaveChanges();
     }
 
     public IReadOnlyList<Product> GetFrequentProducts()
@@ -219,5 +310,16 @@ public class SqliteCatalogService : ICatalogService
         IsDiscountBadge = item.IsDiscountBadge,
         Stock = item.Stock,
         IsActive = item.IsActive
+    };
+
+    private static Category ToCategory(CategoryEntity item, int productCount = 0) => new()
+    {
+        Id = item.Id,
+        Name = item.Name,
+        ImageUrl = item.ImageUrl,
+        IconKey = item.IconKey,
+        SortOrder = item.SortOrder,
+        IsActive = item.IsActive,
+        ProductCount = productCount
     };
 }

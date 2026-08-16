@@ -19,6 +19,8 @@
                   ContentTemplate="{DataTemplate views:AdminOrdersPage}" />
     <ShellContent Route="admin-products"
                   ContentTemplate="{DataTemplate views:AdminProductsPage}" />
+    <ShellContent Route="admin-categories"
+                  ContentTemplate="{DataTemplate views:AdminCategoriesPage}" />
 
     <TabBar>
         <Tab Title="Anasayfa">
