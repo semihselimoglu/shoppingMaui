@@ -42,4 +42,6 @@ public static class MaterialIcons
     public const string Menu = "\ue5d2";
     public const string TwoWheeler = "\ue9f9";
     public const string Analytics = "\uea3b";
+    public const string Warning = "\ue002";
+    public const string AddAPhoto = "\ue439";
 }

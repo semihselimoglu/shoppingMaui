@@ -53,9 +53,9 @@ public class SqliteCatalogService : ICatalogService
         using var db = _dbFactory.CreateDbContext();
         return db.Products
             .AsNoTracking()
-            .Where(item => item.CategoryId == categoryId)
+            .Where(item => item.IsActive && item.CategoryId == categoryId)
             .ToList()
-            .Select(ToProduct)
+            .Select(item => ToProduct(item, CategoryName(db, item.CategoryId)))
             .ToList();
     }
 
@@ -68,11 +68,13 @@ public class SqliteCatalogService : ICatalogService
         using var db = _dbFactory.CreateDbContext();
         return db.Products
             .AsNoTracking()
+            .Where(item => item.IsActive)
             .ToList()
             .Where(item =>
                 item.Name.Contains(term, StringComparison.CurrentCultureIgnoreCase) ||
-                item.Unit.Contains(term, StringComparison.CurrentCultureIgnoreCase))
-            .Select(ToProduct)
+                item.Unit.Contains(term, StringComparison.CurrentCultureIgnoreCase) ||
+                item.Sku.Contains(term, StringComparison.CurrentCultureIgnoreCase))
+            .Select(item => ToProduct(item, CategoryName(db, item.CategoryId)))
             .ToList();
     }
 
@@ -80,7 +82,69 @@ public class SqliteCatalogService : ICatalogService
     {
         using var db = _dbFactory.CreateDbContext();
         var item = db.Products.AsNoTracking().FirstOrDefault(product => product.Id == id);
-        return item is null ? null : ToProduct(item);
+        return item is null ? null : ToProduct(item, CategoryName(db, item.CategoryId));
+    }
+
+    public IReadOnlyList<Product> GetAllProducts()
+    {
+        using var db = _dbFactory.CreateDbContext();
+        var names = db.Categories.AsNoTracking().ToDictionary(item => item.Id, item => item.Name);
+        return db.Products
+            .AsNoTracking()
+            .ToList()
+            .OrderBy(item => item.Name)
+            .Select(item => ToProduct(item, item.CategoryId is int id && names.TryGetValue(id, out var name) ? name : string.Empty))
+            .ToList();
+    }
+
+    public void SaveProduct(Product product)
+    {
+        using var db = _dbFactory.CreateDbContext();
+        var entity = db.Products.FirstOrDefault(item => item.Id == product.Id);
+        var isNew = entity is null;
+        entity ??= new ProductEntity { Id = product.Id };
+
+        entity.CategoryId = product.CategoryId is > 0 ? product.CategoryId : null;
+        entity.Name = product.Name.Trim();
+        entity.Description = product.Description.Trim();
+        entity.Sku = product.Sku.Trim();
+        entity.Unit = string.IsNullOrWhiteSpace(product.Unit) ? "Adet" : product.Unit.Trim();
+        entity.Price = product.Price;
+        entity.OriginalPrice = product.OriginalPrice is > 0 ? product.OriginalPrice : null;
+        entity.ImageUrl = product.ImageUrl.Trim();
+        entity.Stock = Math.Max(0, product.Stock);
+        entity.IsActive = product.IsActive;
+        entity.IsDiscountBadge = entity.OriginalPrice is { } original && original > entity.Price;
+        entity.Badge = entity.IsDiscountBadge && entity.OriginalPrice is { } old && old > 0
+            ? $"%{(int)Math.Round((1 - entity.Price / old) * 100)}"
+            : null;
+
+        if (isNew)
+            db.Products.Add(entity);
+
+        db.SaveChanges();
+    }
+
+    public void DeleteProduct(string id)
+    {
+        using var db = _dbFactory.CreateDbContext();
+        var entity = db.Products.FirstOrDefault(item => item.Id == id);
+        if (entity is null)
+            return;
+
+        db.Products.Remove(entity);
+        db.SaveChanges();
+    }
+
+    public void SetProductActive(string id, bool isActive)
+    {
+        using var db = _dbFactory.CreateDbContext();
+        var entity = db.Products.FirstOrDefault(item => item.Id == id);
+        if (entity is null)
+            return;
+
+        entity.IsActive = isActive;
+        db.SaveChanges();
     }
 
     public IReadOnlyList<Product> GetCampaignProducts()
@@ -88,9 +152,9 @@ public class SqliteCatalogService : ICatalogService
         using var db = _dbFactory.CreateDbContext();
         return db.Products
             .AsNoTracking()
-            .Where(item => item.IsCampaign)
+            .Where(item => item.IsActive && item.IsCampaign)
             .ToList()
-            .Select(ToProduct)
+            .Select(item => ToProduct(item, CategoryName(db, item.CategoryId)))
             .ToList();
     }
 
@@ -114,9 +178,9 @@ public class SqliteCatalogService : ICatalogService
         using var db = _dbFactory.CreateDbContext();
         return db.Products
             .AsNoTracking()
-            .Where(item => item.IsFrequent)
+            .Where(item => item.IsActive && item.IsFrequent)
             .ToList()
-            .Select(ToProduct)
+            .Select(item => ToProduct(item, CategoryName(db, item.CategoryId)))
             .ToList();
     }
 
@@ -125,21 +189,35 @@ public class SqliteCatalogService : ICatalogService
         using var db = _dbFactory.CreateDbContext();
         return db.Products
             .AsNoTracking()
-            .Where(item => item.IsFavorite)
+            .Where(item => item.IsActive && item.IsFavorite)
             .ToList()
-            .Select(ToProduct)
+            .Select(item => ToProduct(item, CategoryName(db, item.CategoryId)))
             .ToList();
     }
 
-    private static Product ToProduct(ProductEntity item) => new()
+    private static string CategoryName(AppDbContext db, int? categoryId)
+    {
+        if (categoryId is not int id)
+            return string.Empty;
+
+        return db.Categories.AsNoTracking().FirstOrDefault(item => item.Id == id)?.Name ?? string.Empty;
+    }
+
+    private static Product ToProduct(ProductEntity item, string categoryName) => new()
     {
         Id = item.Id,
+        CategoryId = item.CategoryId,
+        CategoryName = categoryName,
         Name = item.Name,
+        Description = item.Description,
+        Sku = item.Sku,
         Unit = item.Unit,
         Price = item.Price,
         OriginalPrice = item.OriginalPrice,
         ImageUrl = item.ImageUrl,
         Badge = item.Badge,
-        IsDiscountBadge = item.IsDiscountBadge
+        IsDiscountBadge = item.IsDiscountBadge,
+        Stock = item.Stock,
+        IsActive = item.IsActive
     };
 }

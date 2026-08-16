@@ -1,0 +1,30 @@
+using System.Collections.ObjectModel;
+using ShoppingMaui.Models;
+
+namespace ShoppingMaui.Helpers;
+
+public static class AdminNavigation
+{
+    public static ObservableCollection<AdminNavItem> Items(string activeKey) =>
+    [
+        new() { Key = "dashboard", Title = "Dashboard", Icon = MaterialIcons.Dashboard, IsActive = activeKey == "dashboard" },
+        new() { Key = "orders", Title = "Siparişler", Icon = MaterialIcons.ShoppingCart, IsActive = activeKey == "orders" },
+        new() { Key = "products", Title = "Ürünler", Icon = MaterialIcons.Inventory, IsActive = activeKey == "products" },
+        new() { Key = "categories", Title = "Kategoriler", Icon = MaterialIcons.Category, IsActive = activeKey == "categories" },
+        new() { Key = "campaigns", Title = "Kampanyalar", Icon = MaterialIcons.LocalOffer, IsActive = activeKey == "campaigns" },
+        new() { Key = "customers", Title = "Müşteriler", Icon = MaterialIcons.Group, IsActive = activeKey == "customers" },
+        new() { Key = "stock", Title = "Stok", Icon = MaterialIcons.Inventory, IsActive = activeKey == "stock" },
+        new() { Key = "couriers", Title = "Kuryeler / Teslimat", Icon = MaterialIcons.DirectionsBike, IsActive = activeKey == "couriers" },
+        new() { Key = "reports", Title = "Raporlar", Icon = MaterialIcons.Analytics, IsActive = activeKey == "reports" }
+    ];
+
+    public static Task OpenAsync(string? key)
+    {
+        return key switch
+        {
+            "orders" => Shell.Current.GoToAsync("//admin-orders"),
+            "products" => Shell.Current.GoToAsync("//admin-products"),
+            _ => Shell.Current.DisplayAlert(key ?? "Admin", "Bu bölüm sonraki adımda eklenecek.", "Tamam")
+        };
+    }
+}

@@ -21,4 +21,11 @@ public partial class AdminOrdersPage : ContentPage
         if (BindingContext is AdminOrdersViewModel viewModel)
             viewModel.Reload();
     }
+
+    protected override void OnSizeAllocated(double width, double height)
+    {
+        base.OnSizeAllocated(width, height);
+        if (BindingContext is AdminOrdersViewModel viewModel)
+            viewModel.AdaptToWidth(width);
+    }
 }

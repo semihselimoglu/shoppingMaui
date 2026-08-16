@@ -13,6 +13,9 @@ public partial class AdminOrdersViewModel : ObservableObject
     private readonly OrderService _orders;
     private readonly AuthService _auth;
     private string _filterKey = "all";
+    private bool _wasWide = true;
+    private bool _hasMeasuredWidth;
+    private double _pageWidth;
 
     [ObservableProperty]
     public partial string SearchText { get; set; } = string.Empty;
@@ -20,6 +23,12 @@ public partial class AdminOrdersViewModel : ObservableObject
     [ObservableProperty]
     public partial Order? SelectedOrder { get; set; }
 
+    [ObservableProperty]
+    public partial bool IsSidebarExpanded { get; set; } = true;
+
+    public double SidebarWidth => IsSidebarExpanded ? 260 : 72;
+    public string SidebarToggleIcon => IsSidebarExpanded ? MaterialIcons.Menu : MaterialIcons.ChevronRight;
+    public double TableWidth { get; private set; } = 960;
     public string Initials => _auth.Initials;
     public string AdminName => string.IsNullOrWhiteSpace(_auth.FullName) ? "Admin" : _auth.FullName;
     public bool HasSelection => SelectedOrder is not null;
@@ -34,18 +43,7 @@ public partial class AdminOrdersViewModel : ObservableObject
 
     public ObservableCollection<Order> VisibleOrders { get; } = [];
     public ObservableCollection<AdminFilterChip> Filters { get; } = [];
-    public ObservableCollection<AdminNavItem> NavItems { get; } =
-    [
-        new() { Key = "dashboard", Title = "Dashboard", Icon = MaterialIcons.Dashboard },
-        new() { Key = "orders", Title = "Siparişler", Icon = MaterialIcons.ShoppingCart, IsActive = true },
-        new() { Key = "products", Title = "Ürünler", Icon = MaterialIcons.Inventory },
-        new() { Key = "categories", Title = "Kategoriler", Icon = MaterialIcons.Category },
-        new() { Key = "campaigns", Title = "Kampanyalar", Icon = MaterialIcons.LocalOffer },
-        new() { Key = "customers", Title = "Müşteriler", Icon = MaterialIcons.Group },
-        new() { Key = "stock", Title = "Stok", Icon = MaterialIcons.Inventory },
-        new() { Key = "couriers", Title = "Kuryeler / Teslimat", Icon = MaterialIcons.DirectionsBike },
-        new() { Key = "reports", Title = "Raporlar", Icon = MaterialIcons.Analytics }
-    ];
+    public ObservableCollection<AdminNavItem> NavItems { get; } = AdminNavigation.Items("orders");
 
     public AdminOrdersViewModel(OrderService orders, AuthService auth)
     {
@@ -78,6 +76,33 @@ public partial class AdminOrdersViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void ToggleSidebar() => IsSidebarExpanded = !IsSidebarExpanded;
+
+    public void AdaptToWidth(double width)
+    {
+        if (width <= 0)
+            return;
+
+        _pageWidth = width;
+        var isWide = width >= 960;
+        if (!_hasMeasuredWidth)
+        {
+            _hasMeasuredWidth = true;
+            _wasWide = isWide;
+            if (!isWide)
+                IsSidebarExpanded = false;
+            UpdateTableWidth();
+            return;
+        }
+
+        if (_wasWide && !isWide)
+            IsSidebarExpanded = false;
+
+        _wasWide = isWide;
+        UpdateTableWidth();
+    }
+
+    [RelayCommand]
     private void SelectFilter(AdminFilterChip? chip)
     {
         if (chip is null)
@@ -100,7 +125,7 @@ public partial class AdminOrdersViewModel : ObservableObject
         if (item is null || item.IsActive)
             return Task.CompletedTask;
 
-        return ComingSoon(item.Title);
+        return AdminNavigation.OpenAsync(item.Key);
     }
 
     [RelayCommand]
@@ -246,6 +271,27 @@ public partial class AdminOrdersViewModel : ObservableObject
         _ => string.Empty
     };
 
+    partial void OnIsSidebarExpandedChanged(bool value)
+    {
+        OnPropertyChanged(nameof(SidebarWidth));
+        OnPropertyChanged(nameof(SidebarToggleIcon));
+        UpdateTableWidth();
+    }
+
+    private void UpdateTableWidth()
+    {
+        if (_pageWidth <= 0)
+            return;
+
+        var drawer = HasSelection ? 360 : 0;
+        var next = Math.Max(960, _pageWidth - SidebarWidth - drawer - 32);
+        if (Math.Abs(next - TableWidth) < 0.5)
+            return;
+
+        TableWidth = next;
+        OnPropertyChanged(nameof(TableWidth));
+    }
+
     private void NotifySelection()
     {
         OnPropertyChanged(nameof(HasSelection));
@@ -257,5 +303,6 @@ public partial class AdminOrdersViewModel : ObservableObject
         DispatchCommand.NotifyCanExecuteChanged();
         MarkDeliveredCommand.NotifyCanExecuteChanged();
         CancelCommand.NotifyCanExecuteChanged();
+        UpdateTableWidth();
     }
 }

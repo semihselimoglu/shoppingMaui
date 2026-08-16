@@ -12,5 +12,9 @@ public interface ICatalogService
     IReadOnlyList<Product> GetFavoriteProducts();
     IReadOnlyList<Product> GetProductsByCategory(int categoryId);
     IReadOnlyList<Product> SearchProducts(string query);
+    IReadOnlyList<Product> GetAllProducts();
     Product? GetProduct(string id);
+    void SaveProduct(Product product);
+    void DeleteProduct(string id);
+    void SetProductActive(string id, bool isActive);
 }

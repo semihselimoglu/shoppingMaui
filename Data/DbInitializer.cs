@@ -75,6 +75,10 @@ public static class DbInitializer
             """);
 
         TryAddColumn(db, "ALTER TABLE Users ADD COLUMN IsAdmin INTEGER NOT NULL DEFAULT 0;");
+        TryAddColumn(db, "ALTER TABLE Products ADD COLUMN Description TEXT NOT NULL DEFAULT '';");
+        TryAddColumn(db, "ALTER TABLE Products ADD COLUMN Sku TEXT NOT NULL DEFAULT '';");
+        TryAddColumn(db, "ALTER TABLE Products ADD COLUMN Stock INTEGER NOT NULL DEFAULT 0;");
+        TryAddColumn(db, "ALTER TABLE Products ADD COLUMN IsActive INTEGER NOT NULL DEFAULT 1;");
     }
 
     private static void TryAddColumn(AppDbContext db, string sql)

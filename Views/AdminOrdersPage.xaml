@@ -12,11 +12,12 @@
              Shell.TabBarIsVisible="False"
              BackgroundColor="{StaticResource Surface}">
 
-    <Grid ColumnDefinitions="260,*,Auto">
+    <Grid ColumnDefinitions="Auto,*,Auto">
         <Border StrokeThickness="0"
+                WidthRequest="{Binding SidebarWidth}"
                 BackgroundColor="{StaticResource PrimaryContainer}">
             <Grid RowDefinitions="Auto,*,Auto" Padding="0,24,0,16">
-                <HorizontalStackLayout Padding="24,0,24,24" Spacing="12">
+                <HorizontalStackLayout Padding="16,0,16,24" Spacing="12">
                     <Border WidthRequest="40"
                             HeightRequest="40"
                             StrokeThickness="0"
@@ -31,7 +32,8 @@
                                HorizontalOptions="Center"
                                VerticalOptions="Center" />
                     </Border>
-                    <VerticalStackLayout Spacing="0" VerticalOptions="Center">
+                    <VerticalStackLayout Spacing="0" VerticalOptions="Center"
+                                         IsVisible="{Binding IsSidebarExpanded}">
                         <Label Text="Market Intelligence"
                                FontFamily="MontserratSemiBold"
                                FontSize="16"
@@ -72,7 +74,8 @@
                                                FontSize="12"
                                                CharacterSpacing="0.4"
                                                TextColor="{StaticResource OnPrimaryContainer}"
-                                               VerticalOptions="Center" />
+                                               VerticalOptions="Center"
+                                               IsVisible="{Binding BindingContext.IsSidebarExpanded, Source={x:Reference AdminOrders}}" />
                                     </HorizontalStackLayout>
                                 </Grid>
                             </DataTemplate>
@@ -95,7 +98,8 @@
                                    FontFamily="Inter"
                                    FontAttributes="Bold"
                                    FontSize="12"
-                                   TextColor="{StaticResource OnPrimaryContainer}" />
+                                   TextColor="{StaticResource OnPrimaryContainer}"
+                                   IsVisible="{Binding IsSidebarExpanded}" />
                         </HorizontalStackLayout>
                     </Grid>
                     <Grid ColumnDefinitions="4,*" HeightRequest="44">
@@ -111,7 +115,8 @@
                                    FontFamily="Inter"
                                    FontAttributes="Bold"
                                    FontSize="12"
-                                   TextColor="{StaticResource OnPrimaryContainer}" />
+                                   TextColor="{StaticResource OnPrimaryContainer}"
+                                   IsVisible="{Binding IsSidebarExpanded}" />
                         </HorizontalStackLayout>
                     </Grid>
                 </VerticalStackLayout>
@@ -119,17 +124,28 @@
         </Border>
 
         <Grid Grid.Column="1" RowDefinitions="64,Auto,Auto,*">
-            <Grid Padding="32,0" ColumnDefinitions="*,Auto">
-                <BoxView Grid.ColumnSpan="2"
+            <Grid Padding="16,0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                <BoxView Grid.ColumnSpan="3"
                          HeightRequest="1"
                          Color="{StaticResource BorderSubtle}"
                          VerticalOptions="End" />
 
-                <Border HeightRequest="40"
+                <Label Text="{Binding SidebarToggleIcon}"
+                       FontFamily="MaterialIcons"
+                       FontSize="26"
+                       TextColor="{StaticResource OnSurfaceVariant}"
+                       VerticalOptions="Center"
+                       SemanticProperties.Hint="Menüyü aç veya kapat">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ToggleSidebarCommand}" />
+                    </Label.GestureRecognizers>
+                </Label>
+
+                <Border Grid.Column="1"
+                        HeightRequest="40"
                         StrokeThickness="0"
                         BackgroundColor="{StaticResource SurfaceContainer}"
-                        HorizontalOptions="Start"
-                        WidthRequest="360">
+                        HorizontalOptions="Fill">
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="20" />
                     </Border.StrokeShape>
@@ -140,7 +156,7 @@
                                TextColor="{StaticResource Outline}"
                                VerticalOptions="Center" />
                         <Entry Grid.Column="1"
-                               Placeholder="Sipariş no, telefon veya isim ile ara"
+                               Placeholder="Sipariş no, telefon veya isim"
                                Text="{Binding SearchText}"
                                FontFamily="Inter"
                                FontSize="13"
@@ -148,7 +164,7 @@
                     </Grid>
                 </Border>
 
-                <HorizontalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="Center">
+                <HorizontalStackLayout Grid.Column="2" Spacing="8" VerticalOptions="Center">
                     <Label Text="{x:Static helpers:MaterialIcons.Notifications}"
                            FontFamily="MaterialIcons"
                            FontSize="22"
@@ -189,13 +205,14 @@
                                    FontAttributes="Bold"
                                    FontSize="12"
                                    TextColor="{StaticResource OnSurface}"
-                                   VerticalOptions="Center" />
+                                   VerticalOptions="Center"
+                                   IsVisible="{Binding IsSidebarExpanded}" />
                         </HorizontalStackLayout>
                     </Border>
                 </HorizontalStackLayout>
             </Grid>
 
-            <Grid Grid.Row="1" Padding="32,24,32,16" ColumnDefinitions="*,Auto">
+            <Grid Grid.Row="1" Padding="16,20,16,12" ColumnDefinitions="*,Auto" ColumnSpacing="12">
                 <VerticalStackLayout Spacing="4">
                     <Label Text="Sipariş Yönetimi"
                            FontFamily="MontserratSemiBold"
@@ -220,8 +237,8 @@
             </Grid>
 
             <Border Grid.Row="2"
-                    Margin="32,0,32,16"
-                    Padding="16"
+                    Margin="16,0,16,12"
+                    Padding="12"
                     Stroke="{StaticResource BorderSubtle}"
                     StrokeThickness="1"
                     BackgroundColor="{StaticResource SurfaceContainerLowest}">
@@ -268,16 +285,18 @@
             </Border>
 
             <Border Grid.Row="3"
-                    Margin="32,0,32,24"
+                    Margin="16,0,16,16"
                     Stroke="{StaticResource BorderSubtle}"
                     StrokeThickness="1"
                     BackgroundColor="{StaticResource SurfaceContainerLowest}">
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="12" />
                 </Border.StrokeShape>
-                <Grid RowDefinitions="44,*,40">
+                <ScrollView Orientation="Horizontal"
+                            HorizontalScrollBarVisibility="Always">
+                    <Grid WidthRequest="{Binding TableWidth}" RowDefinitions="44,*,40">
                     <Grid BackgroundColor="{StaticResource SurfaceContainer}"
-                          ColumnDefinitions="120,*,90,120,140,70,48"
+                          ColumnDefinitions="140,*,100,140,160,80,56"
                           Padding="16,0">
                         <Label Text="SİPARİŞ NO"
                                FontFamily="Inter"
@@ -334,7 +353,7 @@
                         </CollectionView.ItemsLayout>
                         <CollectionView.ItemTemplate>
                             <DataTemplate x:DataType="models:Order">
-                                <Grid ColumnDefinitions="120,*,90,120,140,70,48"
+                                <Grid ColumnDefinitions="140,*,100,140,160,80,56"
                                       Padding="16,10"
                                       HeightRequest="64">
                                     <Grid.GestureRecognizers>
@@ -356,11 +375,15 @@
                                                FontFamily="Inter"
                                                FontAttributes="Bold"
                                                FontSize="13"
-                                               TextColor="{StaticResource OnSurface}" />
+                                               TextColor="{StaticResource OnSurface}"
+                                               LineBreakMode="TailTruncation"
+                                               MaxLines="1" />
                                         <Label Text="{Binding CustomerPhone}"
                                                FontFamily="Inter"
                                                FontSize="11"
-                                               TextColor="{StaticResource OnSurfaceVariant}" />
+                                               TextColor="{StaticResource OnSurfaceVariant}"
+                                               LineBreakMode="TailTruncation"
+                                               MaxLines="1" />
                                     </VerticalStackLayout>
                                     <Label Grid.Column="2"
                                            Text="{Binding TotalText}"
@@ -437,12 +460,13 @@
                                TextColor="{StaticResource OnSurfaceVariant}"
                                VerticalOptions="Center" />
                     </Grid>
-                </Grid>
+                    </Grid>
+                </ScrollView>
             </Border>
         </Grid>
 
         <Border Grid.Column="2"
-                WidthRequest="400"
+                WidthRequest="360"
                 IsVisible="{Binding HasSelection}"
                 Stroke="{StaticResource BorderSubtle}"
                 StrokeThickness="1"

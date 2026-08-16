@@ -64,6 +64,8 @@ public static class MauiProgram
         builder.Services.AddTransient<AddressEditPage>();
         builder.Services.AddTransient<AdminOrdersViewModel>();
         builder.Services.AddTransient<AdminOrdersPage>();
+        builder.Services.AddTransient<AdminProductsViewModel>();
+        builder.Services.AddTransient<AdminProductsPage>();
 
 #if DEBUG
         builder.Logging.AddDebug();
