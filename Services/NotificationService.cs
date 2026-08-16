@@ -50,7 +50,9 @@ public partial class NotificationService : ObservableObject
             order.UserId,
             NotificationKind.OrderOnTheWay,
             "Siparişiniz yola çıktı",
-            $"#{order.Number} kurye ile yola çıktı.",
+            string.IsNullOrWhiteSpace(order.CourierName)
+                ? $"#{order.Number} kurye ile yola çıktı."
+                : $"#{order.Number} kurye ({order.CourierName}) ile yola çıktı.",
             order.Number);
 
     public void AddDelivered(Order order) =>
@@ -59,6 +61,16 @@ public partial class NotificationService : ObservableObject
             NotificationKind.OrderDelivered,
             "Siparişiniz teslim edildi",
             $"#{order.Number} teslim edildi.",
+            order.Number);
+
+    public void AddDeliveryFailed(Order order) =>
+        AddForUser(
+            order.UserId,
+            NotificationKind.OrderDeliveryFailed,
+            "Teslimat tamamlanamadı",
+            string.IsNullOrWhiteSpace(order.FailReason)
+                ? $"#{order.Number} teslim edilemedi."
+                : $"#{order.Number}: {order.FailReason}",
             order.Number);
 
     public void AddCancelled(Order order) =>

@@ -14,6 +14,7 @@ public class OrderService
 
     public ObservableCollection<Order> Orders { get; } = [];
     public ObservableCollection<Order> AllOrders { get; } = [];
+    public ObservableCollection<Order> CourierOrders { get; } = [];
 
     public OrderService(
         IDbContextFactory<AppDbContext> dbFactory,
@@ -26,9 +27,13 @@ public class OrderService
         _auth.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(AuthService.UserId) or null)
+            {
                 Load();
+                LoadCourier();
+            }
         };
         Load();
+        LoadCourier();
     }
 
     public Order Place(
@@ -85,7 +90,89 @@ public class OrderService
 
     public Order? Find(string number) =>
         Orders.FirstOrDefault(order => order.Number == number)
-        ?? AllOrders.FirstOrDefault(order => order.Number == number);
+        ?? AllOrders.FirstOrDefault(order => order.Number == number)
+        ?? CourierOrders.FirstOrDefault(order => order.Number == number);
+
+    public Order? AdminDispatch(string number, Courier courier)
+    {
+        using var db = _dbFactory.CreateDbContext();
+        var entity = db.Orders
+            .Include(item => item.Lines)
+            .FirstOrDefault(item => item.Number == number);
+        if (entity is null)
+            return null;
+
+        if (!CanAdminChange(entity.Status, OrderStatus.OnTheWay))
+            return null;
+
+        var quantity = entity.Lines.Sum(item => item.Quantity);
+        entity.CourierId = courier.Id;
+        entity.CourierName = courier.FullName;
+        entity.FailReason = string.Empty;
+        entity.CancelReason = string.Empty;
+        entity.Summary = $"{quantity} ürün • Kurye ({courier.FullName}) yolda.";
+        entity.Progress = 0.75;
+        entity.Status = OrderStatus.OnTheWay;
+        db.SaveChanges();
+
+        var user = db.Users.AsNoTracking().FirstOrDefault(item => item.Id == entity.UserId);
+        var updated = Map(entity, user);
+        Replace(Find(number) ?? updated, updated);
+        _notifications.AddOnTheWay(updated);
+        return updated;
+    }
+
+    public Order? CourierMarkDelivered(string number)
+    {
+        if (_auth.UserId is not int courierId || !_auth.IsCourier)
+            return null;
+
+        using var db = _dbFactory.CreateDbContext();
+        var entity = db.Orders
+            .Include(item => item.Lines)
+            .FirstOrDefault(item => item.Number == number && item.CourierId == courierId);
+        if (entity is null || entity.Status is not OrderStatus.OnTheWay)
+            return null;
+
+        entity.Summary = "Sipariş teslim edildi.";
+        entity.Progress = 1;
+        entity.FailReason = string.Empty;
+        entity.Status = OrderStatus.Delivered;
+        db.SaveChanges();
+
+        var user = db.Users.AsNoTracking().FirstOrDefault(item => item.Id == entity.UserId);
+        var updated = Map(entity, user);
+        Replace(Find(number) ?? updated, updated);
+        _notifications.AddDelivered(updated);
+        return updated;
+    }
+
+    public Order? CourierMarkFailed(string number, string reason)
+    {
+        if (_auth.UserId is not int courierId || !_auth.IsCourier)
+            return null;
+
+        using var db = _dbFactory.CreateDbContext();
+        var entity = db.Orders
+            .Include(item => item.Lines)
+            .FirstOrDefault(item => item.Number == number && item.CourierId == courierId);
+        if (entity is null || entity.Status is not OrderStatus.OnTheWay)
+            return null;
+
+        entity.Summary = "Teslimat tamamlanamadı.";
+        entity.FailReason = reason.Trim();
+        entity.Progress = 0.5;
+        entity.Status = OrderStatus.DeliveryFailed;
+        db.SaveChanges();
+
+        var user = db.Users.AsNoTracking().FirstOrDefault(item => item.Id == entity.UserId);
+        var updated = Map(entity, user);
+        Replace(Find(number) ?? updated, updated);
+        _notifications.AddDeliveryFailed(updated);
+        return updated;
+    }
+
+    public void ReloadCourier() => LoadCourier();
 
     public Order? Cancel(string number, string reason)
     {
@@ -157,14 +244,16 @@ public class OrderService
                 entity.CancelReason = string.Empty;
                 break;
             case OrderStatus.OnTheWay:
-                entity.Summary = $"{quantity} ürün • Kurye yolda.";
-                entity.Progress = 0.75;
-                entity.CancelReason = string.Empty;
-                break;
+                return null;
             case OrderStatus.Delivered:
                 entity.Summary = "Sipariş teslim edildi.";
                 entity.Progress = 1;
                 entity.CancelReason = string.Empty;
+                break;
+            case OrderStatus.DeliveryFailed:
+                entity.Summary = "Teslimat tamamlanamadı.";
+                entity.FailReason = reason?.Trim() ?? string.Empty;
+                entity.Progress = 0.5;
                 break;
             case OrderStatus.Cancelled:
                 entity.Summary = "Sipariş iptal edildi.";
@@ -187,14 +276,14 @@ public class OrderService
             case OrderStatus.Preparing:
                 _notifications.AddPreparing(updated);
                 break;
-            case OrderStatus.OnTheWay:
-                _notifications.AddOnTheWay(updated);
-                break;
             case OrderStatus.Delivered:
                 _notifications.AddDelivered(updated);
                 break;
             case OrderStatus.Cancelled:
                 _notifications.AddCancelled(updated);
+                break;
+            case OrderStatus.DeliveryFailed:
+                _notifications.AddDeliveryFailed(updated);
                 break;
         }
 
@@ -238,6 +327,28 @@ public class OrderService
             Orders.Add(Map(row, user));
     }
 
+    private void LoadCourier()
+    {
+        CourierOrders.Clear();
+        if (!_auth.IsCourier || _auth.UserId is not int courierId)
+            return;
+
+        using var db = _dbFactory.CreateDbContext();
+        var users = db.Users.AsNoTracking().ToDictionary(item => item.Id);
+        var rows = db.Orders
+            .AsNoTracking()
+            .Include(item => item.Lines)
+            .Where(item => item.CourierId == courierId)
+            .OrderByDescending(item => item.CreatedAt)
+            .ToList();
+
+        foreach (var row in rows)
+        {
+            users.TryGetValue(row.UserId, out var user);
+            CourierOrders.Add(Map(row, user));
+        }
+    }
+
     private void InsertAll(Order order)
     {
         var index = AllOrders.ToList().FindIndex(item => item.Number == order.Number);
@@ -249,11 +360,23 @@ public class OrderService
 
     private void Replace(Order existing, Order updated)
     {
-        ReplaceIn(Orders, existing.Number, updated);
-        ReplaceIn(AllOrders, existing.Number, updated);
+        ReplaceIfPresent(Orders, existing.Number, updated);
+        ReplaceOrInsert(AllOrders, existing.Number, updated);
+
+        if (_auth.IsCourier && _auth.UserId is int courierId && updated.CourierId == courierId)
+            ReplaceOrInsert(CourierOrders, existing.Number, updated);
+        else
+            RemoveIfPresent(CourierOrders, existing.Number);
     }
 
-    private static void ReplaceIn(ObservableCollection<Order> list, string number, Order updated)
+    private static void ReplaceIfPresent(ObservableCollection<Order> list, string number, Order updated)
+    {
+        var index = list.ToList().FindIndex(item => item.Number == number);
+        if (index >= 0)
+            list[index] = updated;
+    }
+
+    private static void ReplaceOrInsert(ObservableCollection<Order> list, string number, Order updated)
     {
         var index = list.ToList().FindIndex(item => item.Number == number);
         if (index >= 0)
@@ -262,11 +385,19 @@ public class OrderService
             list.Insert(0, updated);
     }
 
+    private static void RemoveIfPresent(ObservableCollection<Order> list, string number)
+    {
+        var index = list.ToList().FindIndex(item => item.Number == number);
+        if (index >= 0)
+            list.RemoveAt(index);
+    }
+
     private static bool CanAdminChange(OrderStatus current, OrderStatus next) => next switch
     {
         OrderStatus.Preparing => current is OrderStatus.New,
-        OrderStatus.OnTheWay => current is OrderStatus.New or OrderStatus.Preparing,
+        OrderStatus.OnTheWay => current is OrderStatus.New or OrderStatus.Preparing or OrderStatus.DeliveryFailed,
         OrderStatus.Delivered => current is OrderStatus.OnTheWay,
+        OrderStatus.DeliveryFailed => current is OrderStatus.OnTheWay,
         OrderStatus.Cancelled => current is not OrderStatus.Delivered and not OrderStatus.Cancelled,
         _ => false
     };
@@ -302,6 +433,9 @@ public class OrderService
             Total = entity.Total,
             Progress = entity.Progress,
             Status = entity.Status,
+            CourierId = entity.CourierId,
+            CourierName = entity.CourierName,
+            FailReason = entity.FailReason,
             Items = entity.Lines.Select(line => new OrderLine
             {
                 Name = line.Name,

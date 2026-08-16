@@ -91,6 +91,9 @@
                                     <DataTrigger TargetType="Border" Binding="{Binding Kind}" Value="OrderDelivered">
                                         <Setter Property="BackgroundColor" Value="{StaticResource SuccessGreen}" />
                                     </DataTrigger>
+                                    <DataTrigger TargetType="Border" Binding="{Binding Kind}" Value="OrderDeliveryFailed">
+                                        <Setter Property="BackgroundColor" Value="{StaticResource Error}" />
+                                    </DataTrigger>
                                 </Border.Triggers>
                             </Border>
 

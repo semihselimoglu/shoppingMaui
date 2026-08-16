@@ -82,6 +82,10 @@ public static class DbInitializer
         TryAddColumn(db, "ALTER TABLE Categories ADD COLUMN IconKey TEXT NOT NULL DEFAULT 'category';");
         TryAddColumn(db, "ALTER TABLE Categories ADD COLUMN SortOrder INTEGER NOT NULL DEFAULT 0;");
         TryAddColumn(db, "ALTER TABLE Categories ADD COLUMN IsActive INTEGER NOT NULL DEFAULT 1;");
+        TryAddColumn(db, "ALTER TABLE Users ADD COLUMN IsCourier INTEGER NOT NULL DEFAULT 0;");
+        TryAddColumn(db, "ALTER TABLE Orders ADD COLUMN CourierId INTEGER NULL;");
+        TryAddColumn(db, "ALTER TABLE Orders ADD COLUMN CourierName TEXT NOT NULL DEFAULT '';");
+        TryAddColumn(db, "ALTER TABLE Orders ADD COLUMN FailReason TEXT NOT NULL DEFAULT '';");
     }
 
     private static void TryAddColumn(AppDbContext db, string sql)

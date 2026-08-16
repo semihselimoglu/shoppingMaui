@@ -9,7 +9,8 @@ public enum NotificationKind
     OrderCancelled,
     Campaign,
     OrderReceived,
-    OrderDelivered
+    OrderDelivered,
+    OrderDeliveryFailed
 }
 
 public partial class AppNotification : ObservableObject

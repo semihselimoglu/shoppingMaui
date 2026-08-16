@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.EntityFrameworkCore;
 using ShoppingMaui.Data;
+using ShoppingMaui.Models;
 
 namespace ShoppingMaui.Services;
 
@@ -29,7 +30,10 @@ public partial class AuthService : ObservableObject
     [ObservableProperty]
     public partial bool IsAdmin { get; set; }
 
-    public string LoggedInRoute => IsAdmin ? "//admin-orders" : "//home";
+    [ObservableProperty]
+    public partial bool IsCourier { get; set; }
+
+    public string LoggedInRoute => IsAdmin ? "//admin-orders" : IsCourier ? "//courier" : "//home";
 
     public string Initials
     {
@@ -146,7 +150,8 @@ public partial class AuthService : ObservableObject
             Phone = phone,
             Email = email,
             Password = password,
-            IsAdmin = false
+            IsAdmin = false,
+            IsCourier = false
         };
 
         db.Users.Add(user);
@@ -162,6 +167,7 @@ public partial class AuthService : ObservableObject
         Phone = string.Empty;
         Email = string.Empty;
         IsAdmin = false;
+        IsCourier = false;
         UserId = null;
         Preferences.Default.Remove(RememberKey);
         Preferences.Default.Remove(UserIdKey);
@@ -188,9 +194,172 @@ public partial class AuthService : ObservableObject
         Phone = user.Phone;
         Email = user.Email;
         IsAdmin = user.IsAdmin;
+        IsCourier = user.IsCourier;
         IsLoggedIn = true;
         UserId = user.Id;
         OnPropertyChanged(nameof(Initials));
+    }
+
+    public IReadOnlyList<Courier> GetCouriers()
+    {
+        using var db = _dbFactory.CreateDbContext();
+        return db.Users
+            .AsNoTracking()
+            .Where(item => item.IsCourier)
+            .OrderBy(item => item.FullName)
+            .Select(item => new Courier
+            {
+                Id = item.Id,
+                FullName = item.FullName,
+                Phone = item.Phone,
+                Email = item.Email
+            })
+            .ToList();
+    }
+
+    public bool TryCreateCourier(string fullName, string phone, string email, string password, out string error)
+    {
+        if (!TryNormalizeCourier(fullName, phone, email, password, passwordRequired: true, out var normalized, out error))
+            return false;
+
+        using var db = _dbFactory.CreateDbContext();
+        if (HasDuplicateContact(db, normalized.Email, normalized.Digits, excludeUserId: null, out error))
+            return false;
+
+        db.Users.Add(new UserEntity
+        {
+            FullName = normalized.FullName,
+            Phone = normalized.Phone,
+            Email = normalized.Email,
+            Password = normalized.Password,
+            IsAdmin = false,
+            IsCourier = true
+        });
+        db.SaveChanges();
+        return true;
+    }
+
+    public bool TryUpdateCourier(int id, string fullName, string phone, string email, string password, out string error)
+    {
+        if (!TryNormalizeCourier(fullName, phone, email, password, passwordRequired: false, out var normalized, out error))
+            return false;
+
+        using var db = _dbFactory.CreateDbContext();
+        var user = db.Users.FirstOrDefault(item => item.Id == id && item.IsCourier);
+        if (user is null)
+        {
+            error = "Kurye bulunamadı.";
+            return false;
+        }
+
+        if (HasDuplicateContact(db, normalized.Email, normalized.Digits, id, out error))
+            return false;
+
+        user.FullName = normalized.FullName;
+        user.Phone = normalized.Phone;
+        user.Email = normalized.Email;
+        if (normalized.Password.Length > 0)
+            user.Password = normalized.Password;
+
+        foreach (var order in db.Orders.Include(item => item.Lines).Where(item => item.CourierId == id))
+        {
+            order.CourierName = normalized.FullName;
+            if (order.Status is OrderStatus.OnTheWay)
+            {
+                var quantity = order.Lines.Sum(line => line.Quantity);
+                order.Summary = $"{quantity} ürün • Kurye ({normalized.FullName}) yolda.";
+            }
+        }
+
+        db.SaveChanges();
+        return true;
+    }
+
+    public bool TryDeleteCourier(int id, out string error)
+    {
+        error = string.Empty;
+        using var db = _dbFactory.CreateDbContext();
+        var user = db.Users.FirstOrDefault(item => item.Id == id && item.IsCourier);
+        if (user is null)
+        {
+            error = "Kurye bulunamadı.";
+            return false;
+        }
+
+        if (db.Orders.Any(item => item.CourierId == id && item.Status == OrderStatus.OnTheWay))
+        {
+            error = "Bu kuryenin yolda siparişi var. Önce başka kuryeye verin veya teslimi tamamlayın.";
+            return false;
+        }
+
+        db.Users.Remove(user);
+        db.SaveChanges();
+        return true;
+    }
+
+    private static bool TryNormalizeCourier(
+        string fullName,
+        string phone,
+        string email,
+        string password,
+        bool passwordRequired,
+        out (string FullName, string Phone, string Email, string Digits, string Password) normalized,
+        out string error)
+    {
+        error = string.Empty;
+        normalized = default;
+        fullName = fullName.Trim();
+        phone = phone.Trim();
+        email = email.Trim();
+        password = password.Trim();
+
+        if (fullName.Length == 0 || phone.Length == 0 || email.Length == 0 || (passwordRequired && password.Length == 0))
+        {
+            error = "Lütfen tüm alanları doldurun.";
+            return false;
+        }
+
+        if (!email.Contains('@') || email.Length < 5)
+        {
+            error = "Geçerli bir e-posta adresi yazın.";
+            return false;
+        }
+
+        var digits = NormalizePhone(phone);
+        if (digits.Length < 10)
+        {
+            error = "Geçerli bir telefon numarası yazın.";
+            return false;
+        }
+
+        if (password.Length > 0 && password.Length < 6)
+        {
+            error = "Şifre en az 6 karakter olmalı.";
+            return false;
+        }
+
+        normalized = (fullName, phone, email, digits, password);
+        return true;
+    }
+
+    private static bool HasDuplicateContact(AppDbContext db, string email, string digits, int? excludeUserId, out string error)
+    {
+        error = string.Empty;
+        var users = db.Users.ToList();
+        if (users.Any(item => item.Id != excludeUserId
+            && item.Email.Equals(email, StringComparison.OrdinalIgnoreCase)))
+        {
+            error = "Bu e-posta ile kayıtlı bir hesap var.";
+            return true;
+        }
+
+        if (users.Any(item => item.Id != excludeUserId && NormalizePhone(item.Phone) == digits))
+        {
+            error = "Bu telefon ile kayıtlı bir hesap var.";
+            return true;
+        }
+
+        return false;
     }
 
     private static UserEntity? FindUser(AppDbContext db, string username)

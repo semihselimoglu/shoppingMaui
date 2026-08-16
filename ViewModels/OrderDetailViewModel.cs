@@ -18,6 +18,7 @@ public partial class OrderDetailViewModel : ObservableObject, IQueryAttributable
     public bool HasOrder => Order is not null;
     public bool CanCancel => Order?.CanCancel == true;
     public bool HasCancelReason => Order?.HasCancelReason == true;
+    public bool HasFailReason => Order?.HasFailReason == true;
 
     public OrderDetailViewModel(OrderService orders)
     {
@@ -82,6 +83,7 @@ public partial class OrderDetailViewModel : ObservableObject, IQueryAttributable
         OnPropertyChanged(nameof(HasOrder));
         OnPropertyChanged(nameof(CanCancel));
         OnPropertyChanged(nameof(HasCancelReason));
+        OnPropertyChanged(nameof(HasFailReason));
         CancelCommand.NotifyCanExecuteChanged();
     }
 }

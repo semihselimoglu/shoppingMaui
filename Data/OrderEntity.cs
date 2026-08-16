@@ -20,5 +20,8 @@ public class OrderEntity
     public decimal Total { get; set; }
     public double Progress { get; set; }
     public OrderStatus Status { get; set; }
+    public int? CourierId { get; set; }
+    public string CourierName { get; set; } = string.Empty;
+    public string FailReason { get; set; } = string.Empty;
     public List<OrderLineEntity> Lines { get; set; } = [];
 }

@@ -54,6 +54,7 @@ public partial class AdminOrdersViewModel : ObservableObject
         Filters.Add(new AdminFilterChip { Key = "preparing", Title = "Hazırlanıyor" });
         Filters.Add(new AdminFilterChip { Key = "ontheway", Title = "Yolda" });
         Filters.Add(new AdminFilterChip { Key = "delivered", Title = "Teslim Edildi" });
+        Filters.Add(new AdminFilterChip { Key = "failed", Title = "Teslim edilemedi" });
         Filters.Add(new AdminFilterChip { Key = "cancelled", Title = "İptal Edildi" });
 
         _orders.AllOrders.CollectionChanged += OnOrdersChanged;
@@ -162,7 +163,44 @@ public partial class AdminOrdersViewModel : ObservableObject
     private void MarkPreparing() => ChangeStatus(OrderStatus.Preparing);
 
     [RelayCommand]
-    private void Dispatch() => ChangeStatus(OrderStatus.OnTheWay);
+    private async Task Dispatch()
+    {
+        if (SelectedOrder is null)
+            return;
+
+        var couriers = _auth.GetCouriers();
+        if (couriers.Count == 0)
+        {
+            await Shell.Current.DisplayAlert(
+                "Kurye yok",
+                "Önce Kuryeler / Teslimat bölümünden bir kurye hesabı ekleyin.",
+                "Tamam");
+            return;
+        }
+
+        var chosen = await Shell.Current.DisplayActionSheet(
+            "Kurye seç",
+            "Vazgeç",
+            null,
+            couriers.Select(item => item.PickerLabel).ToArray());
+        if (string.IsNullOrWhiteSpace(chosen) || chosen == "Vazgeç")
+            return;
+
+        var courier = couriers.FirstOrDefault(item => item.PickerLabel == chosen);
+        if (courier is null)
+            return;
+
+        var updated = _orders.AdminDispatch(SelectedOrder.Number, courier);
+        if (updated is null)
+        {
+            await Shell.Current.DisplayAlert("Güncellenemedi", "Bu sipariş için bu işlem yapılamaz.", "Tamam");
+            return;
+        }
+
+        SelectedOrder = updated;
+        Refresh();
+        NotifySelection();
+    }
 
     [RelayCommand]
     private async Task MarkDelivered()
@@ -267,6 +305,7 @@ public partial class AdminOrdersViewModel : ObservableObject
         OrderStatus.Preparing => "preparing",
         OrderStatus.OnTheWay => "ontheway",
         OrderStatus.Delivered => "delivered",
+        OrderStatus.DeliveryFailed => "failed",
         OrderStatus.Cancelled => "cancelled",
         _ => string.Empty
     };

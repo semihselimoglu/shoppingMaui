@@ -8,5 +8,6 @@ public class UserEntity
     public string Email { get; set; } = string.Empty;
     public string Password { get; set; } = string.Empty;
     public bool IsAdmin { get; set; }
+    public bool IsCourier { get; set; }
     public int? SelectedAddressId { get; set; }
 }

@@ -137,6 +137,25 @@
                 </VerticalStackLayout>
 
                 <Border Padding="12"
+                        IsVisible="{Binding HasFailReason}"
+                        StrokeThickness="0"
+                        BackgroundColor="#FFB59F">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12" />
+                    </Border.StrokeShape>
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Teslim edilemedi"
+                               FontFamily="MontserratSemiBold"
+                               FontSize="16"
+                               TextColor="#852400" />
+                        <Label Text="{Binding Order.FailReason}"
+                               FontFamily="Inter"
+                               FontSize="14"
+                               TextColor="#852400" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Padding="12"
                         IsVisible="{Binding HasCancelReason}"
                         StrokeThickness="0"
                         BackgroundColor="{StaticResource ErrorContainer}">

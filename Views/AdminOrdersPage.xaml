@@ -581,6 +581,18 @@
                                        FontSize="13"
                                        TextColor="{StaticResource OnSurfaceVariant}" />
 
+                                <HorizontalStackLayout Spacing="4">
+                                    <Label Text="{x:Static helpers:MaterialIcons.DirectionsBike}"
+                                           FontFamily="MaterialIcons"
+                                           FontSize="16"
+                                           TextColor="{StaticResource Outline}" />
+                                    <Label Text="{Binding SelectedOrder.CourierLabel}"
+                                           FontFamily="Inter"
+                                           FontAttributes="Bold"
+                                           FontSize="12"
+                                           TextColor="{StaticResource OnSurface}" />
+                                </HorizontalStackLayout>
+
                                 <Border Padding="12"
                                         Stroke="{StaticResource BorderSubtle}"
                                         StrokeThickness="1"
@@ -601,6 +613,19 @@
                                                FontAttributes="Italic"
                                                TextColor="{StaticResource OnSurfaceVariant}" />
                                     </VerticalStackLayout>
+                                </Border>
+
+                                <Border Padding="12"
+                                        StrokeThickness="0"
+                                        BackgroundColor="#FFB59F"
+                                        IsVisible="{Binding SelectedOrder.HasFailReason}">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="8" />
+                                    </Border.StrokeShape>
+                                    <Label Text="{Binding SelectedOrder.FailReason, StringFormat='Teslim edilemedi: {0}'}"
+                                           FontFamily="Inter"
+                                           FontSize="13"
+                                           TextColor="#852400" />
                                 </Border>
 
                                 <Border Padding="12"
