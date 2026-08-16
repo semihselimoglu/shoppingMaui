@@ -86,6 +86,50 @@ public static class DbInitializer
         TryAddColumn(db, "ALTER TABLE Orders ADD COLUMN CourierId INTEGER NULL;");
         TryAddColumn(db, "ALTER TABLE Orders ADD COLUMN CourierName TEXT NOT NULL DEFAULT '';");
         TryAddColumn(db, "ALTER TABLE Orders ADD COLUMN FailReason TEXT NOT NULL DEFAULT '';");
+        db.Database.ExecuteSqlRaw(
+            """
+            CREATE TABLE IF NOT EXISTS DiscountCampaigns (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                Title TEXT NOT NULL,
+                Percent TEXT NOT NULL,
+                Scope INTEGER NOT NULL,
+                StartAt TEXT NOT NULL,
+                EndAt TEXT NULL,
+                IsActive INTEGER NOT NULL DEFAULT 1,
+                IsApplied INTEGER NOT NULL DEFAULT 0,
+                CouponCode TEXT NOT NULL DEFAULT ''
+            );
+            CREATE TABLE IF NOT EXISTS DiscountCampaignTargets (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                CampaignId INTEGER NOT NULL,
+                CategoryId INTEGER NULL,
+                ProductId TEXT NULL
+            );
+            CREATE TABLE IF NOT EXISTS DiscountCampaignSnapshots (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                CampaignId INTEGER NOT NULL,
+                ProductId TEXT NOT NULL,
+                PreviousPrice TEXT NOT NULL,
+                PreviousOriginalPrice TEXT NULL,
+                PreviousIsCampaign INTEGER NOT NULL,
+                PreviousIsDiscountBadge INTEGER NOT NULL,
+                PreviousBadge TEXT NULL
+            );
+            CREATE TABLE IF NOT EXISTS HomeBanners (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                Eyebrow TEXT NOT NULL,
+                Title TEXT NOT NULL,
+                ImageUrl TEXT NOT NULL,
+                IsActive INTEGER NOT NULL DEFAULT 0
+            );
+            CREATE TABLE IF NOT EXISTS Broadcasts (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                Title TEXT NOT NULL,
+                Message TEXT NOT NULL,
+                SentAt TEXT NOT NULL
+            );
+            """);
+        TryAddColumn(db, "ALTER TABLE DiscountCampaigns ADD COLUMN CouponCode TEXT NOT NULL DEFAULT '';");
     }
 
     private static void TryAddColumn(AppDbContext db, string sql)

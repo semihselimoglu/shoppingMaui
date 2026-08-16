@@ -7,20 +7,21 @@ namespace ShoppingMaui.Services;
 public class SqliteCatalogService : ICatalogService
 {
     private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly CampaignService _campaigns;
 
-    public SqliteCatalogService(IDbContextFactory<AppDbContext> dbFactory)
+    public SqliteCatalogService(IDbContextFactory<AppDbContext> dbFactory, CampaignService campaigns)
     {
         _dbFactory = dbFactory;
+        _campaigns = campaigns;
         using var db = _dbFactory.CreateDbContext();
         DbInitializer.EnsureCreated(db);
     }
 
-    public PromoBanner GetBanner() => new()
+    public PromoBanner GetBanner()
     {
-        Eyebrow = "Mahalle Market",
-        Title = "Taze ürünler kapına gelsin",
-        ImageUrl = string.Empty
-    };
+        _campaigns.EnsureCurrent();
+        return _campaigns.GetActiveBanner();
+    }
 
     public IReadOnlyList<CategoryChip> GetChips()
     {
@@ -50,6 +51,7 @@ public class SqliteCatalogService : ICatalogService
 
     public IReadOnlyList<Product> GetProductsByCategory(int categoryId)
     {
+        _campaigns.EnsureCurrent();
         using var db = _dbFactory.CreateDbContext();
         return db.Products
             .AsNoTracking()
@@ -61,6 +63,7 @@ public class SqliteCatalogService : ICatalogService
 
     public IReadOnlyList<Product> SearchProducts(string query)
     {
+        _campaigns.EnsureCurrent();
         var term = query.Trim();
         if (term.Length == 0)
             return [];
@@ -80,6 +83,7 @@ public class SqliteCatalogService : ICatalogService
 
     public Product? GetProduct(string id)
     {
+        _campaigns.EnsureCurrent();
         using var db = _dbFactory.CreateDbContext();
         var item = db.Products.AsNoTracking().FirstOrDefault(product => product.Id == id);
         return item is null ? null : ToProduct(item, CategoryName(db, item.CategoryId));
@@ -87,6 +91,7 @@ public class SqliteCatalogService : ICatalogService
 
     public IReadOnlyList<Product> GetAllProducts()
     {
+        _campaigns.EnsureCurrent();
         using var db = _dbFactory.CreateDbContext();
         var names = db.Categories.AsNoTracking().ToDictionary(item => item.Id, item => item.Name);
         return db.Products
@@ -149,6 +154,7 @@ public class SqliteCatalogService : ICatalogService
 
     public IReadOnlyList<Product> GetCampaignProducts()
     {
+        _campaigns.EnsureCurrent();
         using var db = _dbFactory.CreateDbContext();
         return db.Products
             .AsNoTracking()

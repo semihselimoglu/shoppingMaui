@@ -146,7 +146,8 @@
                     </Border.StrokeShape>
                     <Grid>
                         <Image Source="{Binding Banner.ImageUrl}"
-                               Aspect="AspectFill" />
+                               Aspect="AspectFill"
+                               IsVisible="{Binding Banner.HasImage}" />
                         <BoxView Color="{StaticResource PrimaryContainer}" Opacity="0.72" />
                         <VerticalStackLayout Padding="24" VerticalOptions="Center" Spacing="8">
                             <Border Padding="8,4"

@@ -19,6 +19,12 @@ public partial class CartViewModel : ObservableObject
     public partial string OrderNote { get; set; } = string.Empty;
 
     [ObservableProperty]
+    public partial string CouponInput { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string CouponError { get; set; } = string.Empty;
+
+    [ObservableProperty]
     public partial PaymentMethod PaymentMethod { get; set; } = PaymentMethod.Cash;
 
     public bool IsCashSelected => PaymentMethod == PaymentMethod.Cash;
@@ -28,6 +34,9 @@ public partial class CartViewModel : ObservableObject
     public bool HasItems => _cart.HasItems;
     public bool IsEmpty => !_cart.HasItems;
     public bool HasDiscount => _cart.Discount > 0;
+    public bool HasCoupon => _cart.HasCoupon;
+    public bool HasCouponError => !string.IsNullOrWhiteSpace(CouponError);
+    public string DiscountLabel => _cart.HasCoupon ? $"İndirim ({_cart.AppliedCouponCode})" : "İndirim";
     public string SubtotalText => $"₺{_cart.Subtotal:0.00}";
     public string DeliveryFeeText => $"₺{_cart.DeliveryFee:0.00}";
     public string DiscountText => $"-₺{_cart.Discount:0.00}";
@@ -94,6 +103,8 @@ public partial class CartViewModel : ObservableObject
 
         _cart.Clear();
         OrderNote = string.Empty;
+        CouponInput = string.Empty;
+        CouponError = string.Empty;
 
         await Shell.Current.DisplayAlert(
             "Sipariş alındı",
@@ -112,6 +123,28 @@ public partial class CartViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void ApplyCoupon()
+    {
+        CouponError = string.Empty;
+        if (!_cart.TryApplyCoupon(CouponInput, out var error))
+        {
+            CouponError = error;
+            return;
+        }
+
+        CouponInput = string.Empty;
+        Refresh();
+    }
+
+    [RelayCommand]
+    private void RemoveCoupon()
+    {
+        CouponError = string.Empty;
+        _cart.ClearCoupon();
+        Refresh();
+    }
+
+    [RelayCommand]
     private static Task OpenAddresses() => Shell.Current.GoToAsync("addresses?pick=1");
 
     [RelayCommand]
@@ -125,6 +158,8 @@ public partial class CartViewModel : ObservableObject
         OnPropertyChanged(nameof(HasItems));
         OnPropertyChanged(nameof(IsEmpty));
         OnPropertyChanged(nameof(HasDiscount));
+        OnPropertyChanged(nameof(HasCoupon));
+        OnPropertyChanged(nameof(DiscountLabel));
         OnPropertyChanged(nameof(SubtotalText));
         OnPropertyChanged(nameof(DeliveryFeeText));
         OnPropertyChanged(nameof(DiscountText));
@@ -138,6 +173,9 @@ public partial class CartViewModel : ObservableObject
         OnPropertyChanged(nameof(AddressLabel));
         OnPropertyChanged(nameof(AddressDetail));
     }
+
+    partial void OnCouponInputChanged(string value) => CouponError = string.Empty;
+    partial void OnCouponErrorChanged(string value) => OnPropertyChanged(nameof(HasCouponError));
 
     partial void OnPaymentMethodChanged(PaymentMethod value)
     {

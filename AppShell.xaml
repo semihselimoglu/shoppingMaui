@@ -23,6 +23,8 @@
                   ContentTemplate="{DataTemplate views:AdminCategoriesPage}" />
     <ShellContent Route="admin-couriers"
                   ContentTemplate="{DataTemplate views:AdminCouriersPage}" />
+    <ShellContent Route="admin-campaigns"
+                  ContentTemplate="{DataTemplate views:AdminCampaignsPage}" />
     <ShellContent Route="courier"
                   ContentTemplate="{DataTemplate views:CourierOrdersPage}" />
 

@@ -25,6 +25,7 @@ public static class AdminNavigation
             "orders" => Shell.Current.GoToAsync("//admin-orders"),
             "products" => Shell.Current.GoToAsync("//admin-products"),
             "categories" => Shell.Current.GoToAsync("//admin-categories"),
+            "campaigns" => Shell.Current.GoToAsync("//admin-campaigns"),
             "couriers" => Shell.Current.GoToAsync("//admin-couriers"),
             _ => Shell.Current.DisplayAlert(key ?? "Admin", "Bu bölüm sonraki adımda eklenecek.", "Tamam")
         };

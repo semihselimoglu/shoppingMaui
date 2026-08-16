@@ -30,6 +30,7 @@ public static class MauiProgram
         builder.Services.AddDbContextFactory<AppDbContext>(options =>
             options.UseSqlite($"Data Source={dbPath}"));
         builder.Services.AddSingleton<ICatalogService, SqliteCatalogService>();
+        builder.Services.AddSingleton<CampaignService>();
         builder.Services.AddSingleton<AuthService>();
         builder.Services.AddSingleton<CartService>();
         builder.Services.AddSingleton<AddressService>();
@@ -68,6 +69,8 @@ public static class MauiProgram
         builder.Services.AddTransient<AdminProductsPage>();
         builder.Services.AddTransient<AdminCategoriesViewModel>();
         builder.Services.AddTransient<AdminCategoriesPage>();
+        builder.Services.AddTransient<AdminCampaignsViewModel>();
+        builder.Services.AddTransient<AdminCampaignsPage>();
         builder.Services.AddTransient<AdminCouriersViewModel>();
         builder.Services.AddTransient<AdminCouriersPage>();
         builder.Services.AddTransient<CourierOrdersViewModel>();

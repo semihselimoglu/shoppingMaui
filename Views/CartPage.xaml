@@ -307,6 +307,69 @@
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="12" />
                     </Border.StrokeShape>
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Kupon kodu"
+                               FontFamily="MontserratSemiBold"
+                               FontSize="16"
+                               TextColor="{StaticResource OnSurface}" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8"
+                              IsVisible="{Binding HasCoupon, Converter={StaticResource InverseBoolConverter}}">
+                            <Border HeightRequest="44"
+                                    Padding="12,0"
+                                    Stroke="{StaticResource OutlineVariant}"
+                                    StrokeThickness="1">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="8" />
+                                </Border.StrokeShape>
+                                <Entry Text="{Binding CouponInput}"
+                                       Placeholder="Kodu girin"
+                                       FontFamily="Inter"
+                                       FontSize="14"
+                                       BackgroundColor="Transparent"
+                                       VerticalOptions="Center" />
+                            </Border>
+                            <Button Grid.Column="1"
+                                    Text="Uygula"
+                                    Command="{Binding ApplyCouponCommand}"
+                                    BackgroundColor="{StaticResource Primary}"
+                                    TextColor="{StaticResource OnPrimary}"
+                                    FontFamily="Inter"
+                                    FontAttributes="Bold"
+                                    FontSize="12"
+                                    HeightRequest="44"
+                                    Padding="16,0" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding HasCoupon}">
+                            <Label Text="{Binding DiscountLabel}"
+                                   FontFamily="Inter"
+                                   FontSize="14"
+                                   TextColor="{StaticResource Primary}"
+                                   VerticalOptions="Center" />
+                            <Button Grid.Column="1"
+                                    Text="Kaldır"
+                                    Command="{Binding RemoveCouponCommand}"
+                                    BackgroundColor="{StaticResource SurfaceContainer}"
+                                    TextColor="{StaticResource OnSurface}"
+                                    FontFamily="Inter"
+                                    FontAttributes="Bold"
+                                    FontSize="12"
+                                    HeightRequest="40"
+                                    Padding="16,0" />
+                        </Grid>
+                        <Label Text="{Binding CouponError}"
+                               FontFamily="Inter"
+                               FontSize="12"
+                               TextColor="{StaticResource Error}"
+                               IsVisible="{Binding HasCouponError}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Padding="12"
+                        StrokeThickness="0"
+                        BackgroundColor="{StaticResource SurfaceContainerLowest}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12" />
+                    </Border.StrokeShape>
                     <Border.Shadow>
                         <Shadow Brush="#1B5E20" Opacity="0.04" Radius="12" Offset="0,4" />
                     </Border.Shadow>
@@ -343,7 +406,7 @@
 
                         <Grid ColumnDefinitions="*,Auto"
                               IsVisible="{Binding HasDiscount}">
-                            <Label Text="İndirim (Hoşgeldin)"
+                            <Label Text="{Binding DiscountLabel}"
                                    FontFamily="Inter"
                                    FontSize="16"
                                    TextColor="{StaticResource Secondary}" />

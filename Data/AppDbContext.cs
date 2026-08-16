@@ -18,6 +18,11 @@ public class AppDbContext : DbContext
     public DbSet<CartLineEntity> CartLines => Set<CartLineEntity>();
     public DbSet<FavoriteEntity> Favorites => Set<FavoriteEntity>();
     public DbSet<NotificationEntity> Notifications => Set<NotificationEntity>();
+    public DbSet<DiscountCampaignEntity> DiscountCampaigns => Set<DiscountCampaignEntity>();
+    public DbSet<DiscountCampaignTargetEntity> DiscountCampaignTargets => Set<DiscountCampaignTargetEntity>();
+    public DbSet<DiscountCampaignSnapshotEntity> DiscountCampaignSnapshots => Set<DiscountCampaignSnapshotEntity>();
+    public DbSet<HomeBannerEntity> HomeBanners => Set<HomeBannerEntity>();
+    public DbSet<BroadcastEntity> Broadcasts => Set<BroadcastEntity>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -84,6 +89,47 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<NotificationEntity>(entity =>
         {
             entity.ToTable("Notifications");
+            entity.HasKey(item => item.Id);
+            entity.Property(item => item.Id).ValueGeneratedOnAdd();
+        });
+        modelBuilder.Entity<DiscountCampaignEntity>(entity =>
+        {
+            entity.ToTable("DiscountCampaigns");
+            entity.HasKey(item => item.Id);
+            entity.Property(item => item.Id).ValueGeneratedOnAdd();
+            entity.Property(item => item.Percent).HasPrecision(18, 2);
+            entity.HasMany(item => item.Targets)
+                .WithOne()
+                .HasForeignKey(item => item.CampaignId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasMany(item => item.Snapshots)
+                .WithOne()
+                .HasForeignKey(item => item.CampaignId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<DiscountCampaignTargetEntity>(entity =>
+        {
+            entity.ToTable("DiscountCampaignTargets");
+            entity.HasKey(item => item.Id);
+            entity.Property(item => item.Id).ValueGeneratedOnAdd();
+        });
+        modelBuilder.Entity<DiscountCampaignSnapshotEntity>(entity =>
+        {
+            entity.ToTable("DiscountCampaignSnapshots");
+            entity.HasKey(item => item.Id);
+            entity.Property(item => item.Id).ValueGeneratedOnAdd();
+            entity.Property(item => item.PreviousPrice).HasPrecision(18, 2);
+            entity.Property(item => item.PreviousOriginalPrice).HasPrecision(18, 2);
+        });
+        modelBuilder.Entity<HomeBannerEntity>(entity =>
+        {
+            entity.ToTable("HomeBanners");
+            entity.HasKey(item => item.Id);
+            entity.Property(item => item.Id).ValueGeneratedOnAdd();
+        });
+        modelBuilder.Entity<BroadcastEntity>(entity =>
+        {
+            entity.ToTable("Broadcasts");
             entity.HasKey(item => item.Id);
             entity.Property(item => item.Id).ValueGeneratedOnAdd();
         });

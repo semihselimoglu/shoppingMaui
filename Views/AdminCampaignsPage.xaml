@@ -1,0 +1,451 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:ShoppingMaui.Helpers"
+             xmlns:models="clr-namespace:ShoppingMaui.Models"
+             xmlns:vm="clr-namespace:ShoppingMaui.ViewModels"
+             x:Class="ShoppingMaui.Views.AdminCampaignsPage"
+             x:Name="AdminCampaigns"
+             x:DataType="vm:AdminCampaignsViewModel"
+             Title="Kampanyalar"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             BackgroundColor="{StaticResource Surface}">
+
+    <Grid ColumnDefinitions="Auto,*">
+        <Border StrokeThickness="0"
+                WidthRequest="{Binding SidebarWidth}"
+                BackgroundColor="{StaticResource PrimaryContainer}">
+            <Grid RowDefinitions="Auto,*,Auto" Padding="0,24,0,16">
+                <HorizontalStackLayout Padding="16,0,16,24" Spacing="12">
+                    <Border WidthRequest="40" HeightRequest="40" StrokeThickness="0" BackgroundColor="{StaticResource SurfaceContainerHighest}">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="8" />
+                        </Border.StrokeShape>
+                        <Label Text="{x:Static helpers:MaterialIcons.Store}"
+                               FontFamily="MaterialIcons"
+                               FontSize="22"
+                               TextColor="{StaticResource PrimaryContainer}"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center" />
+                    </Border>
+                    <VerticalStackLayout Spacing="0" VerticalOptions="Center" IsVisible="{Binding IsSidebarExpanded}">
+                        <Label Text="Market Intelligence" FontFamily="MontserratSemiBold" FontSize="16" TextColor="{StaticResource OnPrimaryContainer}" />
+                        <Label Text="Admin Panel" FontFamily="Inter" FontAttributes="Bold" FontSize="11" TextColor="{StaticResource OnPrimaryContainer}" Opacity="0.8" />
+                    </VerticalStackLayout>
+                </HorizontalStackLayout>
+
+                <ScrollView Grid.Row="1">
+                    <VerticalStackLayout Padding="16,0" Spacing="4" BindableLayout.ItemsSource="{Binding NavItems}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:AdminNavItem">
+                                <Grid ColumnDefinitions="4,*" HeightRequest="44">
+                                    <Grid.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding BindingContext.OpenNavCommand, Source={x:Reference AdminCampaigns}}"
+                                                              CommandParameter="{Binding .}" />
+                                    </Grid.GestureRecognizers>
+                                    <BoxView Color="White" IsVisible="{Binding IsActive}" />
+                                    <HorizontalStackLayout Grid.Column="1" Padding="16,0" Spacing="12" VerticalOptions="Center">
+                                        <Label Text="{Binding Icon}" FontFamily="MaterialIcons" FontSize="22" TextColor="{StaticResource OnPrimaryContainer}" VerticalOptions="Center" />
+                                        <Label Text="{Binding Title}"
+                                               FontFamily="Inter"
+                                               FontAttributes="Bold"
+                                               FontSize="12"
+                                               TextColor="{StaticResource OnPrimaryContainer}"
+                                               VerticalOptions="Center"
+                                               IsVisible="{Binding BindingContext.IsSidebarExpanded, Source={x:Reference AdminCampaigns}}" />
+                                    </HorizontalStackLayout>
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </ScrollView>
+
+                <VerticalStackLayout Grid.Row="2" Padding="16,8,16,0" Spacing="4">
+                    <BoxView HeightRequest="1" Color="{StaticResource Primary}" Opacity="0.25" />
+                    <Grid ColumnDefinitions="4,*" HeightRequest="44">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ComingSoonCommand}" CommandParameter="Ayarlar" />
+                        </Grid.GestureRecognizers>
+                        <HorizontalStackLayout Grid.Column="1" Padding="16,0" Spacing="12" VerticalOptions="Center">
+                            <Label Text="{x:Static helpers:MaterialIcons.Settings}" FontFamily="MaterialIcons" FontSize="22" TextColor="{StaticResource OnPrimaryContainer}" />
+                            <Label Text="Ayarlar" FontFamily="Inter" FontAttributes="Bold" FontSize="12" TextColor="{StaticResource OnPrimaryContainer}" IsVisible="{Binding IsSidebarExpanded}" />
+                        </HorizontalStackLayout>
+                    </Grid>
+                    <Grid ColumnDefinitions="4,*" HeightRequest="44">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding LogoutCommand}" />
+                        </Grid.GestureRecognizers>
+                        <HorizontalStackLayout Grid.Column="1" Padding="16,0" Spacing="12" VerticalOptions="Center">
+                            <Label Text="{x:Static helpers:MaterialIcons.Logout}" FontFamily="MaterialIcons" FontSize="22" TextColor="{StaticResource OnPrimaryContainer}" />
+                            <Label Text="Çıkış Yap" FontFamily="Inter" FontAttributes="Bold" FontSize="12" TextColor="{StaticResource OnPrimaryContainer}" IsVisible="{Binding IsSidebarExpanded}" />
+                        </HorizontalStackLayout>
+                    </Grid>
+                </VerticalStackLayout>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Column="1" RowDefinitions="64,Auto,Auto,*">
+            <Grid Padding="16,0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                <BoxView Grid.ColumnSpan="3" HeightRequest="1" Color="{StaticResource BorderSubtle}" VerticalOptions="End" />
+                <Label Text="{Binding SidebarToggleIcon}" FontFamily="MaterialIcons" FontSize="26" TextColor="{StaticResource OnSurfaceVariant}" VerticalOptions="Center">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ToggleSidebarCommand}" />
+                    </Label.GestureRecognizers>
+                </Label>
+                <Border Grid.Column="1" HeightRequest="40" StrokeThickness="0" BackgroundColor="{StaticResource SurfaceContainer}" HorizontalOptions="Fill" MaximumWidthRequest="280">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="20" />
+                    </Border.StrokeShape>
+                    <Grid ColumnDefinitions="Auto,*" Padding="14,0" ColumnSpacing="8">
+                        <Label Text="{x:Static helpers:MaterialIcons.Search}" FontFamily="MaterialIcons" FontSize="20" TextColor="{StaticResource Outline}" VerticalOptions="Center" />
+                        <Entry Grid.Column="1" Placeholder="Ara..." Text="{Binding SearchText}" FontFamily="Inter" FontSize="13" BackgroundColor="Transparent" />
+                    </Grid>
+                </Border>
+                <Border Grid.Column="2" Stroke="{StaticResource BorderSubtle}" StrokeThickness="1" Padding="4,4,12,4">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="20" />
+                    </Border.StrokeShape>
+                    <HorizontalStackLayout Spacing="8">
+                        <Border WidthRequest="32" HeightRequest="32" StrokeThickness="0" BackgroundColor="{StaticResource PrimaryContainer}">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="16" />
+                            </Border.StrokeShape>
+                            <Label Text="{Binding Initials}" FontFamily="Inter" FontAttributes="Bold" FontSize="11" TextColor="{StaticResource OnPrimaryContainer}" HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                        <Label Text="{Binding AdminName}" FontFamily="Inter" FontAttributes="Bold" FontSize="12" TextColor="{StaticResource OnSurface}" VerticalOptions="Center" IsVisible="{Binding IsSidebarExpanded}" />
+                    </HorizontalStackLayout>
+                </Border>
+            </Grid>
+
+            <Grid Grid.Row="1" Padding="16,20,16,8" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Kampanyalar" FontFamily="MontserratSemiBold" FontSize="24" TextColor="{StaticResource OnSurface}" />
+                    <Label Text="{Binding ActiveSummary}" FontFamily="Inter" FontSize="13" TextColor="{StaticResource OnSurfaceVariant}" />
+                </VerticalStackLayout>
+                <Button Grid.Column="1"
+                        Text="{Binding AddButtonText}"
+                        Command="{Binding StartCreateCommand}"
+                        BackgroundColor="{StaticResource Primary}"
+                        TextColor="{StaticResource OnPrimary}"
+                        FontFamily="Inter"
+                        FontAttributes="Bold"
+                        FontSize="12"
+                        HeightRequest="40"
+                        Padding="16,0"
+                        VerticalOptions="Center" />
+            </Grid>
+
+            <ScrollView Grid.Row="2" Orientation="Horizontal" Margin="16,0,16,8">
+                <HorizontalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Sections}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:AdminFilterChip">
+                            <Border Padding="16,8" StrokeThickness="1" Stroke="{StaticResource BorderSubtle}" BackgroundColor="{StaticResource SurfaceContainer}">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="20" />
+                                </Border.StrokeShape>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding BindingContext.SelectSectionCommand, Source={x:Reference AdminCampaigns}}"
+                                                          CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{StaticResource PrimaryContainer}" />
+                                        <Setter Property="Stroke" Value="Transparent" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Label Text="{Binding Label}" FontFamily="Inter" FontAttributes="Bold" FontSize="12" TextColor="{StaticResource OnSurfaceVariant}">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="TextColor" Value="{StaticResource OnPrimaryContainer}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </HorizontalStackLayout>
+            </ScrollView>
+
+            <Border Grid.Row="3" Margin="16,0,16,16" Stroke="{StaticResource BorderSubtle}" StrokeThickness="1" BackgroundColor="{StaticResource SurfaceContainerLowest}">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12" />
+                </Border.StrokeShape>
+                <Grid RowDefinitions="48,*">
+                    <Grid Padding="16,0" ColumnDefinitions="*,Auto">
+                        <BoxView Grid.ColumnSpan="2" HeightRequest="1" Color="{StaticResource BorderSubtle}" VerticalOptions="End" />
+                        <Label Text="Kayıtlar" FontFamily="Inter" FontAttributes="Bold" FontSize="12" TextColor="{StaticResource OnSurfaceVariant}" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="{Binding ListFooter}" FontFamily="Inter" FontSize="12" TextColor="{StaticResource Outline}" VerticalOptions="Center" />
+                    </Grid>
+
+                    <CollectionView Grid.Row="1" ItemsSource="{Binding VisibleDiscounts}" SelectionMode="None" Margin="8"
+                                    IsVisible="{Binding IsDiscountSection}">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.EmptyView>
+                            <Label Text="Henüz indirim kuralı yok." FontFamily="Inter" FontSize="14" TextColor="{StaticResource Outline}" HorizontalOptions="Center" VerticalOptions="Center" Margin="24" />
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:DiscountCampaign">
+                                <Border Padding="16" Stroke="{StaticResource BorderSubtle}" StrokeThickness="1" BackgroundColor="{StaticResource Surface}">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="10" />
+                                    </Border.StrokeShape>
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <VerticalStackLayout Spacing="4">
+                                            <HorizontalStackLayout Spacing="8">
+                                                <Label Text="{Binding Title}" FontFamily="MontserratSemiBold" FontSize="15" TextColor="{StaticResource OnSurface}" />
+                                                <Border Padding="8,2" StrokeThickness="0" BackgroundColor="{Binding StatusBadgeBackground}" VerticalOptions="Center">
+                                                    <Border.StrokeShape>
+                                                        <RoundRectangle CornerRadius="6" />
+                                                    </Border.StrokeShape>
+                                                    <Label Text="{Binding StatusLabel}" FontFamily="Inter" FontAttributes="Bold" FontSize="10" TextColor="{Binding StatusBadgeTextColor}" />
+                                                </Border>
+                                            </HorizontalStackLayout>
+                                            <Label Text="{Binding PercentText}" FontFamily="Inter" FontAttributes="Bold" FontSize="13" TextColor="{StaticResource Primary}" />
+                                            <Label Text="{Binding ScopeLabel}" FontFamily="Inter" FontSize="12" TextColor="{StaticResource OnSurfaceVariant}" />
+                                            <Label Text="{Binding DateText}" FontFamily="Inter" FontSize="12" TextColor="{StaticResource Outline}" />
+                                        </VerticalStackLayout>
+                                        <HorizontalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="Start">
+                                            <Label Text="{x:Static helpers:MaterialIcons.Edit}" FontFamily="MaterialIcons" FontSize="22" TextColor="{StaticResource OnSurfaceVariant}">
+                                                <Label.GestureRecognizers>
+                                                    <TapGestureRecognizer Command="{Binding BindingContext.StartEditDiscountCommand, Source={x:Reference AdminCampaigns}}"
+                                                                          CommandParameter="{Binding .}" />
+                                                </Label.GestureRecognizers>
+                                            </Label>
+                                            <Label Text="{x:Static helpers:MaterialIcons.Delete}" FontFamily="MaterialIcons" FontSize="22" TextColor="{StaticResource Error}">
+                                                <Label.GestureRecognizers>
+                                                    <TapGestureRecognizer Command="{Binding BindingContext.DeleteDiscountCommand, Source={x:Reference AdminCampaigns}}"
+                                                                          CommandParameter="{Binding .}" />
+                                                </Label.GestureRecognizers>
+                                            </Label>
+                                        </HorizontalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <CollectionView Grid.Row="1" ItemsSource="{Binding VisibleBanners}" SelectionMode="None" Margin="8"
+                                    IsVisible="{Binding IsBannerSection}">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.EmptyView>
+                            <Label Text="Henüz banner yok. Aktif olan anasayfada görünür." FontFamily="Inter" FontSize="14" TextColor="{StaticResource Outline}" HorizontalOptions="Center" VerticalOptions="Center" Margin="24" />
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:HomeBanner">
+                                <Border Padding="16" Stroke="{StaticResource BorderSubtle}" StrokeThickness="1" BackgroundColor="{StaticResource Surface}">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="10" />
+                                    </Border.StrokeShape>
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                        <Border WidthRequest="72" HeightRequest="48" StrokeThickness="0" BackgroundColor="{StaticResource PrimaryContainer}">
+                                            <Border.StrokeShape>
+                                                <RoundRectangle CornerRadius="8" />
+                                            </Border.StrokeShape>
+                                            <Image Source="{Binding ImageUrl}" Aspect="AspectFill" IsVisible="{Binding HasImage}" />
+                                        </Border>
+                                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                            <Label Text="{Binding Eyebrow}" FontFamily="Inter" FontSize="11" TextColor="{StaticResource Outline}" />
+                                            <Label Text="{Binding Title}" FontFamily="MontserratSemiBold" FontSize="15" TextColor="{StaticResource OnSurface}" />
+                                            <Label Text="{Binding StatusLabel}" FontFamily="Inter" FontAttributes="Bold" FontSize="11" TextColor="{StaticResource Primary}" />
+                                        </VerticalStackLayout>
+                                        <HorizontalStackLayout Grid.Column="2" Spacing="8" VerticalOptions="Center">
+                                            <Label Text="Yayınla" FontFamily="Inter" FontAttributes="Bold" FontSize="12" TextColor="{StaticResource Primary}" VerticalOptions="Center">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding IsActive}" Value="True">
+                                                        <Setter Property="IsVisible" Value="False" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                                <Label.GestureRecognizers>
+                                                    <TapGestureRecognizer Command="{Binding BindingContext.ActivateBannerCommand, Source={x:Reference AdminCampaigns}}"
+                                                                          CommandParameter="{Binding .}" />
+                                                </Label.GestureRecognizers>
+                                            </Label>
+                                            <Label Text="{x:Static helpers:MaterialIcons.Edit}" FontFamily="MaterialIcons" FontSize="22" TextColor="{StaticResource OnSurfaceVariant}">
+                                                <Label.GestureRecognizers>
+                                                    <TapGestureRecognizer Command="{Binding BindingContext.StartEditBannerCommand, Source={x:Reference AdminCampaigns}}"
+                                                                          CommandParameter="{Binding .}" />
+                                                </Label.GestureRecognizers>
+                                            </Label>
+                                            <Label Text="{x:Static helpers:MaterialIcons.Delete}" FontFamily="MaterialIcons" FontSize="22" TextColor="{StaticResource Error}">
+                                                <Label.GestureRecognizers>
+                                                    <TapGestureRecognizer Command="{Binding BindingContext.DeleteBannerCommand, Source={x:Reference AdminCampaigns}}"
+                                                                          CommandParameter="{Binding .}" />
+                                                </Label.GestureRecognizers>
+                                            </Label>
+                                        </HorizontalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <CollectionView Grid.Row="1" ItemsSource="{Binding VisibleBroadcasts}" SelectionMode="None" Margin="8"
+                                    IsVisible="{Binding IsBroadcastSection}">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.EmptyView>
+                            <Label Text="Henüz gönderilmiş bildirim yok." FontFamily="Inter" FontSize="14" TextColor="{StaticResource Outline}" HorizontalOptions="Center" VerticalOptions="Center" Margin="24" />
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:BroadcastMessage">
+                                <Border Padding="16" Stroke="{StaticResource BorderSubtle}" StrokeThickness="1" BackgroundColor="{StaticResource Surface}">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="10" />
+                                    </Border.StrokeShape>
+                                    <VerticalStackLayout Spacing="4">
+                                        <Label Text="{Binding Title}" FontFamily="MontserratSemiBold" FontSize="15" TextColor="{StaticResource OnSurface}" />
+                                        <Label Text="{Binding Message}" FontFamily="Inter" FontSize="13" TextColor="{StaticResource OnSurfaceVariant}" />
+                                        <Label Text="{Binding SentText}" FontFamily="Inter" FontSize="12" TextColor="{StaticResource Outline}" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <Grid Grid.ColumnSpan="2" IsVisible="{Binding IsEditorOpen}" BackgroundColor="#66000000">
+            <BoxView Color="Transparent">
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding CloseEditorCommand}" />
+                </BoxView.GestureRecognizers>
+            </BoxView>
+            <Border WidthRequest="480" MaximumHeightRequest="640" HorizontalOptions="Center" VerticalOptions="Center"
+                    Stroke="{StaticResource BorderSubtle}" StrokeThickness="1" BackgroundColor="{StaticResource SurfaceContainerLowest}" Margin="16">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12" />
+                </Border.StrokeShape>
+                <Grid RowDefinitions="64,*,72">
+                    <Grid ColumnDefinitions="*,Auto" Padding="20,0">
+                        <BoxView Grid.ColumnSpan="2" HeightRequest="1" Color="{StaticResource BorderSubtle}" VerticalOptions="End" />
+                        <Label Text="{Binding EditorTitle}" FontFamily="MontserratSemiBold" FontSize="18" TextColor="{StaticResource OnSurface}" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="{x:Static helpers:MaterialIcons.Close}" FontFamily="MaterialIcons" FontSize="22" TextColor="{StaticResource OnSurfaceVariant}" VerticalOptions="Center">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding CloseEditorCommand}" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </Grid>
+
+                    <ScrollView Grid.Row="1">
+                        <VerticalStackLayout Padding="20" Spacing="12">
+                            <Border Padding="12" StrokeThickness="0" BackgroundColor="{StaticResource ErrorContainer}" IsVisible="{Binding HasEditorError}">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="8" />
+                                </Border.StrokeShape>
+                                <Label Text="{Binding EditorError}" FontFamily="Inter" FontSize="13" TextColor="{StaticResource Error}" />
+                            </Border>
+
+                            <VerticalStackLayout Spacing="12" IsVisible="{Binding IsDiscountEditor}">
+                                <VerticalStackLayout Spacing="6">
+                                    <Label Text="BAŞLIK" FontFamily="Inter" FontAttributes="Bold" FontSize="11" TextColor="{StaticResource OnSurfaceVariant}" />
+                                    <Entry Text="{Binding EditTitle}" Placeholder="Örn: Hafta sonu meyve" FontFamily="Inter" FontSize="14" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Spacing="6">
+                                    <Label Text="İNDİRİM (%)" FontFamily="Inter" FontAttributes="Bold" FontSize="11" TextColor="{StaticResource OnSurfaceVariant}" />
+                                    <Entry Text="{Binding EditPercentText}" Keyboard="Numeric" FontFamily="Inter" FontSize="14" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Spacing="6">
+                                    <Label Text="KAPSAM" FontFamily="Inter" FontAttributes="Bold" FontSize="11" TextColor="{StaticResource OnSurfaceVariant}" />
+                                    <Picker Title="Kapsam seçin" ItemsSource="{Binding ScopeOptions}" SelectedItem="{Binding EditScopeLabel}" FontFamily="Inter" FontSize="14" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Spacing="6" IsVisible="{Binding IsCouponScope}">
+                                    <Label Text="KUPON KODU" FontFamily="Inter" FontAttributes="Bold" FontSize="11" TextColor="{StaticResource OnSurfaceVariant}" />
+                                    <Entry Text="{Binding EditCouponCode}" Placeholder="Örn: HOSGELDIN2027" FontFamily="Inter" FontSize="14" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Spacing="6" IsVisible="{Binding IsCategoryScope}">
+                                    <Label Text="KATEGORİLER" FontFamily="Inter" FontAttributes="Bold" FontSize="11" TextColor="{StaticResource OnSurfaceVariant}" />
+                                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding CategoryPicks}" Spacing="4">
+                                        <BindableLayout.ItemTemplate>
+                                            <DataTemplate x:DataType="models:CampaignPickItem">
+                                                <HorizontalStackLayout Spacing="8">
+                                                    <CheckBox IsChecked="{Binding IsPicked}" Color="{StaticResource Primary}" />
+                                                    <Label Text="{Binding Title}" FontFamily="Inter" FontSize="13" TextColor="{StaticResource OnSurface}" VerticalOptions="Center" />
+                                                </HorizontalStackLayout>
+                                            </DataTemplate>
+                                        </BindableLayout.ItemTemplate>
+                                    </VerticalStackLayout>
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Spacing="6" IsVisible="{Binding IsProductScope}">
+                                    <Label Text="ÜRÜNLER" FontFamily="Inter" FontAttributes="Bold" FontSize="11" TextColor="{StaticResource OnSurfaceVariant}" />
+                                    <CollectionView ItemsSource="{Binding ProductPicks}" HeightRequest="160">
+                                        <CollectionView.ItemTemplate>
+                                            <DataTemplate x:DataType="models:CampaignPickItem">
+                                                <HorizontalStackLayout Spacing="8" Padding="0,2">
+                                                    <CheckBox IsChecked="{Binding IsPicked}" Color="{StaticResource Primary}" />
+                                                    <Label Text="{Binding Title}" FontFamily="Inter" FontSize="13" TextColor="{StaticResource OnSurface}" VerticalOptions="Center" />
+                                                </HorizontalStackLayout>
+                                            </DataTemplate>
+                                        </CollectionView.ItemTemplate>
+                                    </CollectionView>
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Spacing="6">
+                                    <Label Text="BAŞLANGIÇ" FontFamily="Inter" FontAttributes="Bold" FontSize="11" TextColor="{StaticResource OnSurfaceVariant}" />
+                                    <DatePicker Date="{Binding EditStartDate}" FontFamily="Inter" FontSize="13" HorizontalOptions="Fill" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Spacing="6" IsVisible="{Binding EditHasEndDate}">
+                                    <Label Text="BİTİŞ" FontFamily="Inter" FontAttributes="Bold" FontSize="11" TextColor="{StaticResource OnSurfaceVariant}" />
+                                    <DatePicker Date="{Binding EditEndDate}" FontFamily="Inter" FontSize="13" HorizontalOptions="Fill" />
+                                </VerticalStackLayout>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Text="Bitiş tarihi var" FontFamily="Inter" FontSize="13" TextColor="{StaticResource OnSurfaceVariant}" VerticalOptions="Center" />
+                                    <Switch Grid.Column="1" IsToggled="{Binding EditHasEndDate}" OnColor="{StaticResource Primary}" />
+                                </Grid>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Text="Aktif" FontFamily="Inter" FontSize="13" TextColor="{StaticResource OnSurfaceVariant}" VerticalOptions="Center" />
+                                    <Switch Grid.Column="1" IsToggled="{Binding EditIsActive}" OnColor="{StaticResource Primary}" />
+                                </Grid>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Text="Kaydet ve müşterilere bildir" FontFamily="Inter" FontSize="13" TextColor="{StaticResource OnSurfaceVariant}" VerticalOptions="Center" />
+                                    <Switch Grid.Column="1" IsToggled="{Binding EditNotify}" OnColor="{StaticResource Primary}" />
+                                </Grid>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Spacing="12" IsVisible="{Binding IsBannerEditor}">
+                                <VerticalStackLayout Spacing="6">
+                                    <Label Text="ÜST YAZI" FontFamily="Inter" FontAttributes="Bold" FontSize="11" TextColor="{StaticResource OnSurfaceVariant}" />
+                                    <Entry Text="{Binding EditEyebrow}" Placeholder="Örn: Hafta sonu" FontFamily="Inter" FontSize="14" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Spacing="6">
+                                    <Label Text="BAŞLIK" FontFamily="Inter" FontAttributes="Bold" FontSize="11" TextColor="{StaticResource OnSurfaceVariant}" />
+                                    <Entry Text="{Binding EditTitle}" Placeholder="Pazar günü açığız" FontFamily="Inter" FontSize="14" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Spacing="6">
+                                    <Label Text="GÖRSEL URL" FontFamily="Inter" FontAttributes="Bold" FontSize="11" TextColor="{StaticResource OnSurfaceVariant}" />
+                                    <Entry Text="{Binding EditImageUrl}" Placeholder="https://..." FontFamily="Inter" FontSize="14" />
+                                </VerticalStackLayout>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Text="Anasayfada göster (aktif)" FontFamily="Inter" FontSize="13" TextColor="{StaticResource OnSurfaceVariant}" VerticalOptions="Center" />
+                                    <Switch Grid.Column="1" IsToggled="{Binding EditIsActive}" OnColor="{StaticResource Primary}" />
+                                </Grid>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Spacing="12" IsVisible="{Binding IsBroadcastEditor}">
+                                <VerticalStackLayout Spacing="6">
+                                    <Label Text="BAŞLIK" FontFamily="Inter" FontAttributes="Bold" FontSize="11" TextColor="{StaticResource OnSurfaceVariant}" />
+                                    <Entry Text="{Binding EditTitle}" Placeholder="Kampanya duyurusu" FontFamily="Inter" FontSize="14" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Spacing="6">
+                                    <Label Text="METİN" FontFamily="Inter" FontAttributes="Bold" FontSize="11" TextColor="{StaticResource OnSurfaceVariant}" />
+                                    <Editor Text="{Binding EditMessage}" Placeholder="Müşteriye gidecek mesaj" HeightRequest="100" FontFamily="Inter" FontSize="14" />
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </ScrollView>
+
+                    <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" Padding="20,0" ColumnSpacing="8" BackgroundColor="{StaticResource SurfaceSubtle}">
+                        <BoxView Grid.ColumnSpan="3" HeightRequest="1" Color="{StaticResource BorderSubtle}" VerticalOptions="Start" />
+                        <Button Grid.Column="1" Text="İptal" Command="{Binding CloseEditorCommand}" BackgroundColor="Transparent" TextColor="{StaticResource OnSurfaceVariant}" FontFamily="Inter" FontAttributes="Bold" FontSize="12" HeightRequest="40" />
+                        <Button Grid.Column="2" Text="{Binding SaveButtonText}" Command="{Binding SaveCommand}" BackgroundColor="{StaticResource Primary}" TextColor="{StaticResource OnPrimary}" FontFamily="Inter" FontAttributes="Bold" FontSize="12" HeightRequest="40" Padding="20,0" />
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>

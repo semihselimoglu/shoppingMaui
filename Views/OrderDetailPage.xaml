@@ -284,7 +284,7 @@
                             <Label Grid.Column="1" Text="{Binding Order.PaymentLabel}" FontFamily="Inter" FontSize="16" TextColor="{StaticResource OnSurfaceVariant}" />
                         </Grid>
                         <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding Order.HasDiscount}">
-                            <Label Text="İndirim (Hoşgeldin)" FontFamily="Inter" FontSize="16" TextColor="{StaticResource Secondary}" />
+                            <Label Text="İndirim" FontFamily="Inter" FontSize="16" TextColor="{StaticResource Secondary}" />
                             <Label Grid.Column="1" Text="{Binding Order.DiscountText}" FontFamily="Inter" FontSize="16" TextColor="{StaticResource Secondary}" />
                         </Grid>
                         <BoxView HeightRequest="1" Color="{StaticResource SurfaceContainerHighest}" />

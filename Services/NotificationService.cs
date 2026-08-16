@@ -83,6 +83,42 @@ public partial class NotificationService : ObservableObject
                 : $"#{order.Number}: {order.CancelReason}",
             order.Number);
 
+    public int NotifyCustomers(string title, string message)
+    {
+        title = title.Trim();
+        message = message.Trim();
+        if (title.Length == 0 || message.Length == 0)
+            return 0;
+
+        using var db = _dbFactory.CreateDbContext();
+        var userIds = db.Users
+            .AsNoTracking()
+            .Where(item => !item.IsAdmin && !item.IsCourier)
+            .Select(item => item.Id)
+            .ToList();
+
+        var timeText = DateTime.Now.ToString("HH:mm", new CultureInfo("tr-TR"));
+        foreach (var userId in userIds)
+        {
+            db.Notifications.Add(new NotificationEntity
+            {
+                UserId = userId,
+                Kind = NotificationKind.Campaign,
+                Title = title,
+                Message = message,
+                TimeText = timeText,
+                IsRead = false
+            });
+        }
+
+        db.SaveChanges();
+
+        if (_auth.UserId is int current && userIds.Contains(current))
+            Load();
+
+        return userIds.Count;
+    }
+
     public void MarkAllRead()
     {
         foreach (var item in Items)

@@ -20,7 +20,8 @@ public partial class HomeViewModel : ObservableObject
     [ObservableProperty]
     public partial string SearchText { get; set; } = string.Empty;
 
-    public PromoBanner Banner { get; }
+    [ObservableProperty]
+    public partial PromoBanner Banner { get; set; } = new();
 
     public ObservableCollection<CategoryChip> Chips { get; } = [];
     public ObservableCollection<Product> CampaignProducts { get; } = [];
@@ -43,17 +44,26 @@ public partial class HomeViewModel : ObservableObject
             if (e.PropertyName == nameof(NotificationService.UnreadCount))
                 OnPropertyChanged(nameof(NotificationCount));
         };
+        Reload();
+    }
+
+    public void Reload()
+    {
         Banner = _catalog.GetBanner();
 
+        Chips.Clear();
         foreach (var chip in _catalog.GetChips())
             Chips.Add(chip);
 
+        CampaignProducts.Clear();
         foreach (var product in _catalog.GetCampaignProducts())
             CampaignProducts.Add(product);
 
+        Categories.Clear();
         foreach (var category in _catalog.GetCategories())
             Categories.Add(category);
 
+        FrequentProducts.Clear();
         foreach (var product in _catalog.GetFrequentProducts())
             FrequentProducts.Add(product);
     }
