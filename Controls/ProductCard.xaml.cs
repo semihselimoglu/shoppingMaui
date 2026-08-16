@@ -1,5 +1,5 @@
 using System.ComponentModel;
-using System.Windows.Input;
+using ShoppingMaui.Helpers;
 using ShoppingMaui.Models;
 using ShoppingMaui.Services;
 
@@ -8,33 +8,15 @@ namespace ShoppingMaui.Controls;
 public partial class ProductCard : ContentView
 {
     public static readonly BindableProperty AddCommandProperty =
-        BindableProperty.Create(nameof(AddCommand), typeof(ICommand), typeof(ProductCard));
-
-    public static readonly BindableProperty ToggleFavoriteCommandProperty =
-        BindableProperty.Create(nameof(ToggleFavoriteCommand), typeof(ICommand), typeof(ProductCard));
-
-    public static readonly BindableProperty ShowFavoriteButtonProperty =
-        BindableProperty.Create(nameof(ShowFavoriteButton), typeof(bool), typeof(ProductCard), false);
+        BindableProperty.Create(nameof(AddCommand), typeof(System.Windows.Input.ICommand), typeof(ProductCard));
 
     public static readonly BindableProperty CardWidthProperty =
         BindableProperty.Create(nameof(CardWidth), typeof(double), typeof(ProductCard), 148d);
 
-    public ICommand? AddCommand
+    public System.Windows.Input.ICommand? AddCommand
     {
-        get => (ICommand?)GetValue(AddCommandProperty);
+        get => (System.Windows.Input.ICommand?)GetValue(AddCommandProperty);
         set => SetValue(AddCommandProperty, value);
-    }
-
-    public ICommand? ToggleFavoriteCommand
-    {
-        get => (ICommand?)GetValue(ToggleFavoriteCommandProperty);
-        set => SetValue(ToggleFavoriteCommandProperty, value);
-    }
-
-    public bool ShowFavoriteButton
-    {
-        get => (bool)GetValue(ShowFavoriteButtonProperty);
-        set => SetValue(ShowFavoriteButtonProperty, value);
     }
 
     public double CardWidth
@@ -44,11 +26,16 @@ public partial class ProductCard : ContentView
     }
 
     private CartService? _cart;
+    private FavoritesService? _favorites;
 
     public ProductCard()
     {
         InitializeComponent();
-        BindingContextChanged += (_, _) => RefreshQuantity();
+        BindingContextChanged += (_, _) =>
+        {
+            RefreshQuantity();
+            RefreshFavorite();
+        };
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
     }
@@ -56,16 +43,22 @@ public partial class ProductCard : ContentView
     private void OnLoaded(object? sender, EventArgs e)
     {
         _cart = IPlatformApplication.Current?.Services.GetService<CartService>();
+        _favorites = IPlatformApplication.Current?.Services.GetService<FavoritesService>();
         if (_cart is not null)
             _cart.PropertyChanged += OnCartChanged;
+        if (_favorites is not null)
+            _favorites.PropertyChanged += OnFavoritesChanged;
 
         RefreshQuantity();
+        RefreshFavorite();
     }
 
     private void OnUnloaded(object? sender, EventArgs e)
     {
         if (_cart is not null)
             _cart.PropertyChanged -= OnCartChanged;
+        if (_favorites is not null)
+            _favorites.PropertyChanged -= OnFavoritesChanged;
     }
 
     private void OnCartChanged(object? sender, PropertyChangedEventArgs e)
@@ -74,6 +67,14 @@ public partial class ProductCard : ContentView
             return;
 
         MainThread.BeginInvokeOnMainThread(RefreshQuantity);
+    }
+
+    private void OnFavoritesChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is not null && e.PropertyName != nameof(FavoritesService.Count))
+            return;
+
+        MainThread.BeginInvokeOnMainThread(RefreshFavorite);
     }
 
     private void RefreshQuantity()
@@ -86,6 +87,15 @@ public partial class ProductCard : ContentView
         QtyLabel.Text = quantity.ToString();
         TrashButton.IsVisible = quantity == 1;
         MinusButton.IsVisible = quantity > 1;
+    }
+
+    private void RefreshFavorite()
+    {
+        var isFavorite = BindingContext is Product product && _favorites?.Contains(product.Id) == true;
+        FavoriteIcon.Text = isFavorite ? MaterialIcons.Favorite : MaterialIcons.FavoriteBorder;
+        FavoriteIcon.TextColor = isFavorite
+            ? (Color)Application.Current!.Resources["Error"]
+            : (Color)Application.Current!.Resources["Outline"];
     }
 
     private int GetCurrentQuantity()
@@ -129,5 +139,14 @@ public partial class ProductCard : ContentView
 
         _cart?.Decrement(product);
         RefreshQuantity();
+    }
+
+    private void OnFavoriteTapped(object? sender, TappedEventArgs e)
+    {
+        if (BindingContext is not Product product)
+            return;
+
+        _favorites?.Toggle(product);
+        RefreshFavorite();
     }
 }

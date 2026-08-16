@@ -49,9 +49,7 @@
                     <DataTemplate>
                         <controls:ProductCard CardWidth="-1"
                                               HorizontalOptions="Fill"
-                                              ShowFavoriteButton="True"
-                                              AddCommand="{Binding BindingContext.AddToCartCommand, Source={x:Reference Favorites}}"
-                                              ToggleFavoriteCommand="{Binding BindingContext.ToggleFavoriteCommand, Source={x:Reference Favorites}}" />
+                                              AddCommand="{Binding BindingContext.AddToCartCommand, Source={x:Reference Favorites}}" />
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
             </CollectionView>

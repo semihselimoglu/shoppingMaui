@@ -22,11 +22,17 @@
                     Offset="0,4" />
         </Border.Shadow>
 
-        <Grid RowDefinitions="112,*">
-                <Grid>
+        <Grid RowDefinitions="112,*" IsClippedToBounds="True">
+                <Border StrokeThickness="0"
+                        BackgroundColor="{StaticResource SurfaceContainerLowest}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="16,16,0,0" />
+                    </Border.StrokeShape>
                     <Image Source="{Binding ImageUrl}"
-                           Aspect="AspectFill"
-                           BackgroundColor="{StaticResource SurfaceContainerLow}" />
+                           Aspect="AspectFit"
+                           HorizontalOptions="Fill"
+                           VerticalOptions="Fill" />
+                </Border>
 
                     <Border IsVisible="{Binding HasBadge}"
                             Margin="8"
@@ -60,8 +66,7 @@
                         </Label>
                     </Border>
 
-                    <Border IsVisible="{Binding ShowFavoriteButton, Source={x:Reference Card}}"
-                            Margin="8"
+                    <Border Margin="8"
                             WidthRequest="28"
                             HeightRequest="28"
                             Padding="0"
@@ -76,17 +81,16 @@
                             <Shadow Brush="#1A1C1C" Opacity="0.12" Radius="4" Offset="0,1" />
                         </Border.Shadow>
                         <Border.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding ToggleFavoriteCommand, Source={x:Reference Card}}"
-                                                  CommandParameter="{Binding .}" />
+                            <TapGestureRecognizer Tapped="OnFavoriteTapped" />
                         </Border.GestureRecognizers>
-                        <Label Text="{x:Static helpers:MaterialIcons.Favorite}"
+                        <Label x:Name="FavoriteIcon"
+                               Text="{x:Static helpers:MaterialIcons.FavoriteBorder}"
                                FontFamily="MaterialIcons"
                                FontSize="16"
-                               TextColor="{StaticResource Error}"
+                               TextColor="{StaticResource Outline}"
                                HorizontalOptions="Center"
                                VerticalOptions="Center" />
                     </Border>
-                </Grid>
 
                 <VerticalStackLayout Grid.Row="1"
                                      Padding="12,10,12,12"
