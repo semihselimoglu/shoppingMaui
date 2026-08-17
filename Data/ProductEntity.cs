@@ -18,4 +18,5 @@ public class ProductEntity
     public bool IsFavorite { get; set; }
     public int Stock { get; set; }
     public bool IsActive { get; set; } = true;
+    public bool ExcludeFromMinCart { get; set; }
 }

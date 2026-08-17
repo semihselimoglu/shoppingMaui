@@ -18,6 +18,7 @@ public partial class AccountViewModel : ObservableObject
 
     public ObservableCollection<AccountMenuItem> MenuItems { get; } =
     [
+        new() { Key = "profile", Title = "Profili Düzenle", Icon = MaterialIcons.Edit },
         new() { Key = "addresses", Title = "Adreslerim", Icon = MaterialIcons.LocationOn },
         new() { Key = "payments", Title = "Ödeme Yöntemlerim", Icon = MaterialIcons.CreditCard },
         new() { Key = "notifications", Title = "Bildirimler", Icon = MaterialIcons.Notifications },
@@ -48,6 +49,9 @@ public partial class AccountViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private static Task OpenProfile() => Shell.Current.GoToAsync("profile");
+
+    [RelayCommand]
     private async Task OpenItem(AccountMenuItem? item)
     {
         if (item is null)
@@ -72,6 +76,12 @@ public partial class AccountViewModel : ObservableObject
         if (item.Key == "addresses")
         {
             await Shell.Current.GoToAsync("addresses");
+            return;
+        }
+
+        if (item.Key == "profile")
+        {
+            await Shell.Current.GoToAsync("profile");
             return;
         }
 

@@ -15,6 +15,7 @@ public static class AdminNavigation
         new() { Key = "customers", Title = "Müşteriler", Icon = MaterialIcons.Group, IsActive = activeKey == "customers" },
         new() { Key = "stock", Title = "Stok", Icon = MaterialIcons.Inventory, IsActive = activeKey == "stock" },
         new() { Key = "couriers", Title = "Kuryeler / Teslimat", Icon = MaterialIcons.DirectionsBike, IsActive = activeKey == "couriers" },
+        new() { Key = "settings", Title = "Ayarlar", Icon = MaterialIcons.Settings, IsActive = activeKey == "settings" },
         new() { Key = "reports", Title = "Raporlar", Icon = MaterialIcons.Analytics, IsActive = activeKey == "reports" }
     ];
 
@@ -27,7 +28,16 @@ public static class AdminNavigation
             "categories" => Shell.Current.GoToAsync("//admin-categories"),
             "campaigns" => Shell.Current.GoToAsync("//admin-campaigns"),
             "couriers" => Shell.Current.GoToAsync("//admin-couriers"),
+            "settings" => Shell.Current.GoToAsync("//admin-settings"),
             _ => Shell.Current.DisplayAlert(key ?? "Admin", "Bu bölüm sonraki adımda eklenecek.", "Tamam")
         };
+    }
+
+    public static Task ComingSoon(string? title)
+    {
+        if (string.Equals(title, "Ayarlar", StringComparison.OrdinalIgnoreCase))
+            return OpenAsync("settings");
+
+        return Shell.Current.DisplayAlert(title ?? "Admin", "Bu bölüm sonraki adımda eklenecek.", "Tamam");
     }
 }

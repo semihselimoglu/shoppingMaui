@@ -23,5 +23,6 @@ public class OrderEntity
     public int? CourierId { get; set; }
     public string CourierName { get; set; } = string.Empty;
     public string FailReason { get; set; } = string.Empty;
+    public bool StockHeld { get; set; }
     public List<OrderLineEntity> Lines { get; set; } = [];
 }

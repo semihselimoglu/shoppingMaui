@@ -28,10 +28,25 @@
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="16,16,0,0" />
                     </Border.StrokeShape>
-                    <Image Source="{Binding ImageUrl}"
-                           Aspect="AspectFit"
-                           HorizontalOptions="Fill"
-                           VerticalOptions="Fill" />
+                    <Grid>
+                        <Image Source="{Binding ImageUrl}"
+                               Aspect="AspectFit"
+                               HorizontalOptions="Fill"
+                               VerticalOptions="Fill" />
+                        <Border IsVisible="{Binding IsOutOfStock}"
+                                BackgroundColor="#99000000"
+                                StrokeThickness="0"
+                                HorizontalOptions="Fill"
+                                VerticalOptions="Fill">
+                            <Label Text="Tükendi"
+                                   FontFamily="Inter"
+                                   FontAttributes="Bold"
+                                   FontSize="13"
+                                   TextColor="White"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
+                    </Grid>
                 </Border>
 
                     <Border IsVisible="{Binding HasBadge}"
@@ -145,6 +160,16 @@
                                    HorizontalOptions="Center"
                                    VerticalOptions="Center" />
                         </Border>
+
+                        <Label x:Name="SoldOutBadge"
+                               Text="Tükendi"
+                               IsVisible="False"
+                               FontFamily="Inter"
+                               FontAttributes="Bold"
+                               FontSize="12"
+                               TextColor="{StaticResource Secondary}"
+                               HorizontalOptions="End"
+                               VerticalOptions="Center" />
 
                         <Border x:Name="QtyStepper"
                                 IsVisible="False"

@@ -31,6 +31,7 @@ public static class MauiProgram
             options.UseSqlite($"Data Source={dbPath}"));
         builder.Services.AddSingleton<ICatalogService, SqliteCatalogService>();
         builder.Services.AddSingleton<CampaignService>();
+        builder.Services.AddSingleton<StoreSettingsService>();
         builder.Services.AddSingleton<AuthService>();
         builder.Services.AddSingleton<CartService>();
         builder.Services.AddSingleton<AddressService>();
@@ -73,6 +74,10 @@ public static class MauiProgram
         builder.Services.AddTransient<AdminCampaignsPage>();
         builder.Services.AddTransient<AdminCouriersViewModel>();
         builder.Services.AddTransient<AdminCouriersPage>();
+        builder.Services.AddTransient<AdminSettingsViewModel>();
+        builder.Services.AddTransient<AdminSettingsPage>();
+        builder.Services.AddTransient<ProfileEditViewModel>();
+        builder.Services.AddTransient<ProfileEditPage>();
         builder.Services.AddTransient<CourierOrdersViewModel>();
         builder.Services.AddTransient<CourierOrdersPage>();
 

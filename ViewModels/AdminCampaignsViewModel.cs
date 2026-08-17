@@ -91,6 +91,7 @@ public partial class AdminCampaignsViewModel : ObservableObject
     public bool IsDiscountEmpty => VisibleDiscounts.Count == 0;
     public bool IsBannerEmpty => VisibleBanners.Count == 0;
     public bool IsBroadcastEmpty => VisibleBroadcasts.Count == 0;
+    public bool HasEditImage => !string.IsNullOrWhiteSpace(EditImageUrl);
     public string AddButtonText => _section switch
     {
         "banners" => "Banner Ekle",
@@ -185,8 +186,7 @@ public partial class AdminCampaignsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private static Task ComingSoon(string? title) =>
-        Shell.Current.DisplayAlert(title ?? "Admin", "Bu bölüm sonraki adımda eklenecek.", "Tamam");
+    private static Task ComingSoon(string? title) => AdminNavigation.ComingSoon(title);
 
     [RelayCommand]
     private async Task Logout()
@@ -448,7 +448,16 @@ public partial class AdminCampaignsViewModel : ObservableObject
     }
 
     partial void OnSearchTextChanged(string value) => Refresh();
+    [RelayCommand]
+    private async Task PickImage()
+    {
+        var path = await LocalImagePicker.PickAsync();
+        if (!string.IsNullOrWhiteSpace(path))
+            EditImageUrl = path;
+    }
+
     partial void OnEditorErrorChanged(string value) => OnPropertyChanged(nameof(HasEditorError));
+    partial void OnEditImageUrlChanged(string value) => OnPropertyChanged(nameof(HasEditImage));
     partial void OnEditScopeLabelChanged(string value)
     {
         OnPropertyChanged(nameof(IsCategoryScope));

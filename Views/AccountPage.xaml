@@ -17,7 +17,10 @@
     <Grid RowDefinitions="*,Auto">
         <ScrollView>
             <VerticalStackLayout Padding="20,32,20,24" Spacing="0">
-                <VerticalStackLayout Spacing="4" Margin="0,0,0,40" HorizontalOptions="Center">
+                    <VerticalStackLayout Spacing="4" Margin="0,0,0,40" HorizontalOptions="Center">
+                        <VerticalStackLayout.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OpenProfileCommand}" />
+                        </VerticalStackLayout.GestureRecognizers>
                     <Border WidthRequest="96"
                             HeightRequest="96"
                             Stroke="{StaticResource SurfaceContainerHighest}"
@@ -55,6 +58,12 @@
                                TextColor="{StaticResource OnSurfaceVariant}"
                                VerticalOptions="Center" />
                     </HorizontalStackLayout>
+                    <Label Text="Ad ve telefonu düzenlemek için dokunun"
+                           FontFamily="Inter"
+                           FontSize="12"
+                           TextColor="{StaticResource Outline}"
+                           HorizontalOptions="Center"
+                           Margin="0,8,0,0" />
                 </VerticalStackLayout>
 
                 <Border StrokeThickness="0"

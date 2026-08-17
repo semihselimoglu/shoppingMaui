@@ -328,11 +328,40 @@
                         </Label>
                     </Grid>
 
-                    <VerticalStackLayout Grid.Row="1" Padding="20" Spacing="16">
+                    <ScrollView Grid.Row="1">
+                    <VerticalStackLayout Padding="20" Spacing="16">
                         <VerticalStackLayout Spacing="6">
                             <Label Text="KATEGORİ ADI" FontFamily="Inter" FontAttributes="Bold" FontSize="11" TextColor="{StaticResource OnSurfaceVariant}" />
                             <Entry Text="{Binding EditName}" Placeholder="Örn: Atıştırmalık" FontFamily="Inter" FontSize="14" />
                         </VerticalStackLayout>
+                        <Grid ColumnDefinitions="72,*" ColumnSpacing="12">
+                            <Border WidthRequest="72" HeightRequest="72" Stroke="{StaticResource OutlineVariant}" StrokeThickness="1" BackgroundColor="{StaticResource SurfaceSubtle}">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="8" />
+                                </Border.StrokeShape>
+                                <Grid>
+                                    <Label Text="{x:Static helpers:MaterialIcons.AddAPhoto}"
+                                           FontFamily="MaterialIcons"
+                                           FontSize="22"
+                                           TextColor="{StaticResource OnSurfaceVariant}"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center"
+                                           IsVisible="{Binding HasEditImage, Converter={StaticResource InverseBoolConverter}}" />
+                                    <Image Source="{Binding EditImageUrl}" Aspect="AspectFill" IsVisible="{Binding HasEditImage}" />
+                                </Grid>
+                            </Border>
+                            <VerticalStackLayout Spacing="6" VerticalOptions="Center">
+                                <Label Text="Kategori görseli" FontFamily="Inter" FontAttributes="Bold" FontSize="12" TextColor="{StaticResource OnSurface}" />
+                                <Button Text="Galeriden / kamera"
+                                        Command="{Binding PickImageCommand}"
+                                        BackgroundColor="{StaticResource SurfaceContainer}"
+                                        TextColor="{StaticResource OnSurface}"
+                                        FontFamily="Inter"
+                                        FontAttributes="Bold"
+                                        FontSize="12"
+                                        HeightRequest="36" />
+                            </VerticalStackLayout>
+                        </Grid>
                         <VerticalStackLayout Spacing="8">
                             <Label Text="İKON SEÇİMİ" FontFamily="Inter" FontAttributes="Bold" FontSize="11" TextColor="{StaticResource OnSurfaceVariant}" />
                             <FlexLayout BindableLayout.ItemsSource="{Binding IconOptions}" Wrap="Wrap" AlignItems="Start">
@@ -379,6 +408,7 @@
                             <Switch Grid.Column="1" IsToggled="{Binding EditIsActive}" OnColor="{StaticResource SuccessGreen}" />
                         </Grid>
                     </VerticalStackLayout>
+                    </ScrollView>
 
                     <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" Padding="20,0" ColumnSpacing="8" BackgroundColor="{StaticResource SurfaceSubtle}">
                         <BoxView Grid.ColumnSpan="3" HeightRequest="1" Color="{StaticResource BorderSubtle}" VerticalOptions="Start" />

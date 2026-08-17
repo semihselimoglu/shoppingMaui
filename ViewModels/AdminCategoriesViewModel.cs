@@ -44,11 +44,15 @@ public partial class AdminCategoriesViewModel : ObservableObject
     [ObservableProperty]
     public partial bool EditIsActive { get; set; } = true;
 
+    [ObservableProperty]
+    public partial string EditImageUrl { get; set; } = string.Empty;
+
     public double SidebarWidth => IsSidebarExpanded ? 260 : 72;
     public string SidebarToggleIcon => IsSidebarExpanded ? MaterialIcons.Menu : MaterialIcons.ChevronRight;
     public string Initials => _auth.Initials;
     public string AdminName => string.IsNullOrWhiteSpace(_auth.FullName) ? "Admin" : _auth.FullName;
     public bool IsEmpty => VisibleCategories.Count == 0;
+    public bool HasEditImage => !string.IsNullOrWhiteSpace(EditImageUrl);
     public string ActiveSummary => "Market içi ürün sınıflandırmalarını yönetin.";
     public string ListFooter => $"Toplam {VisibleCategories.Count} kategori";
     public double TableWidth { get; private set; } = 780;
@@ -118,8 +122,7 @@ public partial class AdminCategoriesViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private static Task ComingSoon(string? title) =>
-        Shell.Current.DisplayAlert(title ?? "Admin", "Bu bölüm sonraki adımda eklenecek.", "Tamam");
+    private static Task ComingSoon(string? title) => AdminNavigation.ComingSoon(title);
 
     [RelayCommand]
     private async Task Logout()
@@ -143,6 +146,7 @@ public partial class AdminCategoriesViewModel : ObservableObject
         EditorTitle = "Yeni Kategori Ekle";
         EditName = string.Empty;
         EditIconKey = "category";
+        EditImageUrl = string.Empty;
         EditIsActive = true;
         FillIcons();
         IsEditorOpen = true;
@@ -158,6 +162,7 @@ public partial class AdminCategoriesViewModel : ObservableObject
         EditorTitle = "Kategori Düzenle";
         EditName = row.Name;
         EditIconKey = row.IconKey;
+        EditImageUrl = row.ImageUrl;
         EditIsActive = row.IsActive;
         FillIcons();
         IsEditorOpen = true;
@@ -190,6 +195,7 @@ public partial class AdminCategoriesViewModel : ObservableObject
         {
             Id = _editingId,
             Name = EditName.Trim(),
+            ImageUrl = EditImageUrl.Trim(),
             IconKey = EditIconKey,
             IsActive = EditIsActive
         });
@@ -311,9 +317,18 @@ public partial class AdminCategoriesViewModel : ObservableObject
         }
     }
 
+    [RelayCommand]
+    private async Task PickImage()
+    {
+        var path = await LocalImagePicker.PickAsync();
+        if (!string.IsNullOrWhiteSpace(path))
+            EditImageUrl = path;
+    }
+
     partial void OnSearchTextChanged(string value) => Refresh();
     partial void OnSelectedStatusChanged(string value) => Refresh();
     partial void OnSelectedSortChanged(string value) => Refresh();
+    partial void OnEditImageUrlChanged(string value) => OnPropertyChanged(nameof(HasEditImage));
 
     partial void OnIsSidebarExpandedChanged(bool value)
     {

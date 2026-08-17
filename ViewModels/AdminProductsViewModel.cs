@@ -64,6 +64,9 @@ public partial class AdminProductsViewModel : ObservableObject
     public partial bool EditIsActive { get; set; } = true;
 
     [ObservableProperty]
+    public partial bool EditExcludeFromMinCart { get; set; }
+
+    [ObservableProperty]
     public partial Category? SelectedEditCategory { get; set; }
 
     public double SidebarWidth => IsSidebarExpanded ? 260 : 72;
@@ -143,8 +146,7 @@ public partial class AdminProductsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private static Task ComingSoon(string? title) =>
-        Shell.Current.DisplayAlert(title ?? "Admin", "Bu bölüm sonraki adımda eklenecek.", "Tamam");
+    private static Task ComingSoon(string? title) => AdminNavigation.ComingSoon(title);
 
     [RelayCommand]
     private async Task Logout()
@@ -175,6 +177,7 @@ public partial class AdminProductsViewModel : ObservableObject
         EditStockText = "0";
         EditUnit = "Adet";
         EditIsActive = true;
+        EditExcludeFromMinCart = false;
         SelectedEditCategory = EditCategories.FirstOrDefault();
         IsEditorOpen = true;
     }
@@ -196,6 +199,7 @@ public partial class AdminProductsViewModel : ObservableObject
         EditStockText = row.Stock.ToString();
         EditUnit = UnitOptions.Contains(row.Unit) ? row.Unit : "Adet";
         EditIsActive = row.IsActive;
+        EditExcludeFromMinCart = row.ExcludeFromMinCart;
         SelectedEditCategory = EditCategories.FirstOrDefault(item => item.Id == row.CategoryId)
             ?? EditCategories.FirstOrDefault();
         IsEditorOpen = true;
@@ -253,7 +257,8 @@ public partial class AdminProductsViewModel : ObservableObject
             OriginalPrice = original,
             ImageUrl = EditImageUrl.Trim(),
             Stock = stock,
-            IsActive = EditIsActive
+            IsActive = stock <= 0 ? false : EditIsActive,
+            ExcludeFromMinCart = EditExcludeFromMinCart
         });
 
         IsEditorOpen = false;
@@ -348,6 +353,15 @@ public partial class AdminProductsViewModel : ObservableObject
 
         if (e.PropertyName == nameof(AdminProductRow.IsActive))
         {
+            if (row.IsActive && row.Stock <= 0)
+            {
+                _suppressActiveSave = true;
+                row.IsActive = false;
+                _suppressActiveSave = false;
+                _ = Shell.Current.DisplayAlert("Stok", "Stok 0 olan ürün açılamaz. Önce stok ekleyin.", "Tamam");
+                return;
+            }
+
             _catalog.SetProductActive(row.Id, row.IsActive);
             var match = _all.FirstOrDefault(item => item.Id == row.Id);
             if (match is not null)
@@ -368,10 +382,19 @@ public partial class AdminProductsViewModel : ObservableObject
                     Badge = match.Badge,
                     IsDiscountBadge = match.IsDiscountBadge,
                     Stock = match.Stock,
-                    IsActive = row.IsActive
+                    IsActive = row.IsActive,
+                    ExcludeFromMinCart = match.ExcludeFromMinCart
                 };
             }
         }
+    }
+
+    [RelayCommand]
+    private async Task PickImage()
+    {
+        var path = await LocalImagePicker.PickAsync();
+        if (!string.IsNullOrWhiteSpace(path))
+            EditImageUrl = path;
     }
 
     partial void OnSearchTextChanged(string value) => Refresh();

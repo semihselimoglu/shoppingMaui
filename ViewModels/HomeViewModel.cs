@@ -87,12 +87,13 @@ public partial class HomeViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void AddToCart(Product? product)
+    private async Task AddToCart(Product? product)
     {
         if (product is null)
             return;
 
-        _cart.Add(product);
+        if (!_cart.TryAdd(product, out var error))
+            await Shell.Current.DisplayAlert("Stok", error, "Tamam");
     }
 
     [RelayCommand]

@@ -14,4 +14,11 @@ public partial class CartPage : ContentPage
         InitializeComponent();
         BindingContext = viewModel;
     }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        if (BindingContext is CartViewModel viewModel)
+            viewModel.Reload();
+    }
 }

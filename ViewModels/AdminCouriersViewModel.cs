@@ -110,8 +110,7 @@ public partial class AdminCouriersViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private static Task ComingSoon(string? title) =>
-        Shell.Current.DisplayAlert(title ?? "Admin", "Bu bölüm sonraki adımda eklenecek.", "Tamam");
+    private static Task ComingSoon(string? title) => AdminNavigation.ComingSoon(title);
 
     [RelayCommand]
     private async Task Logout()

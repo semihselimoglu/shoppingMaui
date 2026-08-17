@@ -25,6 +25,8 @@
                   ContentTemplate="{DataTemplate views:AdminCouriersPage}" />
     <ShellContent Route="admin-campaigns"
                   ContentTemplate="{DataTemplate views:AdminCampaignsPage}" />
+    <ShellContent Route="admin-settings"
+                  ContentTemplate="{DataTemplate views:AdminSettingsPage}" />
     <ShellContent Route="courier"
                   ContentTemplate="{DataTemplate views:CourierOrdersPage}" />
 

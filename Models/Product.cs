@@ -16,6 +16,7 @@ public class Product
     public bool IsDiscountBadge { get; init; }
     public int Stock { get; init; }
     public bool IsActive { get; init; } = true;
+    public bool ExcludeFromMinCart { get; init; }
 
     public string PriceText => $"₺{Price:0.00}";
     public string? OriginalPriceText => OriginalPrice is { } original ? $"₺{original:0.00}" : null;

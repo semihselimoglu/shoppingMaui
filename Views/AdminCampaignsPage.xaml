@@ -417,8 +417,20 @@
                                     <Entry Text="{Binding EditTitle}" Placeholder="Pazar günü açığız" FontFamily="Inter" FontSize="14" />
                                 </VerticalStackLayout>
                                 <VerticalStackLayout Spacing="6">
-                                    <Label Text="GÖRSEL URL" FontFamily="Inter" FontAttributes="Bold" FontSize="11" TextColor="{StaticResource OnSurfaceVariant}" />
-                                    <Entry Text="{Binding EditImageUrl}" Placeholder="https://..." FontFamily="Inter" FontSize="14" />
+                                    <Label Text="GÖRSEL" FontFamily="Inter" FontAttributes="Bold" FontSize="11" TextColor="{StaticResource OnSurfaceVariant}" />
+                                    <Image Source="{Binding EditImageUrl}"
+                                           HeightRequest="96"
+                                           Aspect="AspectFill"
+                                           IsVisible="{Binding HasEditImage}" />
+                                    <Button Text="Galeriden / kamera"
+                                            Command="{Binding PickImageCommand}"
+                                            BackgroundColor="{StaticResource SurfaceContainer}"
+                                            TextColor="{StaticResource OnSurface}"
+                                            FontFamily="Inter"
+                                            FontAttributes="Bold"
+                                            FontSize="12"
+                                            HeightRequest="36" />
+                                    <Entry Text="{Binding EditImageUrl}" Placeholder="veya görsel adresi" FontFamily="Inter" FontSize="14" />
                                 </VerticalStackLayout>
                                 <Grid ColumnDefinitions="*,Auto">
                                     <Label Text="Anasayfada göster (aktif)" FontFamily="Inter" FontSize="13" TextColor="{StaticResource OnSurfaceVariant}" VerticalOptions="Center" />

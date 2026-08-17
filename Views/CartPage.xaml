@@ -374,6 +374,30 @@
                         <Shadow Brush="#1B5E20" Opacity="0.04" Radius="12" Offset="0,4" />
                     </Border.Shadow>
                     <VerticalStackLayout Spacing="8">
+                        <Border Padding="12"
+                                StrokeThickness="0"
+                                BackgroundColor="#1AAC3509"
+                                IsVisible="{Binding ShowClosedHint}">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="10" />
+                            </Border.StrokeShape>
+                            <Label Text="{Binding ClosedHint}"
+                                   FontFamily="Inter"
+                                   FontSize="13"
+                                   TextColor="{StaticResource Secondary}" />
+                        </Border>
+                        <Border Padding="12"
+                                StrokeThickness="0"
+                                BackgroundColor="#1A00450D"
+                                IsVisible="{Binding ShowMinCartHint}">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="10" />
+                            </Border.StrokeShape>
+                            <Label Text="{Binding MinCartHint}"
+                                   FontFamily="Inter"
+                                   FontSize="13"
+                                   TextColor="{StaticResource Primary}" />
+                        </Border>
                         <Label Text="Sipariş Özeti"
                                FontFamily="MontserratSemiBold"
                                FontSize="20"

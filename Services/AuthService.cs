@@ -160,6 +160,48 @@ public partial class AuthService : ObservableObject
         return true;
     }
 
+    public bool TryUpdateProfile(string fullName, string phone, out string error)
+    {
+        error = string.Empty;
+        if (UserId is not int userId)
+        {
+            error = "Giriş yapılmamış.";
+            return false;
+        }
+
+        fullName = fullName.Trim();
+        phone = phone.Trim();
+        if (fullName.Length == 0 || phone.Length == 0)
+        {
+            error = "Ad ve telefon boş bırakılamaz.";
+            return false;
+        }
+
+        var digits = NormalizePhone(phone);
+        if (digits.Length < 10)
+        {
+            error = "Geçerli bir telefon numarası yazın.";
+            return false;
+        }
+
+        using var db = _dbFactory.CreateDbContext();
+        var user = db.Users.FirstOrDefault(item => item.Id == userId);
+        if (user is null)
+        {
+            error = "Hesap bulunamadı.";
+            return false;
+        }
+
+        if (HasDuplicateContact(db, user.Email, digits, userId, out error))
+            return false;
+
+        user.FullName = fullName;
+        user.Phone = phone;
+        db.SaveChanges();
+        Apply(user);
+        return true;
+    }
+
     public void Logout()
     {
         IsLoggedIn = false;

@@ -41,7 +41,19 @@ public partial class CartViewModel : ObservableObject
     public string DeliveryFeeText => $"₺{_cart.DeliveryFee:0.00}";
     public string DiscountText => $"-₺{_cart.Discount:0.00}";
     public string TotalText => $"₺{_cart.Total:0.00}";
-    public string CheckoutButtonText => $"Siparişi Tamamla  •  {TotalText}";
+    public string CheckoutButtonText => !HasItems
+        ? "Sepet boş"
+        : !_cart.IsStoreOpen
+            ? "Şu an kapalıyız"
+            : !_cart.MeetsMinCart
+                ? $"Min. sepet • ₺{_cart.MinCartRemaining:0.00} kaldı"
+                : $"Siparişi Tamamla  •  {TotalText}";
+
+    public bool ShowClosedHint => HasItems && !_cart.IsStoreOpen;
+    public bool ShowMinCartHint => HasItems && _cart.IsStoreOpen && !_cart.MeetsMinCart;
+    public string ClosedHint => $"Mağaza şu an kapalı. Çalışma saati: {_cart.StoreHoursText}";
+    public string MinCartHint =>
+        $"Minimum sepet {_cart.MinCartAmount:0.00} ₺. Sigara ve alkol bu tutara dahil değildir. Kalan: ₺{_cart.MinCartRemaining:0.00}";
 
     public CartViewModel(CartService cart, OrderService orders, AddressService addresses)
     {
@@ -58,13 +70,21 @@ public partial class CartViewModel : ObservableObject
         RefreshAddress();
     }
 
+    public void Reload()
+    {
+        _cart.SyncWithCatalog();
+        Refresh();
+        RefreshAddress();
+    }
+
     [RelayCommand]
-    private void Increment(CartLine? line)
+    private async Task Increment(CartLine? line)
     {
         if (line is null)
             return;
 
-        _cart.Increment(line);
+        if (!_cart.TryIncrement(line, out var error))
+            await Shell.Current.DisplayAlert("Stok", error, "Tamam");
     }
 
     [RelayCommand]
@@ -86,6 +106,18 @@ public partial class CartViewModel : ObservableObject
             return;
         }
 
+        if (!_cart.IsStoreOpen)
+        {
+            await Shell.Current.DisplayAlert("Kapalıyız", ClosedHint, "Tamam");
+            return;
+        }
+
+        if (!_cart.MeetsMinCart)
+        {
+            await Shell.Current.DisplayAlert("Minimum sepet", MinCartHint, "Tamam");
+            return;
+        }
+
         var note = string.IsNullOrWhiteSpace(OrderNote)
             ? string.Empty
             : $"\nNot: {OrderNote.Trim()}";
@@ -99,7 +131,16 @@ public partial class CartViewModel : ObservableObject
             _cart.Subtotal,
             _cart.DeliveryFee,
             _cart.Discount,
-            _cart.Total);
+            _cart.Total,
+            out var error);
+
+        if (order is null)
+        {
+            await Shell.Current.DisplayAlert("Sipariş", error, "Tamam");
+            _cart.SyncWithCatalog();
+            Refresh();
+            return;
+        }
 
         _cart.Clear();
         OrderNote = string.Empty;
@@ -165,6 +206,10 @@ public partial class CartViewModel : ObservableObject
         OnPropertyChanged(nameof(DiscountText));
         OnPropertyChanged(nameof(TotalText));
         OnPropertyChanged(nameof(CheckoutButtonText));
+        OnPropertyChanged(nameof(ShowClosedHint));
+        OnPropertyChanged(nameof(ShowMinCartHint));
+        OnPropertyChanged(nameof(ClosedHint));
+        OnPropertyChanged(nameof(MinCartHint));
         CheckoutCommand.NotifyCanExecuteChanged();
     }
 

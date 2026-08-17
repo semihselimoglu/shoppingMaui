@@ -546,12 +546,20 @@
                                            FontAttributes="Bold"
                                            FontSize="13"
                                            TextColor="{StaticResource OnSurface}" />
-                                    <Label Text="Görsel adresi yapıştırın. Önerilen 800x800."
+                                    <Label Text="Galeriden seçin veya fotoğraf çekin. İsterseniz URL de yapıştırabilirsiniz."
                                            FontFamily="Inter"
                                            FontSize="12"
                                            TextColor="{StaticResource OnSurfaceVariant}" />
+                                    <Button Text="Galeriden / kamera"
+                                            Command="{Binding PickImageCommand}"
+                                            BackgroundColor="{StaticResource SurfaceContainer}"
+                                            TextColor="{StaticResource OnSurface}"
+                                            FontFamily="Inter"
+                                            FontAttributes="Bold"
+                                            FontSize="12"
+                                            HeightRequest="36" />
                                     <Entry Text="{Binding EditImageUrl}"
-                                           Placeholder="https://..."
+                                           Placeholder="veya görsel adresi"
                                            FontFamily="Inter"
                                            FontSize="13" />
                                 </VerticalStackLayout>
@@ -606,6 +614,23 @@
                                             FontFamily="Inter"
                                             FontSize="13" />
                                 </VerticalStackLayout>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <VerticalStackLayout Spacing="2">
+                                    <Label Text="Min. sepete dahil etme"
+                                           FontFamily="Inter"
+                                           FontAttributes="Bold"
+                                           FontSize="13"
+                                           TextColor="{StaticResource OnSurface}" />
+                                    <Label Text="Sigara, alkol gibi ürünler sepete girer ama minimum tutara sayılmaz."
+                                           FontFamily="Inter"
+                                           FontSize="12"
+                                           TextColor="{StaticResource OnSurfaceVariant}" />
+                                </VerticalStackLayout>
+                                <Switch Grid.Column="1"
+                                        IsToggled="{Binding EditExcludeFromMinCart}"
+                                        OnColor="{StaticResource Secondary}"
+                                        VerticalOptions="Center" />
                             </Grid>
                             <Grid ColumnDefinitions="*,Auto">
                                 <VerticalStackLayout Spacing="2">

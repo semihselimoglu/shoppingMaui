@@ -23,6 +23,7 @@ public class AppDbContext : DbContext
     public DbSet<DiscountCampaignSnapshotEntity> DiscountCampaignSnapshots => Set<DiscountCampaignSnapshotEntity>();
     public DbSet<HomeBannerEntity> HomeBanners => Set<HomeBannerEntity>();
     public DbSet<BroadcastEntity> Broadcasts => Set<BroadcastEntity>();
+    public DbSet<StoreSettingsEntity> StoreSettings => Set<StoreSettingsEntity>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -132,6 +133,14 @@ public class AppDbContext : DbContext
             entity.ToTable("Broadcasts");
             entity.HasKey(item => item.Id);
             entity.Property(item => item.Id).ValueGeneratedOnAdd();
+        });
+        modelBuilder.Entity<StoreSettingsEntity>(entity =>
+        {
+            entity.ToTable("StoreSettings");
+            entity.HasKey(item => item.Id);
+            entity.Property(item => item.Id).ValueGeneratedNever();
+            entity.Property(item => item.DeliveryFee).HasPrecision(18, 2);
+            entity.Property(item => item.MinCartAmount).HasPrecision(18, 2);
         });
     }
 }

@@ -55,7 +55,7 @@ public class SqliteCatalogService : ICatalogService
         using var db = _dbFactory.CreateDbContext();
         return db.Products
             .AsNoTracking()
-            .Where(item => item.IsActive && item.CategoryId == categoryId)
+            .Where(item => item.IsActive && item.Stock > 0 && item.CategoryId == categoryId)
             .ToList()
             .Select(item => ToProduct(item, CategoryName(db, item.CategoryId)))
             .ToList();
@@ -71,7 +71,7 @@ public class SqliteCatalogService : ICatalogService
         using var db = _dbFactory.CreateDbContext();
         return db.Products
             .AsNoTracking()
-            .Where(item => item.IsActive)
+            .Where(item => item.IsActive && item.Stock > 0)
             .ToList()
             .Where(item =>
                 item.Name.Contains(term, StringComparison.CurrentCultureIgnoreCase) ||
@@ -118,7 +118,8 @@ public class SqliteCatalogService : ICatalogService
         entity.OriginalPrice = product.OriginalPrice is > 0 ? product.OriginalPrice : null;
         entity.ImageUrl = product.ImageUrl.Trim();
         entity.Stock = Math.Max(0, product.Stock);
-        entity.IsActive = product.IsActive;
+        entity.ExcludeFromMinCart = product.ExcludeFromMinCart;
+        entity.IsActive = entity.Stock <= 0 ? false : product.IsActive;
         entity.IsDiscountBadge = entity.OriginalPrice is { } original && original > entity.Price;
         entity.Badge = entity.IsDiscountBadge && entity.OriginalPrice is { } old && old > 0
             ? $"%{(int)Math.Round((1 - entity.Price / old) * 100)}"
@@ -148,6 +149,9 @@ public class SqliteCatalogService : ICatalogService
         if (entity is null)
             return;
 
+        if (isActive && entity.Stock <= 0)
+            return;
+
         entity.IsActive = isActive;
         db.SaveChanges();
     }
@@ -158,7 +162,7 @@ public class SqliteCatalogService : ICatalogService
         using var db = _dbFactory.CreateDbContext();
         return db.Products
             .AsNoTracking()
-            .Where(item => item.IsActive && item.IsCampaign)
+            .Where(item => item.IsActive && item.Stock > 0 && item.IsCampaign)
             .ToList()
             .Select(item => ToProduct(item, CategoryName(db, item.CategoryId)))
             .ToList();
@@ -275,7 +279,7 @@ public class SqliteCatalogService : ICatalogService
         using var db = _dbFactory.CreateDbContext();
         return db.Products
             .AsNoTracking()
-            .Where(item => item.IsActive && item.IsFrequent)
+            .Where(item => item.IsActive && item.Stock > 0 && item.IsFrequent)
             .ToList()
             .Select(item => ToProduct(item, CategoryName(db, item.CategoryId)))
             .ToList();
@@ -286,7 +290,7 @@ public class SqliteCatalogService : ICatalogService
         using var db = _dbFactory.CreateDbContext();
         return db.Products
             .AsNoTracking()
-            .Where(item => item.IsActive && item.IsFavorite)
+            .Where(item => item.IsActive && item.Stock > 0 && item.IsFavorite)
             .ToList()
             .Select(item => ToProduct(item, CategoryName(db, item.CategoryId)))
             .ToList();
@@ -315,7 +319,8 @@ public class SqliteCatalogService : ICatalogService
         Badge = item.Badge,
         IsDiscountBadge = item.IsDiscountBadge,
         Stock = item.Stock,
-        IsActive = item.IsActive
+        IsActive = item.IsActive,
+        ExcludeFromMinCart = item.ExcludeFromMinCart
     };
 
     private static Category ToCategory(CategoryEntity item, int productCount = 0) => new()

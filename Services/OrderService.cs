@@ -36,7 +36,7 @@ public class OrderService
         LoadCourier();
     }
 
-    public Order Place(
+    public Order? Place(
         IReadOnlyList<CartLine> lines,
         string note,
         PaymentMethod paymentMethod,
@@ -45,10 +45,15 @@ public class OrderService
         decimal subtotal,
         decimal deliveryFee,
         decimal discount,
-        decimal total)
+        decimal total,
+        out string error)
     {
+        error = string.Empty;
         if (_auth.UserId is not int userId)
-            throw new InvalidOperationException("Giriş yapılmadan sipariş verilemez.");
+        {
+            error = "Giriş yapılmadan sipariş verilemez.";
+            return null;
+        }
 
         var createdAt = DateTime.Now;
         var quantity = lines.Sum(line => line.Quantity);
@@ -68,8 +73,10 @@ public class OrderService
             Total = total,
             Progress = 0.1,
             Status = OrderStatus.New,
+            StockHeld = false,
             Lines = lines.Select(line => new OrderLineEntity
             {
+                ProductId = line.Product.Id,
                 Name = line.Name,
                 Quantity = line.Quantity,
                 Price = line.Product.Price,
@@ -78,6 +85,10 @@ public class OrderService
         };
 
         using var db = _dbFactory.CreateDbContext();
+        if (!TryHoldStock(db, entity.Lines, out error))
+            return null;
+
+        entity.StockHeld = true;
         db.Orders.Add(entity);
         db.SaveChanges();
 
@@ -93,16 +104,26 @@ public class OrderService
         ?? AllOrders.FirstOrDefault(order => order.Number == number)
         ?? CourierOrders.FirstOrDefault(order => order.Number == number);
 
-    public Order? AdminDispatch(string number, Courier courier)
+    public Order? AdminDispatch(string number, Courier courier, out string error)
     {
+        error = string.Empty;
         using var db = _dbFactory.CreateDbContext();
         var entity = db.Orders
             .Include(item => item.Lines)
             .FirstOrDefault(item => item.Number == number);
         if (entity is null)
+        {
+            error = "Sipariş bulunamadı.";
             return null;
+        }
 
         if (!CanAdminChange(entity.Status, OrderStatus.OnTheWay))
+        {
+            error = "Bu sipariş kuryeye verilemez.";
+            return null;
+        }
+
+        if (!TryEnsureStockHeld(db, entity, out error))
             return null;
 
         var quantity = entity.Lines.Sum(item => item.Quantity);
@@ -134,6 +155,9 @@ public class OrderService
         if (entity is null || entity.Status is not OrderStatus.OnTheWay)
             return null;
 
+        if (!TryEnsureStockHeld(db, entity, out _))
+            return null;
+
         entity.Summary = "Sipariş teslim edildi.";
         entity.Progress = 1;
         entity.FailReason = string.Empty;
@@ -158,6 +182,8 @@ public class OrderService
             .FirstOrDefault(item => item.Number == number && item.CourierId == courierId);
         if (entity is null || entity.Status is not OrderStatus.OnTheWay)
             return null;
+
+        ReleaseStock(db, entity);
 
         entity.Summary = "Teslimat tamamlanamadı.";
         entity.FailReason = reason.Trim();
@@ -186,6 +212,8 @@ public class OrderService
             .FirstOrDefault(item => item.Number == number && item.UserId == userId);
         if (entity is null || entity.Status is not (OrderStatus.New or OrderStatus.Preparing))
             return null;
+
+        ReleaseStock(db, entity);
 
         entity.Summary = "Sipariş iptal edildi.";
         entity.CancelReason = reason.Trim();
@@ -233,6 +261,11 @@ public class OrderService
             return null;
 
         if (!CanAdminChange(entity.Status, status))
+            return null;
+
+        if (status is OrderStatus.Cancelled or OrderStatus.DeliveryFailed)
+            ReleaseStock(db, entity);
+        else if (status is OrderStatus.Delivered && !TryEnsureStockHeld(db, entity, out _))
             return null;
 
         var quantity = entity.Lines.Sum(item => item.Quantity);
@@ -444,5 +477,78 @@ public class OrderService
                 ImageUrl = line.ImageUrl
             }).ToList()
         };
+    }
+
+    private static bool TryEnsureStockHeld(AppDbContext db, OrderEntity entity, out string error)
+    {
+        error = string.Empty;
+        if (entity.StockHeld)
+            return true;
+
+        if (!TryHoldStock(db, entity.Lines, out error))
+            return false;
+
+        entity.StockHeld = true;
+        return true;
+    }
+
+    private static void ReleaseStock(AppDbContext db, OrderEntity entity)
+    {
+        if (!entity.StockHeld)
+            return;
+
+        foreach (var group in entity.Lines
+            .Where(line => !string.IsNullOrWhiteSpace(line.ProductId))
+            .GroupBy(line => line.ProductId))
+        {
+            var product = db.Products.FirstOrDefault(item => item.Id == group.Key);
+            if (product is null)
+                continue;
+
+            product.Stock += group.Sum(line => line.Quantity);
+            if (product.Stock > 0)
+                product.IsActive = true;
+        }
+
+        entity.StockHeld = false;
+    }
+
+    private static bool TryHoldStock(AppDbContext db, IEnumerable<OrderLineEntity> lines, out string error)
+    {
+        error = string.Empty;
+        var groups = lines
+            .Where(line => !string.IsNullOrWhiteSpace(line.ProductId))
+            .GroupBy(line => line.ProductId)
+            .Select(group => (Id: group.Key, Quantity: group.Sum(line => line.Quantity)))
+            .ToList();
+
+        foreach (var (id, quantity) in groups)
+        {
+            var product = db.Products.FirstOrDefault(item => item.Id == id);
+            if (product is null)
+            {
+                error = "Siparişteki bir ürün artık katalogda yok.";
+                return false;
+            }
+
+            if (product.Stock < quantity)
+            {
+                error = $"{product.Name} için yeterli stok yok (kalan: {product.Stock}).";
+                return false;
+            }
+        }
+
+        foreach (var (id, quantity) in groups)
+        {
+            var product = db.Products.First(item => item.Id == id);
+            product.Stock -= quantity;
+            if (product.Stock <= 0)
+            {
+                product.Stock = 0;
+                product.IsActive = false;
+            }
+        }
+
+        return true;
     }
 }

@@ -7,6 +7,7 @@ public partial class AdminCategoryRow : ObservableObject
 {
     public int Id { get; init; }
     public string Name { get; init; } = string.Empty;
+    public string ImageUrl { get; init; } = string.Empty;
     public string IconKey { get; init; } = "category";
     public string IconGlyph { get; init; } = MaterialIcons.Category;
     public int ProductCount { get; init; }
@@ -29,6 +30,7 @@ public partial class AdminCategoryRow : ObservableObject
     {
         Id = category.Id,
         Name = category.Name,
+        ImageUrl = category.ImageUrl,
         IconKey = category.IconKey,
         IconGlyph = category.IconGlyph,
         ProductCount = category.ProductCount,

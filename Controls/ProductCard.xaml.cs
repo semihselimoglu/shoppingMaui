@@ -81,8 +81,10 @@ public partial class ProductCard : ContentView
     {
         var quantity = GetCurrentQuantity();
         var inCart = quantity > 0;
+        var soldOut = BindingContext is Product product && product.IsOutOfStock && !inCart;
 
-        AddButton.IsVisible = !inCart;
+        AddButton.IsVisible = !inCart && !soldOut;
+        SoldOutBadge.IsVisible = soldOut;
         QtyStepper.IsVisible = inCart;
         QtyLabel.Text = quantity.ToString();
         TrashButton.IsVisible = quantity == 1;
@@ -106,28 +108,34 @@ public partial class ProductCard : ContentView
         return _cart.GetQuantity(product.Id);
     }
 
-    private void OnAddTapped(object? sender, TappedEventArgs e)
+    private async void OnAddTapped(object? sender, TappedEventArgs e)
     {
         if (BindingContext is not Product product)
             return;
 
+        if (product.IsOutOfStock)
+        {
+            await Shell.Current.DisplayAlert("Stok", "Bu ürün tükendi.", "Tamam");
+            return;
+        }
+
         if (AddCommand?.CanExecute(product) == true)
             AddCommand.Execute(product);
-        else
-            _cart?.Add(product);
+        else if (_cart is not null && !_cart.TryAdd(product, out var error))
+            await Shell.Current.DisplayAlert("Stok", error, "Tamam");
 
         RefreshQuantity();
     }
 
-    private void OnIncrementTapped(object? sender, TappedEventArgs e)
+    private async void OnIncrementTapped(object? sender, TappedEventArgs e)
     {
         if (BindingContext is not Product product)
             return;
 
         if (AddCommand?.CanExecute(product) == true)
             AddCommand.Execute(product);
-        else
-            _cart?.Increment(product);
+        else if (_cart is not null && !_cart.TryAdd(product, out var error))
+            await Shell.Current.DisplayAlert("Stok", error, "Tamam");
 
         RefreshQuantity();
     }

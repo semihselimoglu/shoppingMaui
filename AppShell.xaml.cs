@@ -12,6 +12,7 @@ namespace ShoppingMaui
             Routing.RegisterRoute("notifications", typeof(NotificationsPage));
             Routing.RegisterRoute("addresses", typeof(AddressesPage));
             Routing.RegisterRoute("address", typeof(AddressEditPage));
+            Routing.RegisterRoute("profile", typeof(ProfileEditPage));
         }
     }
 }

@@ -137,8 +137,7 @@ public partial class AdminOrdersViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private static Task ComingSoon(string? title) =>
-        Shell.Current.DisplayAlert(title ?? "Admin", "Bu bölüm sonraki adımda eklenecek.", "Tamam");
+    private static Task ComingSoon(string? title) => AdminNavigation.ComingSoon(title);
 
     [RelayCommand]
     private static Task CreateOrder() =>
@@ -190,10 +189,12 @@ public partial class AdminOrdersViewModel : ObservableObject
         if (courier is null)
             return;
 
-        var updated = _orders.AdminDispatch(SelectedOrder.Number, courier);
+        var updated = _orders.AdminDispatch(SelectedOrder.Number, courier, out var error);
         if (updated is null)
         {
-            await Shell.Current.DisplayAlert("Güncellenemedi", "Bu sipariş için bu işlem yapılamaz.", "Tamam");
+            await Shell.Current.DisplayAlert("Güncellenemedi", string.IsNullOrWhiteSpace(error)
+                ? "Bu sipariş için bu işlem yapılamaz."
+                : error, "Tamam");
             return;
         }
 

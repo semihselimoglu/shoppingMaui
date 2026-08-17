@@ -130,6 +130,24 @@ public static class DbInitializer
             );
             """);
         TryAddColumn(db, "ALTER TABLE DiscountCampaigns ADD COLUMN CouponCode TEXT NOT NULL DEFAULT '';");
+        TryAddColumn(db, "ALTER TABLE Products ADD COLUMN ExcludeFromMinCart INTEGER NOT NULL DEFAULT 0;");
+        TryAddColumn(db, "ALTER TABLE Orders ADD COLUMN StockHeld INTEGER NOT NULL DEFAULT 0;");
+        TryAddColumn(db, "ALTER TABLE OrderLines ADD COLUMN ProductId TEXT NOT NULL DEFAULT '';");
+        db.Database.ExecuteSqlRaw(
+            """
+            CREATE TABLE IF NOT EXISTS StoreSettings (
+                Id INTEGER PRIMARY KEY,
+                DeliveryFee TEXT NOT NULL,
+                MinCartAmount TEXT NOT NULL,
+                OpenMinutes INTEGER NOT NULL,
+                CloseMinutes INTEGER NOT NULL
+            );
+            """);
+        if (!db.StoreSettings.Any())
+        {
+            db.StoreSettings.Add(new StoreSettingsEntity());
+            db.SaveChanges();
+        }
     }
 
     private static void TryAddColumn(AppDbContext db, string sql)

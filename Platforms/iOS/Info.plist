@@ -28,5 +28,11 @@
 	</array>
 	<key>XSAppIconAssets</key>
 	<string>Assets.xcassets/appicon.appiconset</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Ürün, kategori ve banner görselleri için fotoğraf çekilir.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Ürün, kategori ve banner görselleri galeriden seçilir.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Seçilen görseller uygulamada saklanır.</string>
 </dict>
 </plist>

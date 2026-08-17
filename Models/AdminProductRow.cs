@@ -15,6 +15,7 @@ public partial class AdminProductRow : ObservableObject
     public decimal? OriginalPrice { get; init; }
     public string ImageUrl { get; init; } = string.Empty;
     public int Stock { get; init; }
+    public bool ExcludeFromMinCart { get; init; }
 
     [ObservableProperty]
     public partial bool IsActive { get; set; } = true;
@@ -47,6 +48,7 @@ public partial class AdminProductRow : ObservableObject
         OriginalPrice = product.OriginalPrice,
         ImageUrl = product.ImageUrl,
         Stock = product.Stock,
+        ExcludeFromMinCart = product.ExcludeFromMinCart,
         IsActive = product.IsActive
     };
 }
