@@ -66,12 +66,16 @@ public partial class RegisterViewModel : ObservableObject
         }
 
         IsBusy = true;
-        await Task.Delay(250);
+        var result = await Task.Run(() =>
+        {
+            var ok = _auth.TryRegister(FullName, Phone, Email, Password, out var error);
+            return (ok, error);
+        });
         IsBusy = false;
 
-        if (!_auth.TryRegister(FullName, Phone, Email, Password, out var error))
+        if (!result.ok)
         {
-            ShowError(error);
+            ShowError(result.error);
             return;
         }
 

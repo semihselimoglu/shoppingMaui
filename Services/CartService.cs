@@ -1,14 +1,13 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
-using Microsoft.EntityFrameworkCore;
-using ShoppingMaui.Data;
 using ShoppingMaui.Models;
+using ShoppingMaui.Services.Api;
 
 namespace ShoppingMaui.Services;
 
 public partial class CartService : ObservableObject
 {
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly MarketApi _api;
     private readonly AuthService _auth;
     private readonly ICatalogService _catalog;
     private readonly CampaignService _campaigns;
@@ -39,13 +38,13 @@ public partial class CartService : ObservableObject
     public string StoreHoursText => _settings.Current.HoursText;
 
     public CartService(
-        IDbContextFactory<AppDbContext> dbFactory,
+        MarketApi api,
         AuthService auth,
         ICatalogService catalog,
         CampaignService campaigns,
         StoreSettingsService settings)
     {
-        _dbFactory = dbFactory;
+        _api = api;
         _auth = auth;
         _catalog = catalog;
         _campaigns = campaigns;
@@ -199,15 +198,10 @@ public partial class CartService : ObservableObject
         _suppressPersist = true;
         Lines.Clear();
 
-        if (_auth.UserId is int userId)
+        if (_auth.UserId is not null)
         {
-            using var db = _dbFactory.CreateDbContext();
-            var rows = db.CartLines
-                .AsNoTracking()
-                .Where(item => item.UserId == userId)
-                .ToList();
-
-            foreach (var row in rows)
+            var cart = _api.Get<CartDto>("api/cart");
+            foreach (var row in cart?.Items ?? [])
             {
                 var product = _catalog.GetProduct(row.ProductId);
                 if (product is null || product.Stock <= 0 || !product.IsActive)
@@ -292,21 +286,16 @@ public partial class CartService : ObservableObject
 
     private void Persist()
     {
-        if (_suppressPersist || _auth.UserId is not int userId)
+        if (_suppressPersist || _auth.UserId is null)
             return;
 
-        using var db = _dbFactory.CreateDbContext();
-        db.CartLines.RemoveRange(db.CartLines.Where(item => item.UserId == userId));
-        foreach (var line in Lines)
+        _api.Put("api/cart", new CartDto
         {
-            db.CartLines.Add(new CartLineEntity
+            Items = Lines.Select(line => new CartItemDto
             {
-                UserId = userId,
                 ProductId = line.Product.Id,
                 Quantity = line.Quantity
-            });
-        }
-
-        db.SaveChanges();
+            }).ToList()
+        });
     }
 }

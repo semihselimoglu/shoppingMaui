@@ -59,7 +59,7 @@
                            FontSize="20"
                            TextColor="{StaticResource Error}"
                            VerticalOptions="Center" />
-                    <Label Text="Telefon veya şifre hatalı. Lütfen tekrar deneyin."
+                    <Label Text="{Binding ErrorMessage}"
                            FontFamily="Inter"
                            FontSize="14"
                            TextColor="{StaticResource Error}"

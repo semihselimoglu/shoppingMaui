@@ -11,6 +11,8 @@ public class CampaignService
     public CampaignService(IDbContextFactory<AppDbContext> dbFactory)
     {
         _dbFactory = dbFactory;
+        using var db = _dbFactory.CreateDbContext();
+        DbInitializer.EnsureCreated(db);
     }
 
     public void EnsureCurrent()

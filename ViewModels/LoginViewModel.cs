@@ -24,6 +24,9 @@ public partial class LoginViewModel : ObservableObject
     public partial bool HasError { get; set; }
 
     [ObservableProperty]
+    public partial string ErrorMessage { get; set; } = "Telefon veya şifre hatalı. Lütfen tekrar deneyin.";
+
+    [ObservableProperty]
     public partial bool IsBusy { get; set; }
 
     public string PasswordToggleIcon => IsPasswordHidden
@@ -51,17 +54,19 @@ public partial class LoginViewModel : ObservableObject
 
         if (string.IsNullOrWhiteSpace(Username) || string.IsNullOrWhiteSpace(Password))
         {
-            HasError = true;
+            ShowError("Telefon veya e-posta ve şifre gerekli.");
             return;
         }
 
         IsBusy = true;
-        await Task.Delay(350);
+        var ok = await Task.Run(() => _auth.TryLogin(Username, Password, RememberMe));
         IsBusy = false;
 
-        if (!_auth.TryLogin(Username, Password, RememberMe))
+        if (!ok)
         {
-            HasError = true;
+            ShowError(string.IsNullOrWhiteSpace(_auth.LastError)
+                ? "Telefon veya şifre hatalı. Lütfen tekrar deneyin."
+                : _auth.LastError);
             return;
         }
 
@@ -78,6 +83,12 @@ public partial class LoginViewModel : ObservableObject
 
     [RelayCommand]
     private static Task Register() => Shell.Current.GoToAsync("//register");
+
+    private void ShowError(string message)
+    {
+        ErrorMessage = message;
+        HasError = true;
+    }
 
     partial void OnUsernameChanged(string value) => HasError = false;
     partial void OnPasswordChanged(string value) => HasError = false;

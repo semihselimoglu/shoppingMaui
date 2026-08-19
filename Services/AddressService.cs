@@ -1,14 +1,13 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
-using Microsoft.EntityFrameworkCore;
-using ShoppingMaui.Data;
 using ShoppingMaui.Models;
+using ShoppingMaui.Services.Api;
 
 namespace ShoppingMaui.Services;
 
 public partial class AddressService : ObservableObject
 {
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly MarketApi _api;
     private readonly AuthService _auth;
 
     public ObservableCollection<DeliveryAddress> Addresses { get; } = [];
@@ -16,9 +15,9 @@ public partial class AddressService : ObservableObject
     [ObservableProperty]
     public partial DeliveryAddress? Selected { get; set; }
 
-    public AddressService(IDbContextFactory<AppDbContext> dbFactory, AuthService auth)
+    public AddressService(MarketApi api, AuthService auth)
     {
-        _dbFactory = dbFactory;
+        _api = api;
         _auth = auth;
         _auth.PropertyChanged += (_, e) =>
         {
@@ -35,36 +34,23 @@ public partial class AddressService : ObservableObject
 
     public DeliveryAddress Upsert(string? id, string title, string detail, bool isDefault)
     {
-        if (_auth.UserId is not int userId)
+        if (_auth.UserId is null)
             throw new InvalidOperationException("Giriş yapılmadan adres kaydedilemez.");
 
-        using var db = _dbFactory.CreateDbContext();
-        AddressEntity entity;
-        if (int.TryParse(id, out var existingId))
+        var saved = _api.Post<AddressDto>("api/addresses", new AddressRequest
         {
-            entity = db.Addresses.First(item => item.Id == existingId && item.UserId == userId);
-        }
-        else
-        {
-            entity = new AddressEntity { UserId = userId };
-            db.Addresses.Add(entity);
-        }
+            Id = int.TryParse(id, out var existingId) ? existingId : null,
+            Title = title,
+            Detail = detail,
+            IsDefault = isDefault
+        });
+        if (saved is null)
+            throw new InvalidOperationException(string.IsNullOrWhiteSpace(_api.LastError)
+                ? "Adres kaydedilemedi."
+                : _api.LastError);
 
-        entity.Title = title.Trim();
-        entity.Detail = detail.Trim();
-
-        var otherCount = db.Addresses.Count(item => item.UserId == userId && item.Id != entity.Id);
-        var makeDefault = isDefault || otherCount == 0;
-        if (makeDefault)
-        {
-            foreach (var item in db.Addresses.Where(item => item.UserId == userId))
-                item.IsDefault = false;
-            entity.IsDefault = true;
-        }
-
-        db.SaveChanges();
         Load();
-        var mapped = Find(entity.Id.ToString());
+        var mapped = Find(saved.Id.ToString());
         if (mapped is not null)
             Select(mapped);
         return mapped ?? throw new InvalidOperationException("Adres kaydedilemedi.");
@@ -86,39 +72,19 @@ public partial class AddressService : ObservableObject
 
     public void SetDefault(DeliveryAddress address)
     {
-        if (_auth.UserId is not int userId || !int.TryParse(address.Id, out var addressId))
+        if (!int.TryParse(address.Id, out var addressId))
             return;
 
-        using var db = _dbFactory.CreateDbContext();
-        foreach (var item in db.Addresses.Where(item => item.UserId == userId))
-            item.IsDefault = item.Id == addressId;
-        db.SaveChanges();
+        _api.Post($"api/addresses/{addressId}/default");
         Load();
     }
 
     public void Delete(DeliveryAddress address)
     {
-        if (_auth.UserId is not int userId || !int.TryParse(address.Id, out var addressId))
+        if (!int.TryParse(address.Id, out var addressId))
             return;
 
-        using var db = _dbFactory.CreateDbContext();
-        var entity = db.Addresses.FirstOrDefault(item => item.Id == addressId && item.UserId == userId);
-        if (entity is null)
-            return;
-
-        db.Addresses.Remove(entity);
-        db.SaveChanges();
-
-        if (!db.Addresses.Any(item => item.UserId == userId && item.IsDefault))
-        {
-            var first = db.Addresses.FirstOrDefault(item => item.UserId == userId);
-            if (first is not null)
-            {
-                first.IsDefault = true;
-                db.SaveChanges();
-            }
-        }
-
+        _api.Delete($"api/addresses/{addressId}");
         Load();
     }
 
@@ -127,22 +93,13 @@ public partial class AddressService : ObservableObject
         Addresses.Clear();
         Selected = null;
 
-        if (_auth.UserId is not int userId)
+        if (_auth.UserId is null)
         {
             Notify();
             return;
         }
 
-        using var db = _dbFactory.CreateDbContext();
-        var user = db.Users.AsNoTracking().FirstOrDefault(item => item.Id == userId);
-        var rows = db.Addresses
-            .AsNoTracking()
-            .Where(item => item.UserId == userId)
-            .OrderByDescending(item => item.IsDefault)
-            .ThenBy(item => item.Id)
-            .ToList();
-
-        foreach (var row in rows)
+        foreach (var row in _api.Get<List<AddressDto>>("api/addresses") ?? [])
         {
             Addresses.Add(new DeliveryAddress
             {
@@ -153,7 +110,7 @@ public partial class AddressService : ObservableObject
             });
         }
 
-        var selected = Addresses.FirstOrDefault(item => item.Id == user?.SelectedAddressId?.ToString())
+        var selected = Addresses.FirstOrDefault(item => item.Id == _auth.SelectedAddressId?.ToString())
             ?? Addresses.FirstOrDefault(item => item.IsDefault)
             ?? Addresses.FirstOrDefault();
 

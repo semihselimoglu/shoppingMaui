@@ -1,30 +1,28 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using Microsoft.EntityFrameworkCore;
-using ShoppingMaui.Data;
 using ShoppingMaui.Models;
+using ShoppingMaui.Services.Api;
 
 namespace ShoppingMaui.Services;
 
 public partial class StoreSettingsService : ObservableObject
 {
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly MarketApi _api;
 
     [ObservableProperty]
     public partial StoreSettings Current { get; private set; } = new();
 
-    public StoreSettingsService(IDbContextFactory<AppDbContext> dbFactory)
+    public StoreSettingsService(MarketApi api)
     {
-        _dbFactory = dbFactory;
-        using var db = _dbFactory.CreateDbContext();
-        DbInitializer.EnsureCreated(db);
+        _api = api;
         Reload();
     }
 
     public void Reload()
     {
-        using var db = _dbFactory.CreateDbContext();
-        EnsureRow(db);
-        var row = db.StoreSettings.AsNoTracking().First(item => item.Id == 1);
+        var row = _api.Get<SettingsDto>("api/settings");
+        if (row is null)
+            return;
+
         Current = Map(row);
     }
 
@@ -48,15 +46,20 @@ public partial class StoreSettingsService : ObservableObject
             return false;
         }
 
-        using var db = _dbFactory.CreateDbContext();
-        EnsureRow(db);
-        var row = db.StoreSettings.First(item => item.Id == 1);
-        row.DeliveryFee = decimal.Round(deliveryFee, 2);
-        row.MinCartAmount = decimal.Round(minCartAmount, 2);
-        row.OpenMinutes = ClampMinutes(openTime);
-        row.CloseMinutes = ClampMinutes(closeTime);
-        db.SaveChanges();
-        Current = Map(row);
+        var saved = _api.Put<SettingsDto>("api/settings", new SettingsDto
+        {
+            DeliveryFee = decimal.Round(deliveryFee, 2),
+            MinCartAmount = decimal.Round(minCartAmount, 2),
+            OpenMinutes = ClampMinutes(openTime),
+            CloseMinutes = ClampMinutes(closeTime)
+        });
+        if (saved is null)
+        {
+            error = string.IsNullOrWhiteSpace(_api.LastError) ? "Ayarlar kaydedilemedi." : _api.LastError;
+            return false;
+        }
+
+        Current = Map(saved);
         return true;
     }
 
@@ -80,16 +83,7 @@ public partial class StoreSettingsService : ObservableObject
         return true;
     }
 
-    private static void EnsureRow(AppDbContext db)
-    {
-        if (db.StoreSettings.Any(item => item.Id == 1))
-            return;
-
-        db.StoreSettings.Add(new StoreSettingsEntity());
-        db.SaveChanges();
-    }
-
-    private static StoreSettings Map(StoreSettingsEntity row) => new()
+    private static StoreSettings Map(SettingsDto row) => new()
     {
         DeliveryFee = row.DeliveryFee,
         MinCartAmount = row.MinCartAmount,

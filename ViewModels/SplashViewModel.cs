@@ -27,7 +27,7 @@ public partial class SplashViewModel : ObservableObject
         IsPreparing = true;
         await Task.Delay(1100);
 
-        _auth.Restore();
+        await Task.Run(_auth.Restore);
         var route = _auth.IsLoggedIn ? _auth.LoggedInRoute : "//login";
         await Shell.Current.GoToAsync(route);
     }

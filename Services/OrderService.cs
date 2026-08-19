@@ -1,14 +1,13 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
-using Microsoft.EntityFrameworkCore;
-using ShoppingMaui.Data;
 using ShoppingMaui.Models;
+using ShoppingMaui.Services.Api;
 
 namespace ShoppingMaui.Services;
 
 public class OrderService
 {
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly MarketApi _api;
     private readonly AuthService _auth;
     private readonly NotificationService _notifications;
 
@@ -16,12 +15,9 @@ public class OrderService
     public ObservableCollection<Order> AllOrders { get; } = [];
     public ObservableCollection<Order> CourierOrders { get; } = [];
 
-    public OrderService(
-        IDbContextFactory<AppDbContext> dbFactory,
-        AuthService auth,
-        NotificationService notifications)
+    public OrderService(MarketApi api, AuthService auth, NotificationService notifications)
     {
-        _dbFactory = dbFactory;
+        _api = api;
         _auth = auth;
         _notifications = notifications;
         _auth.PropertyChanged += (_, e) =>
@@ -48,51 +44,36 @@ public class OrderService
         decimal total,
         out string error)
     {
+        _ = subtotal;
+        _ = deliveryFee;
+        _ = total;
         error = string.Empty;
-        if (_auth.UserId is not int userId)
+        if (_auth.UserId is null)
         {
             error = "Giriş yapılmadan sipariş verilemez.";
             return null;
         }
 
-        var createdAt = DateTime.Now;
-        var quantity = lines.Sum(line => line.Quantity);
-        var entity = new OrderEntity
+        var dto = _api.Post<OrderDto>("api/orders", new PlaceOrderRequest
         {
-            UserId = userId,
-            Number = $"MM-{createdAt:ddHHmmss}",
-            CreatedAt = createdAt,
-            Summary = $"{quantity} ürün • Siparişiniz alındı.",
-            Note = note.Trim(),
-            PaymentMethod = paymentMethod,
-            AddressTitle = addressTitle.Trim(),
-            AddressDetail = addressDetail.Trim(),
-            Subtotal = subtotal,
-            DeliveryFee = deliveryFee,
+            Note = note,
+            PaymentMethod = (int)paymentMethod,
+            AddressTitle = addressTitle,
+            AddressDetail = addressDetail,
             Discount = discount,
-            Total = total,
-            Progress = 0.1,
-            Status = OrderStatus.New,
-            StockHeld = false,
-            Lines = lines.Select(line => new OrderLineEntity
+            Lines = lines.Select(line => new CartItemDto
             {
                 ProductId = line.Product.Id,
-                Name = line.Name,
-                Quantity = line.Quantity,
-                Price = line.Product.Price,
-                ImageUrl = line.ImageUrl
+                Quantity = line.Quantity
             }).ToList()
-        };
-
-        using var db = _dbFactory.CreateDbContext();
-        if (!TryHoldStock(db, entity.Lines, out error))
+        });
+        if (dto is null)
+        {
+            error = string.IsNullOrWhiteSpace(_api.LastError) ? "Sipariş oluşturulamadı." : _api.LastError;
             return null;
+        }
 
-        entity.StockHeld = true;
-        db.Orders.Add(entity);
-        db.SaveChanges();
-
-        var order = Map(entity, CurrentCustomer());
+        var order = Map(dto);
         Orders.Insert(0, order);
         InsertAll(order);
         _notifications.AddReceived(order);
@@ -107,37 +88,17 @@ public class OrderService
     public Order? AdminDispatch(string number, Courier courier, out string error)
     {
         error = string.Empty;
-        using var db = _dbFactory.CreateDbContext();
-        var entity = db.Orders
-            .Include(item => item.Lines)
-            .FirstOrDefault(item => item.Number == number);
-        if (entity is null)
+        var dto = _api.Post<OrderDto>($"api/orders/{Uri.EscapeDataString(number)}/dispatch", new DispatchRequest
         {
-            error = "Sipariş bulunamadı.";
+            CourierId = courier.Id
+        });
+        if (dto is null)
+        {
+            error = string.IsNullOrWhiteSpace(_api.LastError) ? "Sipariş kuryeye verilemedi." : _api.LastError;
             return null;
         }
 
-        if (!CanAdminChange(entity.Status, OrderStatus.OnTheWay))
-        {
-            error = "Bu sipariş kuryeye verilemez.";
-            return null;
-        }
-
-        if (!TryEnsureStockHeld(db, entity, out error))
-            return null;
-
-        var quantity = entity.Lines.Sum(item => item.Quantity);
-        entity.CourierId = courier.Id;
-        entity.CourierName = courier.FullName;
-        entity.FailReason = string.Empty;
-        entity.CancelReason = string.Empty;
-        entity.Summary = $"{quantity} ürün • Kurye ({courier.FullName}) yolda.";
-        entity.Progress = 0.75;
-        entity.Status = OrderStatus.OnTheWay;
-        db.SaveChanges();
-
-        var user = db.Users.AsNoTracking().FirstOrDefault(item => item.Id == entity.UserId);
-        var updated = Map(entity, user);
+        var updated = Map(dto);
         Replace(Find(number) ?? updated, updated);
         _notifications.AddOnTheWay(updated);
         return updated;
@@ -145,27 +106,11 @@ public class OrderService
 
     public Order? CourierMarkDelivered(string number)
     {
-        if (_auth.UserId is not int courierId || !_auth.IsCourier)
+        var dto = _api.Post<OrderDto>($"api/orders/{Uri.EscapeDataString(number)}/delivered");
+        if (dto is null)
             return null;
 
-        using var db = _dbFactory.CreateDbContext();
-        var entity = db.Orders
-            .Include(item => item.Lines)
-            .FirstOrDefault(item => item.Number == number && item.CourierId == courierId);
-        if (entity is null || entity.Status is not OrderStatus.OnTheWay)
-            return null;
-
-        if (!TryEnsureStockHeld(db, entity, out _))
-            return null;
-
-        entity.Summary = "Sipariş teslim edildi.";
-        entity.Progress = 1;
-        entity.FailReason = string.Empty;
-        entity.Status = OrderStatus.Delivered;
-        db.SaveChanges();
-
-        var user = db.Users.AsNoTracking().FirstOrDefault(item => item.Id == entity.UserId);
-        var updated = Map(entity, user);
+        var updated = Map(dto);
         Replace(Find(number) ?? updated, updated);
         _notifications.AddDelivered(updated);
         return updated;
@@ -173,26 +118,14 @@ public class OrderService
 
     public Order? CourierMarkFailed(string number, string reason)
     {
-        if (_auth.UserId is not int courierId || !_auth.IsCourier)
+        var dto = _api.Post<OrderDto>($"api/orders/{Uri.EscapeDataString(number)}/failed", new StatusRequest
+        {
+            Reason = reason
+        });
+        if (dto is null)
             return null;
 
-        using var db = _dbFactory.CreateDbContext();
-        var entity = db.Orders
-            .Include(item => item.Lines)
-            .FirstOrDefault(item => item.Number == number && item.CourierId == courierId);
-        if (entity is null || entity.Status is not OrderStatus.OnTheWay)
-            return null;
-
-        ReleaseStock(db, entity);
-
-        entity.Summary = "Teslimat tamamlanamadı.";
-        entity.FailReason = reason.Trim();
-        entity.Progress = 0.5;
-        entity.Status = OrderStatus.DeliveryFailed;
-        db.SaveChanges();
-
-        var user = db.Users.AsNoTracking().FirstOrDefault(item => item.Id == entity.UserId);
-        var updated = Map(entity, user);
+        var updated = Map(dto);
         Replace(Find(number) ?? updated, updated);
         _notifications.AddDeliveryFailed(updated);
         return updated;
@@ -203,107 +136,34 @@ public class OrderService
     public Order? Cancel(string number, string reason)
     {
         var existing = Find(number);
-        if (existing is null || !existing.CanCancel || _auth.UserId is not int userId)
+        if (existing is null || !existing.CanCancel || _auth.UserId is null)
             return null;
 
-        using var db = _dbFactory.CreateDbContext();
-        var entity = db.Orders
-            .Include(item => item.Lines)
-            .FirstOrDefault(item => item.Number == number && item.UserId == userId);
-        if (entity is null || entity.Status is not (OrderStatus.New or OrderStatus.Preparing))
+        var dto = _api.Post<OrderDto>($"api/orders/{Uri.EscapeDataString(number)}/cancel", new StatusRequest
+        {
+            Reason = reason
+        });
+        if (dto is null)
             return null;
 
-        ReleaseStock(db, entity);
-
-        entity.Summary = "Sipariş iptal edildi.";
-        entity.CancelReason = reason.Trim();
-        entity.Progress = 0;
-        entity.Status = OrderStatus.Cancelled;
-        db.SaveChanges();
-
-        var cancelled = Map(entity, CurrentCustomer());
+        var cancelled = Map(dto);
         Replace(existing, cancelled);
         _notifications.AddCancelled(cancelled);
         return cancelled;
     }
 
-    public Order? MarkOnTheWay(string number)
-    {
-        var existing = Find(number);
-        if (existing is null || existing.Status is not OrderStatus.Preparing || _auth.UserId is not int userId)
-            return null;
-
-        using var db = _dbFactory.CreateDbContext();
-        var entity = db.Orders
-            .Include(item => item.Lines)
-            .FirstOrDefault(item => item.Number == number && item.UserId == userId);
-        if (entity is null || entity.Status is not OrderStatus.Preparing)
-            return null;
-
-        entity.Summary = $"{entity.Lines.Sum(item => item.Quantity)} ürün • Kurye yolda.";
-        entity.Progress = 0.75;
-        entity.Status = OrderStatus.OnTheWay;
-        db.SaveChanges();
-
-        var updated = Map(entity, CurrentCustomer());
-        Replace(existing, updated);
-        _notifications.AddOnTheWay(updated);
-        return updated;
-    }
-
     public Order? AdminSetStatus(string number, OrderStatus status, string? reason = null)
     {
-        using var db = _dbFactory.CreateDbContext();
-        var entity = db.Orders
-            .Include(item => item.Lines)
-            .FirstOrDefault(item => item.Number == number);
-        if (entity is null)
-            return null;
-
-        if (!CanAdminChange(entity.Status, status))
-            return null;
-
-        if (status is OrderStatus.Cancelled or OrderStatus.DeliveryFailed)
-            ReleaseStock(db, entity);
-        else if (status is OrderStatus.Delivered && !TryEnsureStockHeld(db, entity, out _))
-            return null;
-
-        var quantity = entity.Lines.Sum(item => item.Quantity);
-        switch (status)
+        var dto = _api.Post<OrderDto>($"api/orders/{Uri.EscapeDataString(number)}/status", new StatusRequest
         {
-            case OrderStatus.Preparing:
-                entity.Summary = $"{quantity} ürün • Siparişiniz toplanıyor.";
-                entity.Progress = 0.25;
-                entity.CancelReason = string.Empty;
-                break;
-            case OrderStatus.OnTheWay:
-                return null;
-            case OrderStatus.Delivered:
-                entity.Summary = "Sipariş teslim edildi.";
-                entity.Progress = 1;
-                entity.CancelReason = string.Empty;
-                break;
-            case OrderStatus.DeliveryFailed:
-                entity.Summary = "Teslimat tamamlanamadı.";
-                entity.FailReason = reason?.Trim() ?? string.Empty;
-                entity.Progress = 0.5;
-                break;
-            case OrderStatus.Cancelled:
-                entity.Summary = "Sipariş iptal edildi.";
-                entity.CancelReason = reason?.Trim() ?? string.Empty;
-                entity.Progress = 0;
-                break;
-            default:
-                return null;
-        }
+            Status = (int)status,
+            Reason = reason
+        });
+        if (dto is null)
+            return null;
 
-        entity.Status = status;
-        db.SaveChanges();
-
-        var user = db.Users.AsNoTracking().FirstOrDefault(item => item.Id == entity.UserId);
-        var updated = Map(entity, user);
+        var updated = Map(dto);
         Replace(Find(number) ?? updated, updated);
-
         switch (status)
         {
             case OrderStatus.Preparing:
@@ -326,60 +186,28 @@ public class OrderService
     public void ReloadAll()
     {
         AllOrders.Clear();
-        using var db = _dbFactory.CreateDbContext();
-        var users = db.Users.AsNoTracking().ToDictionary(item => item.Id);
-        var rows = db.Orders
-            .AsNoTracking()
-            .Include(item => item.Lines)
-            .OrderByDescending(item => item.CreatedAt)
-            .ToList();
-
-        foreach (var row in rows)
-        {
-            users.TryGetValue(row.UserId, out var user);
-            AllOrders.Add(Map(row, user));
-        }
+        foreach (var dto in _api.Get<List<OrderDto>>("api/orders/all") ?? [])
+            AllOrders.Add(Map(dto));
     }
 
     private void Load()
     {
         Orders.Clear();
-        if (_auth.UserId is not int userId)
+        if (_auth.UserId is null)
             return;
 
-        using var db = _dbFactory.CreateDbContext();
-        var user = db.Users.AsNoTracking().FirstOrDefault(item => item.Id == userId);
-        var rows = db.Orders
-            .AsNoTracking()
-            .Include(item => item.Lines)
-            .Where(item => item.UserId == userId)
-            .OrderByDescending(item => item.CreatedAt)
-            .ToList();
-
-        foreach (var row in rows)
-            Orders.Add(Map(row, user));
+        foreach (var dto in _api.Get<List<OrderDto>>("api/orders") ?? [])
+            Orders.Add(Map(dto));
     }
 
     private void LoadCourier()
     {
         CourierOrders.Clear();
-        if (!_auth.IsCourier || _auth.UserId is not int courierId)
+        if (!_auth.IsCourier || _auth.UserId is null)
             return;
 
-        using var db = _dbFactory.CreateDbContext();
-        var users = db.Users.AsNoTracking().ToDictionary(item => item.Id);
-        var rows = db.Orders
-            .AsNoTracking()
-            .Include(item => item.Lines)
-            .Where(item => item.CourierId == courierId)
-            .OrderByDescending(item => item.CreatedAt)
-            .ToList();
-
-        foreach (var row in rows)
-        {
-            users.TryGetValue(row.UserId, out var user);
-            CourierOrders.Add(Map(row, user));
-        }
+        foreach (var dto in _api.Get<List<OrderDto>>("api/orders/courier") ?? [])
+            CourierOrders.Add(Map(dto));
     }
 
     private void InsertAll(Order order)
@@ -425,51 +253,33 @@ public class OrderService
             list.RemoveAt(index);
     }
 
-    private static bool CanAdminChange(OrderStatus current, OrderStatus next) => next switch
-    {
-        OrderStatus.Preparing => current is OrderStatus.New,
-        OrderStatus.OnTheWay => current is OrderStatus.New or OrderStatus.Preparing or OrderStatus.DeliveryFailed,
-        OrderStatus.Delivered => current is OrderStatus.OnTheWay,
-        OrderStatus.DeliveryFailed => current is OrderStatus.OnTheWay,
-        OrderStatus.Cancelled => current is not OrderStatus.Delivered and not OrderStatus.Cancelled,
-        _ => false
-    };
-
-    private UserEntity CurrentCustomer() => new()
-    {
-        Id = _auth.UserId ?? 0,
-        FullName = _auth.FullName,
-        Phone = _auth.Phone,
-        Email = _auth.Email
-    };
-
-    private static Order Map(OrderEntity entity, UserEntity? user)
+    private static Order Map(OrderDto dto)
     {
         var culture = new CultureInfo("tr-TR");
         return new Order
         {
-            Number = entity.Number,
-            UserId = entity.UserId,
-            CustomerName = user?.FullName ?? string.Empty,
-            CustomerPhone = user?.Phone ?? string.Empty,
-            DateText = entity.CreatedAt.ToString("d MMMM, HH:mm", culture),
-            TimeText = entity.CreatedAt.ToString("HH:mm", culture),
-            Summary = entity.Summary,
-            Note = entity.Note,
-            PaymentMethod = entity.PaymentMethod,
-            AddressTitle = entity.AddressTitle,
-            AddressDetail = entity.AddressDetail,
-            CancelReason = entity.CancelReason,
-            Subtotal = entity.Subtotal,
-            DeliveryFee = entity.DeliveryFee,
-            Discount = entity.Discount,
-            Total = entity.Total,
-            Progress = entity.Progress,
-            Status = entity.Status,
-            CourierId = entity.CourierId,
-            CourierName = entity.CourierName,
-            FailReason = entity.FailReason,
-            Items = entity.Lines.Select(line => new OrderLine
+            Number = dto.Number,
+            UserId = dto.UserId,
+            CustomerName = dto.CustomerName,
+            CustomerPhone = dto.CustomerPhone,
+            DateText = dto.CreatedAt.ToString("d MMMM, HH:mm", culture),
+            TimeText = dto.CreatedAt.ToString("HH:mm", culture),
+            Summary = dto.Summary,
+            Note = dto.Note,
+            PaymentMethod = (PaymentMethod)dto.PaymentMethod,
+            AddressTitle = dto.AddressTitle,
+            AddressDetail = dto.AddressDetail,
+            CancelReason = dto.CancelReason,
+            Subtotal = dto.Subtotal,
+            DeliveryFee = dto.DeliveryFee,
+            Discount = dto.Discount,
+            Total = dto.Total,
+            Progress = dto.Progress,
+            Status = (OrderStatus)dto.Status,
+            CourierId = dto.CourierId,
+            CourierName = dto.CourierName,
+            FailReason = dto.FailReason,
+            Items = dto.Items.Select(line => new OrderLine
             {
                 Name = line.Name,
                 Quantity = line.Quantity,
@@ -477,78 +287,5 @@ public class OrderService
                 ImageUrl = line.ImageUrl
             }).ToList()
         };
-    }
-
-    private static bool TryEnsureStockHeld(AppDbContext db, OrderEntity entity, out string error)
-    {
-        error = string.Empty;
-        if (entity.StockHeld)
-            return true;
-
-        if (!TryHoldStock(db, entity.Lines, out error))
-            return false;
-
-        entity.StockHeld = true;
-        return true;
-    }
-
-    private static void ReleaseStock(AppDbContext db, OrderEntity entity)
-    {
-        if (!entity.StockHeld)
-            return;
-
-        foreach (var group in entity.Lines
-            .Where(line => !string.IsNullOrWhiteSpace(line.ProductId))
-            .GroupBy(line => line.ProductId))
-        {
-            var product = db.Products.FirstOrDefault(item => item.Id == group.Key);
-            if (product is null)
-                continue;
-
-            product.Stock += group.Sum(line => line.Quantity);
-            if (product.Stock > 0)
-                product.IsActive = true;
-        }
-
-        entity.StockHeld = false;
-    }
-
-    private static bool TryHoldStock(AppDbContext db, IEnumerable<OrderLineEntity> lines, out string error)
-    {
-        error = string.Empty;
-        var groups = lines
-            .Where(line => !string.IsNullOrWhiteSpace(line.ProductId))
-            .GroupBy(line => line.ProductId)
-            .Select(group => (Id: group.Key, Quantity: group.Sum(line => line.Quantity)))
-            .ToList();
-
-        foreach (var (id, quantity) in groups)
-        {
-            var product = db.Products.FirstOrDefault(item => item.Id == id);
-            if (product is null)
-            {
-                error = "Siparişteki bir ürün artık katalogda yok.";
-                return false;
-            }
-
-            if (product.Stock < quantity)
-            {
-                error = $"{product.Name} için yeterli stok yok (kalan: {product.Stock}).";
-                return false;
-            }
-        }
-
-        foreach (var (id, quantity) in groups)
-        {
-            var product = db.Products.First(item => item.Id == id);
-            product.Stock -= quantity;
-            if (product.Stock <= 0)
-            {
-                product.Stock = 0;
-                product.IsActive = false;
-            }
-        }
-
-        return true;
     }
 }

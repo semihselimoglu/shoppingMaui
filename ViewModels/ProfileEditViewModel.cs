@@ -40,9 +40,14 @@ public partial class ProfileEditViewModel : ObservableObject
     private async Task Save()
     {
         ErrorText = string.Empty;
-        if (!_auth.TryUpdateProfile(FullName, Phone, out var error))
+        var result = await Task.Run(() =>
         {
-            ErrorText = error;
+            var ok = _auth.TryUpdateProfile(FullName, Phone, out var error);
+            return (ok, error);
+        });
+        if (!result.ok)
+        {
+            ErrorText = result.error;
             return;
         }
 

@@ -6,6 +6,10 @@
 # dotenv files
 .env
 
+# API local secrets (keep the committed placeholder; ignore copies with real passwords)
+ShoppingMaui.Api/appsettings.Development.local.json
+ShoppingMaui.Api/appsettings.Development.json
+
 # User-specific files
 *.rsuser
 *.suo

@@ -1,16 +1,15 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using Microsoft.EntityFrameworkCore;
-using ShoppingMaui.Data;
 using ShoppingMaui.Models;
+using ShoppingMaui.Services.Api;
 
 namespace ShoppingMaui.Services;
 
 public partial class AuthService : ObservableObject
 {
     private const string RememberKey = "auth_remember";
-    private const string UserIdKey = "auth_user_id";
+    private const string TokenKey = "auth_token";
 
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly MarketApi _api;
 
     [ObservableProperty]
     public partial bool IsLoggedIn { get; set; }
@@ -33,6 +32,8 @@ public partial class AuthService : ObservableObject
     [ObservableProperty]
     public partial bool IsCourier { get; set; }
 
+    public int? SelectedAddressId { get; private set; }
+    public string LastError { get; private set; } = string.Empty;
     public string LoggedInRoute => IsAdmin ? "//admin-orders" : IsCourier ? "//courier" : "//home";
 
     public string Initials
@@ -48,28 +49,22 @@ public partial class AuthService : ObservableObject
         }
     }
 
-    public AuthService(IDbContextFactory<AppDbContext> dbFactory)
-    {
-        _dbFactory = dbFactory;
-        using var db = _dbFactory.CreateDbContext();
-        DbInitializer.EnsureCreated(db);
-    }
+    public AuthService(MarketApi api) => _api = api;
 
     public void Restore()
     {
         if (!Preferences.Default.Get(RememberKey, false))
             return;
 
-        var savedId = Preferences.Default.Get(UserIdKey, 0);
-        if (savedId <= 0)
+        var token = Preferences.Default.Get(TokenKey, string.Empty);
+        if (string.IsNullOrWhiteSpace(token))
             return;
 
-        using var db = _dbFactory.CreateDbContext();
-        var user = db.Users.AsNoTracking().FirstOrDefault(item => item.Id == savedId);
+        _api.Token = token;
+        var user = _api.Get<UserDto>("api/auth/me");
         if (user is null)
         {
-            Preferences.Default.Remove(RememberKey);
-            Preferences.Default.Remove(UserIdKey);
+            ClearSession();
             return;
         }
 
@@ -78,23 +73,23 @@ public partial class AuthService : ObservableObject
 
     public bool TryLogin(string username, string password, bool remember)
     {
-        using var db = _dbFactory.CreateDbContext();
-        var user = FindUser(db, username);
-        if (user is null || user.Password != password)
+        LastError = string.Empty;
+        var result = _api.Post<AuthResponse>("api/auth/login", new AuthRequest
+        {
+            Username = username.Trim(),
+            Password = password,
+            Remember = remember
+        });
+        if (result is null)
+        {
+            LastError = string.IsNullOrWhiteSpace(_api.LastError)
+                ? "E-posta/telefon veya şifre hatalı."
+                : _api.LastError;
             return false;
-
-        if (remember)
-        {
-            Preferences.Default.Set(RememberKey, true);
-            Preferences.Default.Set(UserIdKey, user.Id);
-        }
-        else
-        {
-            Preferences.Default.Remove(RememberKey);
-            Preferences.Default.Remove(UserIdKey);
         }
 
-        Apply(user);
+        StoreSession(result.Token, remember);
+        Apply(result.User);
         return true;
     }
 
@@ -130,40 +125,30 @@ public partial class AuthService : ObservableObject
             return false;
         }
 
-        using var db = _dbFactory.CreateDbContext();
-        var users = db.Users.ToList();
-        if (users.Any(item => item.Email.Equals(email, StringComparison.OrdinalIgnoreCase)))
-        {
-            error = "Bu e-posta ile kayıtlı bir hesap var.";
-            return false;
-        }
-
-        if (users.Any(item => NormalizePhone(item.Phone) == digits))
-        {
-            error = "Bu telefon ile kayıtlı bir hesap var.";
-            return false;
-        }
-
-        var user = new UserEntity
+        var result = _api.Post<AuthResponse>("api/auth/register", new RegisterRequest
         {
             FullName = fullName,
             Phone = phone,
             Email = email,
-            Password = password,
-            IsAdmin = false,
-            IsCourier = false
-        };
+            Password = password
+        });
+        if (result is null)
+        {
+            error = string.IsNullOrWhiteSpace(_api.LastError)
+                ? "Kayıt tamamlanamadı."
+                : _api.LastError;
+            return false;
+        }
 
-        db.Users.Add(user);
-        db.SaveChanges();
-        Apply(user);
+        StoreSession(result.Token, remember: true);
+        Apply(result.User);
         return true;
     }
 
     public bool TryUpdateProfile(string fullName, string phone, out string error)
     {
         error = string.Empty;
-        if (UserId is not int userId)
+        if (UserId is null)
         {
             error = "Giriş yapılmamış.";
             return false;
@@ -177,107 +162,77 @@ public partial class AuthService : ObservableObject
             return false;
         }
 
-        var digits = NormalizePhone(phone);
-        if (digits.Length < 10)
+        if (NormalizePhone(phone).Length < 10)
         {
             error = "Geçerli bir telefon numarası yazın.";
             return false;
         }
 
-        using var db = _dbFactory.CreateDbContext();
-        var user = db.Users.FirstOrDefault(item => item.Id == userId);
+        var user = _api.Put<UserDto>("api/auth/profile", new ProfileRequest
+        {
+            FullName = fullName,
+            Phone = phone
+        });
         if (user is null)
         {
-            error = "Hesap bulunamadı.";
+            error = string.IsNullOrWhiteSpace(_api.LastError) ? "Profil güncellenemedi." : _api.LastError;
             return false;
         }
 
-        if (HasDuplicateContact(db, user.Email, digits, userId, out error))
-            return false;
-
-        user.FullName = fullName;
-        user.Phone = phone;
-        db.SaveChanges();
         Apply(user);
         return true;
     }
 
     public void Logout()
     {
+        ClearSession();
         IsLoggedIn = false;
         FullName = string.Empty;
         Phone = string.Empty;
         Email = string.Empty;
         IsAdmin = false;
         IsCourier = false;
+        SelectedAddressId = null;
         UserId = null;
-        Preferences.Default.Remove(RememberKey);
-        Preferences.Default.Remove(UserIdKey);
         OnPropertyChanged(nameof(Initials));
     }
 
     public void SetSelectedAddressId(int? addressId)
     {
-        if (UserId is not int userId)
-            return;
-
-        using var db = _dbFactory.CreateDbContext();
-        var user = db.Users.FirstOrDefault(item => item.Id == userId);
-        if (user is null)
-            return;
-
-        user.SelectedAddressId = addressId;
-        db.SaveChanges();
+        SelectedAddressId = addressId;
+        if (addressId is int id)
+            _api.Put($"api/auth/address/{id}");
     }
 
-    private void Apply(UserEntity user)
-    {
-        FullName = user.FullName;
-        Phone = user.Phone;
-        Email = user.Email;
-        IsAdmin = user.IsAdmin;
-        IsCourier = user.IsCourier;
-        IsLoggedIn = true;
-        UserId = user.Id;
-        OnPropertyChanged(nameof(Initials));
-    }
-
-    public IReadOnlyList<Courier> GetCouriers()
-    {
-        using var db = _dbFactory.CreateDbContext();
-        return db.Users
-            .AsNoTracking()
-            .Where(item => item.IsCourier)
-            .OrderBy(item => item.FullName)
-            .Select(item => new Courier
+    public IReadOnlyList<Courier> GetCouriers() =>
+        _api.Get<List<CourierDto>>("api/couriers")
+            ?.Select(item => new Courier
             {
                 Id = item.Id,
                 FullName = item.FullName,
                 Phone = item.Phone,
                 Email = item.Email
             })
-            .ToList();
-    }
+            .ToList()
+        ?? [];
 
     public bool TryCreateCourier(string fullName, string phone, string email, string password, out string error)
     {
         if (!TryNormalizeCourier(fullName, phone, email, password, passwordRequired: true, out var normalized, out error))
             return false;
 
-        using var db = _dbFactory.CreateDbContext();
-        if (HasDuplicateContact(db, normalized.Email, normalized.Digits, excludeUserId: null, out error))
-            return false;
-
-        db.Users.Add(new UserEntity
+        if (!_api.Post("api/couriers", new CourierRequest
+            {
+                FullName = normalized.FullName,
+                Phone = normalized.Phone,
+                Email = normalized.Email,
+                Password = normalized.Password
+            }))
         {
-            FullName = normalized.FullName,
-            Phone = normalized.Phone,
-            Email = normalized.Email,
-            Password = normalized.Password,
-            IsAdmin = false,
-            IsCourier = true
-        });
-        db.SaveChanges();
+            error = string.IsNullOrWhiteSpace(_api.LastError) ? "Kurye eklenemedi." : _api.LastError;
+            return false;
+        }
+
         return true;
     }
 
@@ -286,57 +241,67 @@ public partial class AuthService : ObservableObject
         if (!TryNormalizeCourier(fullName, phone, email, password, passwordRequired: false, out var normalized, out error))
             return false;
 
-        using var db = _dbFactory.CreateDbContext();
-        var user = db.Users.FirstOrDefault(item => item.Id == id && item.IsCourier);
-        if (user is null)
-        {
-            error = "Kurye bulunamadı.";
-            return false;
-        }
-
-        if (HasDuplicateContact(db, normalized.Email, normalized.Digits, id, out error))
-            return false;
-
-        user.FullName = normalized.FullName;
-        user.Phone = normalized.Phone;
-        user.Email = normalized.Email;
-        if (normalized.Password.Length > 0)
-            user.Password = normalized.Password;
-
-        foreach (var order in db.Orders.Include(item => item.Lines).Where(item => item.CourierId == id))
-        {
-            order.CourierName = normalized.FullName;
-            if (order.Status is OrderStatus.OnTheWay)
+        if (!_api.Put($"api/couriers/{id}", new CourierRequest
             {
-                var quantity = order.Lines.Sum(line => line.Quantity);
-                order.Summary = $"{quantity} ürün • Kurye ({normalized.FullName}) yolda.";
-            }
+                FullName = normalized.FullName,
+                Phone = normalized.Phone,
+                Email = normalized.Email,
+                Password = normalized.Password
+            }))
+        {
+            error = string.IsNullOrWhiteSpace(_api.LastError) ? "Kurye güncellenemedi." : _api.LastError;
+            return false;
         }
 
-        db.SaveChanges();
         return true;
     }
 
     public bool TryDeleteCourier(int id, out string error)
     {
         error = string.Empty;
-        using var db = _dbFactory.CreateDbContext();
-        var user = db.Users.FirstOrDefault(item => item.Id == id && item.IsCourier);
-        if (user is null)
-        {
-            error = "Kurye bulunamadı.";
-            return false;
-        }
+        if (_api.Delete($"api/couriers/{id}"))
+            return true;
 
-        if (db.Orders.Any(item => item.CourierId == id && item.Status == OrderStatus.OnTheWay))
-        {
-            error = "Bu kuryenin yolda siparişi var. Önce başka kuryeye verin veya teslimi tamamlayın.";
-            return false;
-        }
+        error = string.IsNullOrWhiteSpace(_api.LastError)
+            ? "Kurye silinemedi."
+            : _api.LastError;
+        return false;
+    }
 
-        db.Users.Remove(user);
-        db.SaveChanges();
-        return true;
+    private void StoreSession(string token, bool remember)
+    {
+        _api.Token = token;
+        if (remember)
+        {
+            Preferences.Default.Set(RememberKey, true);
+            Preferences.Default.Set(TokenKey, token);
+        }
+        else
+        {
+            Preferences.Default.Remove(RememberKey);
+            Preferences.Default.Remove(TokenKey);
+        }
+    }
+
+    private void ClearSession()
+    {
+        _api.Token = null;
+        Preferences.Default.Remove(RememberKey);
+        Preferences.Default.Remove(TokenKey);
+        Preferences.Default.Remove("auth_user_id");
+    }
+
+    private void Apply(UserDto user)
+    {
+        FullName = user.FullName;
+        Phone = user.Phone;
+        Email = user.Email;
+        IsAdmin = user.IsAdmin;
+        IsCourier = user.IsCourier;
+        SelectedAddressId = user.SelectedAddressId;
+        IsLoggedIn = true;
+        UserId = user.Id;
+        OnPropertyChanged(nameof(Initials));
     }
 
     private static bool TryNormalizeCourier(
@@ -382,42 +347,6 @@ public partial class AuthService : ObservableObject
 
         normalized = (fullName, phone, email, digits, password);
         return true;
-    }
-
-    private static bool HasDuplicateContact(AppDbContext db, string email, string digits, int? excludeUserId, out string error)
-    {
-        error = string.Empty;
-        var users = db.Users.ToList();
-        if (users.Any(item => item.Id != excludeUserId
-            && item.Email.Equals(email, StringComparison.OrdinalIgnoreCase)))
-        {
-            error = "Bu e-posta ile kayıtlı bir hesap var.";
-            return true;
-        }
-
-        if (users.Any(item => item.Id != excludeUserId && NormalizePhone(item.Phone) == digits))
-        {
-            error = "Bu telefon ile kayıtlı bir hesap var.";
-            return true;
-        }
-
-        return false;
-    }
-
-    private static UserEntity? FindUser(AppDbContext db, string username)
-    {
-        var value = username.Trim();
-        if (value.Length == 0)
-            return null;
-
-        var users = db.Users.AsNoTracking().ToList();
-        var emailMatch = users.FirstOrDefault(item =>
-            item.Email.Equals(value, StringComparison.OrdinalIgnoreCase));
-        if (emailMatch is not null)
-            return emailMatch;
-
-        var digits = NormalizePhone(value);
-        return users.FirstOrDefault(item => NormalizePhone(item.Phone) == digits);
     }
 
     public static string NormalizePhone(string value)

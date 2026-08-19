@@ -1,4 +1,4 @@
-
+dotnet run --project ShoppingMaui.Api --launch-profile http
 ---
 dotnet run --framework net9.0-windows10.0.19041.0
 name: Mahalle Market

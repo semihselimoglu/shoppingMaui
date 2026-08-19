@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ShoppingMaui.Data;
 using ShoppingMaui.Services;
@@ -29,7 +30,8 @@ public static class MauiProgram
 
         builder.Services.AddDbContextFactory<AppDbContext>(options =>
             options.UseSqlite($"Data Source={dbPath}"));
-        builder.Services.AddSingleton<ICatalogService, SqliteCatalogService>();
+        builder.Services.AddSingleton<ShoppingMaui.Services.Api.MarketApi>();
+        builder.Services.AddSingleton<ICatalogService, ApiCatalogService>();
         builder.Services.AddSingleton<CampaignService>();
         builder.Services.AddSingleton<StoreSettingsService>();
         builder.Services.AddSingleton<AuthService>();
@@ -85,6 +87,9 @@ public static class MauiProgram
         builder.Logging.AddDebug();
 #endif
 
-        return builder.Build();
+        var app = builder.Build();
+        using (var db = app.Services.GetRequiredService<IDbContextFactory<AppDbContext>>().CreateDbContext())
+            DbInitializer.EnsureCreated(db);
+        return app;
     }
 }

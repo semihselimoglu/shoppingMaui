@@ -44,6 +44,14 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<Compile Remove="ShoppingMaui.Api/**" />
+		<None Remove="ShoppingMaui.Api/**" />
+		<EmbeddedResource Remove="ShoppingMaui.Api/**" />
+		<Content Remove="ShoppingMaui.Api/**" />
+		<MauiXaml Remove="ShoppingMaui.Api/**" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<!-- App Icon -->
 		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#1B5E20" />
 

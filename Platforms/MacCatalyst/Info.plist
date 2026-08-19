@@ -40,5 +40,10 @@
 	<string>Ürün, kategori ve banner görselleri galeriden seçilir.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Seçilen görseller uygulamada saklanır.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 </dict>
 </plist>
