@@ -1,3 +1,5 @@
+using ShoppingMaui.Services.Api;
+
 namespace ShoppingMaui.Helpers;
 
 public static class LocalImagePicker
@@ -27,7 +29,16 @@ public static class LocalImagePicker
             if (result is null)
                 return null;
 
-            return await SaveAsync(result);
+            var localPath = await SaveAsync(result);
+            var api = IPlatformApplication.Current?.Services.GetService<MarketApi>();
+            if (api is not null)
+            {
+                var uploadedUrl = await api.UploadImageAsync(localPath);
+                if (!string.IsNullOrWhiteSpace(uploadedUrl))
+                    return uploadedUrl;
+            }
+
+            return localPath;
         }
         catch (Exception ex)
         {

@@ -1,7 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-using ShoppingMaui.Data;
+﻿using Microsoft.Extensions.Logging;
 using ShoppingMaui.Services;
 using ShoppingMaui.ViewModels;
 using ShoppingMaui.Views;
@@ -25,11 +22,6 @@ public static class MauiProgram
                 fonts.AddFont("MaterialIcons-Regular.ttf", "MaterialIcons");
             });
 
-        var dbPath = Path.Combine(FileSystem.AppDataDirectory, "mahalle.db");
-        Directory.CreateDirectory(FileSystem.AppDataDirectory);
-
-        builder.Services.AddDbContextFactory<AppDbContext>(options =>
-            options.UseSqlite($"Data Source={dbPath}"));
         builder.Services.AddSingleton<ShoppingMaui.Services.Api.MarketApi>();
         builder.Services.AddSingleton<ICatalogService, ApiCatalogService>();
         builder.Services.AddSingleton<CampaignService>();
@@ -40,6 +32,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<NotificationService>();
         builder.Services.AddSingleton<OrderService>();
         builder.Services.AddSingleton<FavoritesService>();
+        builder.Services.AddSingleton<AdminAnalyticsService>();
         builder.Services.AddTransient<SplashViewModel>();
         builder.Services.AddTransient<SplashPage>();
         builder.Services.AddTransient<LoginViewModel>();
@@ -58,6 +51,8 @@ public static class MauiProgram
         builder.Services.AddTransient<CartPage>();
         builder.Services.AddTransient<CategoryProductsViewModel>();
         builder.Services.AddTransient<CategoryProductsPage>();
+        builder.Services.AddTransient<ProductDetailViewModel>();
+        builder.Services.AddTransient<ProductDetailPage>();
         builder.Services.AddTransient<OrderDetailViewModel>();
         builder.Services.AddTransient<OrderDetailPage>();
         builder.Services.AddTransient<NotificationsViewModel>();
@@ -66,18 +61,26 @@ public static class MauiProgram
         builder.Services.AddTransient<AddressesPage>();
         builder.Services.AddTransient<AddressEditViewModel>();
         builder.Services.AddTransient<AddressEditPage>();
+        builder.Services.AddTransient<AdminDashboardViewModel>();
+        builder.Services.AddTransient<AdminDashboardPage>();
         builder.Services.AddTransient<AdminOrdersViewModel>();
         builder.Services.AddTransient<AdminOrdersPage>();
         builder.Services.AddTransient<AdminProductsViewModel>();
         builder.Services.AddTransient<AdminProductsPage>();
         builder.Services.AddTransient<AdminCategoriesViewModel>();
         builder.Services.AddTransient<AdminCategoriesPage>();
+        builder.Services.AddTransient<AdminCustomersViewModel>();
+        builder.Services.AddTransient<AdminCustomersPage>();
+        builder.Services.AddTransient<AdminStockViewModel>();
+        builder.Services.AddTransient<AdminStockPage>();
         builder.Services.AddTransient<AdminCampaignsViewModel>();
         builder.Services.AddTransient<AdminCampaignsPage>();
         builder.Services.AddTransient<AdminCouriersViewModel>();
         builder.Services.AddTransient<AdminCouriersPage>();
         builder.Services.AddTransient<AdminSettingsViewModel>();
         builder.Services.AddTransient<AdminSettingsPage>();
+        builder.Services.AddTransient<AdminReportsViewModel>();
+        builder.Services.AddTransient<AdminReportsPage>();
         builder.Services.AddTransient<ProfileEditViewModel>();
         builder.Services.AddTransient<ProfileEditPage>();
         builder.Services.AddTransient<CourierOrdersViewModel>();
@@ -87,9 +90,6 @@ public static class MauiProgram
         builder.Logging.AddDebug();
 #endif
 
-        var app = builder.Build();
-        using (var db = app.Services.GetRequiredService<IDbContextFactory<AppDbContext>>().CreateDbContext())
-            DbInitializer.EnsureCreated(db);
-        return app;
+        return builder.Build();
     }
 }

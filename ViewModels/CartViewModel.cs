@@ -132,7 +132,8 @@ public partial class CartViewModel : ObservableObject
             _cart.DeliveryFee,
             _cart.Discount,
             _cart.Total,
-            out var error);
+            out var error,
+            _cart.AppliedCouponCode);
 
         if (order is null)
         {

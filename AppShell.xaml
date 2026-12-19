@@ -15,18 +15,26 @@
                   ContentTemplate="{DataTemplate views:LoginPage}" />
     <ShellContent Route="register"
                   ContentTemplate="{DataTemplate views:RegisterPage}" />
+    <ShellContent Route="admin-dashboard"
+                  ContentTemplate="{DataTemplate views:AdminDashboardPage}" />
     <ShellContent Route="admin-orders"
                   ContentTemplate="{DataTemplate views:AdminOrdersPage}" />
     <ShellContent Route="admin-products"
                   ContentTemplate="{DataTemplate views:AdminProductsPage}" />
     <ShellContent Route="admin-categories"
                   ContentTemplate="{DataTemplate views:AdminCategoriesPage}" />
+    <ShellContent Route="admin-customers"
+                  ContentTemplate="{DataTemplate views:AdminCustomersPage}" />
+    <ShellContent Route="admin-stock"
+                  ContentTemplate="{DataTemplate views:AdminStockPage}" />
     <ShellContent Route="admin-couriers"
                   ContentTemplate="{DataTemplate views:AdminCouriersPage}" />
     <ShellContent Route="admin-campaigns"
                   ContentTemplate="{DataTemplate views:AdminCampaignsPage}" />
     <ShellContent Route="admin-settings"
                   ContentTemplate="{DataTemplate views:AdminSettingsPage}" />
+    <ShellContent Route="admin-reports"
+                  ContentTemplate="{DataTemplate views:AdminReportsPage}" />
     <ShellContent Route="courier"
                   ContentTemplate="{DataTemplate views:CourierOrdersPage}" />
 

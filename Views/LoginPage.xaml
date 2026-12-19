@@ -269,6 +269,24 @@
                     </Label.GestureRecognizers>
                 </Label>
             </HorizontalStackLayout>
+
+            <HorizontalStackLayout Spacing="6"
+                                   HorizontalOptions="Center"
+                                   Margin="0,20,0,0">
+                <HorizontalStackLayout.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ConfigureServerCommand}" />
+                </HorizontalStackLayout.GestureRecognizers>
+                <Label Text="{x:Static helpers:MaterialIcons.Settings}"
+                       FontFamily="MaterialIcons"
+                       FontSize="16"
+                       TextColor="{StaticResource Outline}"
+                       VerticalOptions="Center" />
+                <Label Text="Sunucu adresi"
+                       FontFamily="Inter"
+                       FontSize="12"
+                       TextColor="{StaticResource Outline}"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

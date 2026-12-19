@@ -49,6 +49,11 @@
 		<EmbeddedResource Remove="ShoppingMaui.Api/**" />
 		<Content Remove="ShoppingMaui.Api/**" />
 		<MauiXaml Remove="ShoppingMaui.Api/**" />
+		<Compile Remove="ShoppingMaui.Api.Tests/**" />
+		<None Remove="ShoppingMaui.Api.Tests/**" />
+		<EmbeddedResource Remove="ShoppingMaui.Api.Tests/**" />
+		<Content Remove="ShoppingMaui.Api.Tests/**" />
+		<MauiXaml Remove="ShoppingMaui.Api.Tests/**" />
 	</ItemGroup>
 
 	<ItemGroup>

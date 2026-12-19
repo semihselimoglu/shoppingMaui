@@ -34,7 +34,7 @@ public partial class AuthService : ObservableObject
 
     public int? SelectedAddressId { get; private set; }
     public string LastError { get; private set; } = string.Empty;
-    public string LoggedInRoute => IsAdmin ? "//admin-orders" : IsCourier ? "//courier" : "//home";
+    public string LoggedInRoute => IsAdmin ? "//admin-dashboard" : IsCourier ? "//courier" : "//home";
 
     public string Initials
     {
@@ -49,7 +49,27 @@ public partial class AuthService : ObservableObject
         }
     }
 
-    public AuthService(MarketApi api) => _api = api;
+    public AuthService(MarketApi api)
+    {
+        _api = api;
+        _api.Unauthorized += OnApiUnauthorized;
+    }
+
+    private void OnApiUnauthorized()
+    {
+        if (!IsLoggedIn)
+            return;
+
+        MainThread.BeginInvokeOnMainThread(async () =>
+        {
+            if (!IsLoggedIn)
+                return;
+
+            Logout();
+            if (Shell.Current is not null)
+                await Shell.Current.GoToAsync("//login");
+        });
+    }
 
     public void Restore()
     {
@@ -180,6 +200,40 @@ public partial class AuthService : ObservableObject
         }
 
         Apply(user);
+        return true;
+    }
+
+    public bool TryChangePassword(string currentPassword, string newPassword, out string error)
+    {
+        error = string.Empty;
+        if (UserId is null)
+        {
+            error = "Giriş yapılmamış.";
+            return false;
+        }
+
+        if (string.IsNullOrWhiteSpace(currentPassword) || string.IsNullOrWhiteSpace(newPassword))
+        {
+            error = "Mevcut ve yeni şifreyi yazın.";
+            return false;
+        }
+
+        if (newPassword.Trim().Length < 6)
+        {
+            error = "Yeni şifre en az 6 karakter olmalı.";
+            return false;
+        }
+
+        if (!_api.Put("api/auth/password", new ChangePasswordRequest
+            {
+                CurrentPassword = currentPassword,
+                NewPassword = newPassword
+            }))
+        {
+            error = string.IsNullOrWhiteSpace(_api.LastError) ? "Şifre değiştirilemedi." : _api.LastError;
+            return false;
+        }
+
         return true;
     }
 

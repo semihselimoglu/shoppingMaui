@@ -133,9 +133,12 @@
             <BoxView HeightRequest="1" Color="{StaticResource SurfaceContainerHighest}" />
         </VerticalStackLayout>
 
-        <ScrollView Grid.Row="1"
-                    Padding="0,12,0,24"
-                    VerticalScrollBarVisibility="Never">
+        <RefreshView Grid.Row="1"
+                     IsRefreshing="{Binding IsRefreshing}"
+                     Command="{Binding RefreshCommand}"
+                     RefreshColor="{StaticResource Primary}">
+            <ScrollView Padding="0,12,0,24"
+                        VerticalScrollBarVisibility="Never">
             <VerticalStackLayout Spacing="24">
                 <!-- Banner -->
                 <Border Margin="20,0"
@@ -277,7 +280,8 @@
                     </ScrollView>
                 </VerticalStackLayout>
             </VerticalStackLayout>
-        </ScrollView>
+            </ScrollView>
+        </RefreshView>
 
         <controls:BottomNavBar Grid.Row="2" CurrentRoute="home" />
     </Grid>

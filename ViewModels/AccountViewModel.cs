@@ -14,7 +14,7 @@ public partial class AccountViewModel : ObservableObject
     public string Initials => _auth.Initials;
     public string FullName => _auth.FullName;
     public string Phone => _auth.Phone;
-    public string AppVersion { get; } = "v1.2.4 (Build 402)";
+    public string AppVersion { get; } = $"v{AppInfo.Current.VersionString} (Build {AppInfo.Current.BuildString})";
 
     public ObservableCollection<AccountMenuItem> MenuItems { get; } =
     [

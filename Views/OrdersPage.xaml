@@ -135,10 +135,13 @@
                 </Grid>
             </VerticalStackLayout>
 
-            <CollectionView Grid.Row="1"
-                            ItemsSource="{Binding VisibleOrders}"
-                            SelectionMode="None"
-                            Margin="0,16,0,8">
+            <RefreshView Grid.Row="1"
+                         IsRefreshing="{Binding IsRefreshing}"
+                         Command="{Binding RefreshOrdersCommand}"
+                         RefreshColor="{StaticResource Primary}">
+                <CollectionView ItemsSource="{Binding VisibleOrders}"
+                                SelectionMode="None"
+                                Margin="0,16,0,8">
                 <CollectionView.EmptyView>
                     <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Padding="24">
                         <Label Text="Bu listede sipariş yok."
@@ -287,7 +290,8 @@
                         </Border>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
-            </CollectionView>
+                </CollectionView>
+            </RefreshView>
         </Grid>
 
         <controls:BottomNavBar Grid.Row="2" CurrentRoute="orders" />

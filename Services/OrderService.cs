@@ -42,7 +42,8 @@ public class OrderService
         decimal deliveryFee,
         decimal discount,
         decimal total,
-        out string error)
+        out string error,
+        string couponCode = "")
     {
         _ = subtotal;
         _ = deliveryFee;
@@ -60,6 +61,7 @@ public class OrderService
             PaymentMethod = (int)paymentMethod,
             AddressTitle = addressTitle,
             AddressDetail = addressDetail,
+            CouponCode = couponCode,
             Discount = discount,
             Lines = lines.Select(line => new CartItemDto
             {
@@ -182,6 +184,8 @@ public class OrderService
 
         return updated;
     }
+
+    public void Reload() => Load();
 
     public void ReloadAll()
     {

@@ -80,11 +80,15 @@
             </HorizontalStackLayout>
         </ScrollView>
 
-        <CollectionView Grid.Row="2"
-                        ItemsSource="{Binding VisibleOrders}"
-                        SelectionMode="None"
-                        Margin="16,12,16,16"
-                        IsVisible="{Binding IsEmpty, Converter={StaticResource InverseBoolConverter}}">
+        <RefreshView Grid.Row="2"
+                     IsRefreshing="{Binding IsRefreshing}"
+                     Command="{Binding RefreshOrdersCommand}"
+                     RefreshColor="{StaticResource Primary}">
+            <Grid>
+                <CollectionView ItemsSource="{Binding VisibleOrders}"
+                                SelectionMode="None"
+                                Margin="16,12,16,16"
+                                IsVisible="{Binding IsEmpty, Converter={StaticResource InverseBoolConverter}}">
             <CollectionView.ItemsLayout>
                 <LinearItemsLayout Orientation="Vertical" ItemSpacing="12" />
             </CollectionView.ItemsLayout>
@@ -126,12 +130,23 @@
                                 <Label Text="{Binding AddressText}" FontFamily="Inter" FontSize="13" TextColor="{StaticResource OnSurfaceVariant}" LineBreakMode="WordWrap" />
                             </HorizontalStackLayout>
 
-                            <Grid ColumnDefinitions="*,Auto">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
                                 <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
                                     <Label Text="{x:Static helpers:MaterialIcons.Call}" FontFamily="MaterialIcons" FontSize="18" TextColor="{StaticResource Primary}" VerticalOptions="Center" />
                                     <Label Text="{Binding CustomerPhone}" FontFamily="Inter" FontSize="13" TextColor="{StaticResource Primary}" VerticalOptions="Center" />
                                 </HorizontalStackLayout>
                                 <Button Grid.Column="1"
+                                        Text="Harita"
+                                        Command="{Binding BindingContext.OpenMapCommand, Source={x:Reference CourierOrders}}"
+                                        CommandParameter="{Binding .}"
+                                        BackgroundColor="{StaticResource SurfaceContainer}"
+                                        TextColor="{StaticResource Primary}"
+                                        FontFamily="Inter"
+                                        FontAttributes="Bold"
+                                        FontSize="12"
+                                        HeightRequest="36"
+                                        Padding="14,0" />
+                                <Button Grid.Column="2"
                                         Text="Ara"
                                         Command="{Binding BindingContext.CallCommand, Source={x:Reference CourierOrders}}"
                                         CommandParameter="{Binding .}"
@@ -195,8 +210,7 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
 
-        <VerticalStackLayout Grid.Row="2"
-                             VerticalOptions="Center"
+        <VerticalStackLayout VerticalOptions="Center"
                              HorizontalOptions="Center"
                              Padding="32"
                              IsVisible="{Binding IsEmpty}">
@@ -212,5 +226,7 @@
                    HorizontalOptions="Center"
                    HorizontalTextAlignment="Center" />
         </VerticalStackLayout>
+            </Grid>
+        </RefreshView>
     </Grid>
 </ContentPage>

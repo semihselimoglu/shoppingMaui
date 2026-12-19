@@ -157,4 +157,12 @@ public partial class ProductCard : ContentView
         _favorites?.Toggle(product);
         RefreshFavorite();
     }
+
+    private async void OnCardTapped(object? sender, TappedEventArgs e)
+    {
+        if (BindingContext is not Product product || string.IsNullOrWhiteSpace(product.Id))
+            return;
+
+        await Shell.Current.GoToAsync($"product?id={Uri.EscapeDataString(product.Id)}");
+    }
 }

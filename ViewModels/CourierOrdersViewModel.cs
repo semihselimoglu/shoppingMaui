@@ -13,6 +13,9 @@ public partial class CourierOrdersViewModel : ObservableObject
     private readonly AuthService _auth;
     private string _filterKey = "ontheway";
 
+    [ObservableProperty]
+    public partial bool IsRefreshing { get; set; }
+
     public string CourierName => string.IsNullOrWhiteSpace(_auth.FullName) ? "Kurye" : _auth.FullName;
     public string Initials => _auth.Initials;
     public bool IsEmpty => VisibleOrders.Count == 0;
@@ -52,6 +55,26 @@ public partial class CourierOrdersViewModel : ObservableObject
         _orders.ReloadCourier();
         _orders.CourierOrders.CollectionChanged += OnOrdersChanged;
         Refresh();
+    }
+
+    [RelayCommand]
+    private async Task RefreshOrdersAsync()
+    {
+        IsRefreshing = true;
+        try
+        {
+            await Task.Run(() =>
+            {
+                _orders.CourierOrders.CollectionChanged -= OnOrdersChanged;
+                _orders.ReloadCourier();
+                _orders.CourierOrders.CollectionChanged += OnOrdersChanged;
+            });
+            Refresh();
+        }
+        finally
+        {
+            IsRefreshing = false;
+        }
     }
 
     [RelayCommand]
@@ -127,6 +150,27 @@ public partial class CourierOrdersViewModel : ObservableObject
         }
 
         await Shell.Current.DisplayAlert("Müşteri telefonu", order.CustomerPhone, "Tamam");
+    }
+
+    [RelayCommand]
+    private static async Task OpenMap(Order? order)
+    {
+        if (order is null)
+            return;
+
+        var query = string.IsNullOrWhiteSpace(order.AddressDetail) ? order.AddressText : order.AddressDetail;
+        if (string.IsNullOrWhiteSpace(query))
+            return;
+
+        try
+        {
+            var url = $"https://www.google.com/maps/search/?api=1&query={Uri.EscapeDataString(query)}";
+            await Launcher.Default.OpenAsync(url);
+        }
+        catch
+        {
+            await Shell.Current.DisplayAlert("Adres", query, "Tamam");
+        }
     }
 
     [RelayCommand]

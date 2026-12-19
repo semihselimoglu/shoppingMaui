@@ -28,6 +28,9 @@
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="16,16,0,0" />
                     </Border.StrokeShape>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnCardTapped" />
+                    </Border.GestureRecognizers>
                     <Grid>
                         <Image Source="{Binding ImageUrl}"
                                Aspect="AspectFit"
@@ -117,7 +120,11 @@
                            TextColor="{StaticResource OnSurface}"
                            LineBreakMode="TailTruncation"
                            MaxLines="2"
-                           HeightRequest="40" />
+                           HeightRequest="40">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnCardTapped" />
+                        </Label.GestureRecognizers>
+                    </Label>
 
                     <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
                         <Label Text="{Binding Unit}"

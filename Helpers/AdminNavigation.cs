@@ -23,12 +23,16 @@ public static class AdminNavigation
     {
         return key switch
         {
+            "dashboard" => Shell.Current.GoToAsync("//admin-dashboard"),
             "orders" => Shell.Current.GoToAsync("//admin-orders"),
             "products" => Shell.Current.GoToAsync("//admin-products"),
             "categories" => Shell.Current.GoToAsync("//admin-categories"),
             "campaigns" => Shell.Current.GoToAsync("//admin-campaigns"),
+            "customers" => Shell.Current.GoToAsync("//admin-customers"),
+            "stock" => Shell.Current.GoToAsync("//admin-stock"),
             "couriers" => Shell.Current.GoToAsync("//admin-couriers"),
             "settings" => Shell.Current.GoToAsync("//admin-settings"),
+            "reports" => Shell.Current.GoToAsync("//admin-reports"),
             _ => Shell.Current.DisplayAlert(key ?? "Admin", "Bu bölüm sonraki adımda eklenecek.", "Tamam")
         };
     }

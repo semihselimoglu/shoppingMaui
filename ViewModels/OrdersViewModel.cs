@@ -15,6 +15,9 @@ public partial class OrdersViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsActiveTab { get; set; } = true;
 
+    [ObservableProperty]
+    public partial bool IsRefreshing { get; set; }
+
     public string AddressLabel => _addresses.Selected?.Title ?? "Adres ekle";
     public string AddressDetail => _addresses.Selected?.Detail ?? "Teslimat için adres seçin";
 
@@ -47,6 +50,21 @@ public partial class OrdersViewModel : ObservableObject
 
     [RelayCommand]
     private void ShowPast() => IsActiveTab = false;
+
+    [RelayCommand]
+    private async Task RefreshOrdersAsync()
+    {
+        IsRefreshing = true;
+        try
+        {
+            await Task.Run(() => _orders.Reload());
+            Refresh();
+        }
+        finally
+        {
+            IsRefreshing = false;
+        }
+    }
 
     [RelayCommand]
     private static Task OpenAddresses() => Shell.Current.GoToAsync("addresses?pick=1");

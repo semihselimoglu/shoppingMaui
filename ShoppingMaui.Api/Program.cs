@@ -18,7 +18,15 @@ builder.Services.AddCors(options =>
 });
 
 var connectionString = ReadConnectionString(builder.Configuration);
-builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
+var usePostgres = IsConfigured(connectionString);
+var sqlitePath = Path.Combine(builder.Environment.ContentRootPath, "api-dev.db");
+builder.Services.AddDbContext<AppDbContext>(options =>
+{
+    if (usePostgres)
+        options.UseNpgsql(connectionString);
+    else
+        options.UseSqlite($"Data Source={sqlitePath}");
+});
 builder.Services.AddSingleton<TokenService>();
 
 var jwtKey = TokenService.Secret(builder.Configuration);
@@ -42,27 +50,28 @@ builder.Services.AddAuthorization(options =>
 });
 
 var app = builder.Build();
+Directory.CreateDirectory(Path.Combine(app.Environment.ContentRootPath, "wwwroot", "uploads"));
 app.UseCors();
+app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 
-if (IsConfigured(connectionString))
+using (var scope = app.Services.CreateScope())
 {
-    using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     try
     {
-        await EnsureSchemaAsync(db);
-        app.Logger.LogInformation("Postgres bağlantısı kuruldu, tablolar hazır.");
+        await EnsureSchemaAsync(db, usePostgres);
+        app.Logger.LogInformation(
+            usePostgres
+                ? "Postgres bağlantısı kuruldu, tablolar hazır."
+                : "Yerel SQLite geliştirme veritabanı hazır: {Path}",
+            sqlitePath);
     }
     catch (Exception ex)
     {
-        app.Logger.LogWarning(ex, "Postgres şeması oluşturulamadı: {Message}", Unwrap(ex));
+        app.Logger.LogWarning(ex, "Veritabanı şeması oluşturulamadı: {Message}", Unwrap(ex));
     }
-}
-else
-{
-    app.Logger.LogWarning("Connection string eksik veya şifre hâlâ YOUR-PASSWORD.");
 }
 
 app.MapGet("/", () => Results.Ok(new
@@ -80,22 +89,20 @@ app.MapGet("/api/health", () => Results.Ok(new
 
 app.MapGet("/api/health/db", async (AppDbContext db) =>
 {
-    if (!IsConfigured(connectionString))
-    {
-        return Results.Json(new
-        {
-            ok = false,
-            message = "Connection string eksik."
-        }, statusCode: StatusCodes.Status503ServiceUnavailable);
-    }
-
     try
     {
-        await EnsureSchemaAsync(db);
+        await EnsureSchemaAsync(db, usePostgres);
         var products = await db.Products.CountAsync();
         var users = await db.Users.CountAsync();
         var orders = await db.Orders.CountAsync();
-        return Results.Ok(new { ok = true, products, users, orders });
+        return Results.Ok(new
+        {
+            ok = true,
+            provider = usePostgres ? "postgres" : "sqlite",
+            products,
+            users,
+            orders
+        });
     }
     catch (Exception ex)
     {
@@ -106,14 +113,35 @@ app.MapGet("/api/health/db", async (AppDbContext db) =>
 app.MapMarketApi();
 app.Run();
 
-static async Task EnsureSchemaAsync(AppDbContext db)
+static async Task EnsureSchemaAsync(AppDbContext db, bool usePostgres)
 {
-    if (!await HasAppTablesAsync(db))
-        await db.GetService<IRelationalDatabaseCreator>().CreateTablesAsync();
+    if (usePostgres)
+    {
+        if (!await HasAppTablesAsync(db))
+            await db.GetService<IRelationalDatabaseCreator>().CreateTablesAsync();
+    }
+    else
+    {
+        await db.Database.EnsureCreatedAsync();
+    }
 
     if (!await db.StoreSettings.AnyAsync(item => item.Id == 1))
     {
         db.StoreSettings.Add(new StoreSettingsEntity());
+        await db.SaveChangesAsync();
+    }
+
+    if (!await db.Users.AnyAsync(item => item.IsAdmin))
+    {
+        var admin = new UserEntity
+        {
+            FullName = "Mahalle Admin",
+            Phone = "05000000000",
+            Email = "admin@mahalle.com",
+            IsAdmin = true
+        };
+        admin.Password = PasswordService.Hash(admin, "Admin123!");
+        db.Users.Add(admin);
         await db.SaveChangesAsync();
     }
 }

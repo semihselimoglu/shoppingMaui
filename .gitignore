@@ -9,6 +9,8 @@
 # API local secrets (keep the committed placeholder; ignore copies with real passwords)
 ShoppingMaui.Api/appsettings.Development.local.json
 ShoppingMaui.Api/appsettings.Development.json
+ShoppingMaui.Api/api-dev.db*
+ShoppingMaui.Api/wwwroot/uploads/*
 
 # User-specific files
 *.rsuser

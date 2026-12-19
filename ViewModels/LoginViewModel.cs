@@ -1,12 +1,14 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ShoppingMaui.Services;
+using ShoppingMaui.Services.Api;
 
 namespace ShoppingMaui.ViewModels;
 
 public partial class LoginViewModel : ObservableObject
 {
     private readonly AuthService _auth;
+    private readonly MarketApi _api;
 
     [ObservableProperty]
     public partial string Username { get; set; } = string.Empty;
@@ -33,9 +35,10 @@ public partial class LoginViewModel : ObservableObject
         ? Helpers.MaterialIcons.Visibility
         : Helpers.MaterialIcons.VisibilityOff;
 
-    public LoginViewModel(AuthService auth)
+    public LoginViewModel(AuthService auth, MarketApi api)
     {
         _auth = auth;
+        _api = api;
     }
 
     [RelayCommand]
@@ -83,6 +86,29 @@ public partial class LoginViewModel : ObservableObject
 
     [RelayCommand]
     private static Task Register() => Shell.Current.GoToAsync("//register");
+
+    [RelayCommand]
+    private async Task ConfigureServer()
+    {
+        var input = await Shell.Current.DisplayPromptAsync(
+            "Sunucu Adresi",
+            "API adresini yazın (varsayılan için boş bırakın):",
+            "Kaydet",
+            "Vazgeç",
+            placeholder: "http://192.168.1.10:5127",
+            initialValue: _api.BaseUrl);
+
+        if (input is null)
+            return;
+
+        if (!_api.TrySetBaseUrl(input, out var error))
+        {
+            await Shell.Current.DisplayAlert("Sunucu Adresi", error, "Tamam");
+            return;
+        }
+
+        await Shell.Current.DisplayAlert("Sunucu Adresi", $"Aktif adres: {_api.BaseUrl}", "Tamam");
+    }
 
     private void ShowError(string message)
     {

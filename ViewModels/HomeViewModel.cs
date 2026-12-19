@@ -21,6 +21,9 @@ public partial class HomeViewModel : ObservableObject
     public partial string SearchText { get; set; } = string.Empty;
 
     [ObservableProperty]
+    public partial bool IsRefreshing { get; set; }
+
+    [ObservableProperty]
     public partial PromoBanner Banner { get; set; } = new();
 
     public ObservableCollection<CategoryChip> Chips { get; } = [];
@@ -66,6 +69,48 @@ public partial class HomeViewModel : ObservableObject
         FrequentProducts.Clear();
         foreach (var product in _catalog.GetFrequentProducts())
             FrequentProducts.Add(product);
+    }
+
+    [RelayCommand]
+    private async Task RefreshAsync()
+    {
+        IsRefreshing = true;
+        try
+        {
+            var data = await Task.Run(() =>
+            {
+                _notifications.Reload();
+                return (
+                    Banner: _catalog.GetBanner(),
+                    Chips: _catalog.GetChips(),
+                    Campaigns: _catalog.GetCampaignProducts(),
+                    Categories: _catalog.GetCategories(),
+                    Frequent: _catalog.GetFrequentProducts()
+                );
+            });
+
+            Banner = data.Banner;
+
+            Chips.Clear();
+            foreach (var chip in data.Chips)
+                Chips.Add(chip);
+
+            CampaignProducts.Clear();
+            foreach (var product in data.Campaigns)
+                CampaignProducts.Add(product);
+
+            Categories.Clear();
+            foreach (var category in data.Categories)
+                Categories.Add(category);
+
+            FrequentProducts.Clear();
+            foreach (var product in data.Frequent)
+                FrequentProducts.Add(product);
+        }
+        finally
+        {
+            IsRefreshing = false;
+        }
     }
 
     [RelayCommand]

@@ -17,7 +17,20 @@ public partial class ProfileEditViewModel : ObservableObject
     [ObservableProperty]
     public partial string ErrorText { get; set; } = string.Empty;
 
+    [ObservableProperty]
+    public partial string CurrentPassword { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string NewPassword { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string ConfirmPassword { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string PasswordMessage { get; set; } = string.Empty;
+
     public bool HasError => !string.IsNullOrWhiteSpace(ErrorText);
+    public bool HasPasswordMessage => !string.IsNullOrWhiteSpace(PasswordMessage);
 
     public ProfileEditViewModel(AuthService auth)
     {
@@ -31,6 +44,10 @@ public partial class ProfileEditViewModel : ObservableObject
         FullName = _auth.FullName;
         Phone = _auth.Phone;
         ErrorText = string.Empty;
+        CurrentPassword = string.Empty;
+        NewPassword = string.Empty;
+        ConfirmPassword = string.Empty;
+        PasswordMessage = string.Empty;
     }
 
     [RelayCommand]
@@ -54,5 +71,34 @@ public partial class ProfileEditViewModel : ObservableObject
         await Shell.Current.GoToAsync("..");
     }
 
+    [RelayCommand]
+    private async Task ChangePassword()
+    {
+        PasswordMessage = string.Empty;
+        if (NewPassword != ConfirmPassword)
+        {
+            PasswordMessage = "Yeni şifreler eşleşmiyor.";
+            return;
+        }
+
+        var result = await Task.Run(() =>
+        {
+            var ok = _auth.TryChangePassword(CurrentPassword, NewPassword, out var error);
+            return (ok, error);
+        });
+
+        if (!result.ok)
+        {
+            PasswordMessage = result.error;
+            return;
+        }
+
+        CurrentPassword = string.Empty;
+        NewPassword = string.Empty;
+        ConfirmPassword = string.Empty;
+        PasswordMessage = "Şifreniz güncellendi.";
+    }
+
     partial void OnErrorTextChanged(string value) => OnPropertyChanged(nameof(HasError));
+    partial void OnPasswordMessageChanged(string value) => OnPropertyChanged(nameof(HasPasswordMessage));
 }

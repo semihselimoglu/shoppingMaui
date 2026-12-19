@@ -8,6 +8,7 @@ namespace ShoppingMaui
         {
             InitializeComponent();
             Routing.RegisterRoute("category", typeof(CategoryProductsPage));
+            Routing.RegisterRoute("product", typeof(ProductDetailPage));
             Routing.RegisterRoute("order", typeof(OrderDetailPage));
             Routing.RegisterRoute("notifications", typeof(NotificationsPage));
             Routing.RegisterRoute("addresses", typeof(AddressesPage));

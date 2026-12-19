@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Linq.Expressions;
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using ShoppingMaui.Api.Contracts;
@@ -17,6 +18,7 @@ public static class ApiEndpoints
         api.MapPost("/auth/register", Register);
         api.MapGet("/auth/me", Me).RequireAuthorization();
         api.MapPut("/auth/profile", UpdateProfile).RequireAuthorization();
+        api.MapPut("/auth/password", ChangePassword).RequireAuthorization();
         api.MapPut("/auth/address/{id:int}", SelectAddress).RequireAuthorization();
 
         api.MapGet("/catalog/banner", GetBanner);
@@ -32,6 +34,7 @@ public static class ApiEndpoints
         api.MapPost("/catalog/products", SaveProduct).RequireAuthorization("admin");
         api.MapDelete("/catalog/products/{id}", DeleteProduct).RequireAuthorization("admin");
         api.MapPost("/catalog/products/{id}/active", SetProductActive).RequireAuthorization("admin");
+        api.MapPost("/catalog/products/{id}/stock", SetProductStock).RequireAuthorization("admin");
 
         api.MapGet("/settings", GetSettings);
         api.MapPut("/settings", SaveSettings).RequireAuthorization("admin");
@@ -58,13 +61,46 @@ public static class ApiEndpoints
         api.MapPost("/couriers", CreateCourier).RequireAuthorization("admin");
         api.MapPut("/couriers/{id:int}", UpdateCourier).RequireAuthorization("admin");
         api.MapDelete("/couriers/{id:int}", DeleteCourier).RequireAuthorization("admin");
+
+        api.MapGet("/favorites", ListFavorites).RequireAuthorization();
+        api.MapPost("/favorites/{productId}", AddFavorite).RequireAuthorization();
+        api.MapDelete("/favorites/{productId}", RemoveFavorite).RequireAuthorization();
+
+        api.MapGet("/notifications", ListNotifications).RequireAuthorization();
+        api.MapPost("/notifications/read-all", MarkAllNotificationsRead).RequireAuthorization();
+        api.MapPost("/notifications/broadcast", NotifyCustomersBroadcast).RequireAuthorization("admin");
+
+        api.MapGet("/campaigns", ListCampaigns).RequireAuthorization("admin");
+        api.MapPost("/campaigns", SaveCampaign).RequireAuthorization("admin");
+        api.MapDelete("/campaigns/{id:int}", DeleteCampaign).RequireAuthorization("admin");
+        api.MapGet("/campaigns/coupon/{code}", ValidateCoupon);
+
+        api.MapGet("/banners", ListBanners).RequireAuthorization("admin");
+        api.MapPost("/banners", SaveBanner).RequireAuthorization("admin");
+        api.MapDelete("/banners/{id:int}", DeleteBanner).RequireAuthorization("admin");
+        api.MapPost("/banners/{id:int}/activate", ActivateBanner).RequireAuthorization("admin");
+
+        api.MapGet("/broadcasts", ListBroadcasts).RequireAuthorization("admin");
+        api.MapPost("/broadcasts", CreateBroadcast).RequireAuthorization("admin");
+
+        api.MapPost("/uploads", UploadImage).RequireAuthorization("admin").DisableAntiforgery();
+
+        api.MapGet("/admin/dashboard", GetAdminDashboard).RequireAuthorization("admin");
+        api.MapGet("/admin/customers", GetAdminCustomers).RequireAuthorization("admin");
+        api.MapGet("/admin/reports", GetAdminReports).RequireAuthorization("admin");
     }
 
     private static IResult Login(AuthRequest request, AppDbContext db, TokenService tokens)
     {
         var user = FindUser(db, request.Username);
-        if (user is null || user.Password != request.Password)
+        if (user is null || !PasswordService.Verify(user, request.Password, out var needsRehash))
             return Results.Json(new ErrorDto { Message = "E-posta/telefon veya şifre hatalı." }, statusCode: 401);
+
+        if (needsRehash)
+        {
+            user.Password = PasswordService.Hash(user, request.Password);
+            db.SaveChanges();
+        }
 
         return Results.Ok(new AuthResponse { Token = tokens.Create(user, request.Remember), User = ToUser(user) });
     }
@@ -81,9 +117,9 @@ public static class ApiEndpoints
         {
             FullName = n.FullName,
             Phone = n.Phone,
-            Email = n.Email,
-            Password = n.Password
+            Email = n.Email
         };
+        user.Password = PasswordService.Hash(user, n.Password);
         db.Users.Add(user);
         db.SaveChanges();
         return Results.Ok(new AuthResponse { Token = tokens.Create(user, true), User = ToUser(user) });
@@ -117,6 +153,28 @@ public static class ApiEndpoints
         user.Phone = phone;
         db.SaveChanges();
         return Results.Ok(ToUser(user));
+    }
+
+    private static IResult ChangePassword(ChangePasswordRequest request, ClaimsPrincipal principal, AppDbContext db)
+    {
+        var user = db.Users.FirstOrDefault(item => item.Id == UserId(principal));
+        if (user is null)
+            return Results.Unauthorized();
+
+        var current = request.CurrentPassword.Trim();
+        var next = request.NewPassword.Trim();
+        if (current.Length == 0 || next.Length == 0)
+            return Results.Json(new ErrorDto { Message = "Mevcut ve yeni şifreyi yazın." }, statusCode: 400);
+
+        if (!PasswordService.Verify(user, current, out _))
+            return Results.Json(new ErrorDto { Message = "Mevcut şifreniz hatalı." }, statusCode: 400);
+
+        if (next.Length < 6)
+            return Results.Json(new ErrorDto { Message = "Yeni şifre en az 6 karakter olmalı." }, statusCode: 400);
+
+        user.Password = PasswordService.Hash(user, next);
+        db.SaveChanges();
+        return Results.Ok();
     }
 
     private static IResult SelectAddress(int id, ClaimsPrincipal principal, AppDbContext db)
@@ -223,6 +281,7 @@ public static class ApiEndpoints
 
     private static IResult GetShopProducts(AppDbContext db, int? categoryId, string? q, bool campaigns = false, bool frequent = false)
     {
+        CampaignOps.EnsureCurrent(db);
         var query = db.Products.AsNoTracking().Where(item => item.IsActive && item.Stock > 0);
         if (campaigns)
             query = query.Where(item => item.IsCampaign);
@@ -312,6 +371,18 @@ public static class ApiEndpoints
         entity.IsActive = request.IsActive;
         db.SaveChanges();
         return Results.Ok();
+    }
+
+    private static IResult SetProductStock(string id, StockUpdateRequest request, AppDbContext db)
+    {
+        var entity = db.Products.FirstOrDefault(item => item.Id == id);
+        if (entity is null)
+            return Results.NotFound();
+
+        entity.Stock = Math.Max(0, request.Stock);
+        entity.IsActive = entity.Stock > 0;
+        db.SaveChanges();
+        return Results.Ok(ToProduct(entity, NameOf(CategoryNames(db), entity.CategoryId)));
     }
 
     private static IResult GetSettings(AppDbContext db)
@@ -483,12 +554,21 @@ public static class ApiEndpoints
             return Results.Json(new ErrorDto { Message = $"Minimum sepet tutarı ₺{settings.MinCartAmount:0.00}." }, statusCode: 400);
 
         var delivery = settings.DeliveryFee;
-        var discount = Math.Clamp(request.Discount, 0, subtotal);
+        decimal discount = 0;
+        if (!string.IsNullOrWhiteSpace(request.CouponCode))
+        {
+            var coupon = CampaignOps.FindActiveCoupon(db, request.CouponCode);
+            if (coupon is null)
+                return Results.Json(new ErrorDto { Message = "Kupon kodu geçersiz veya süresi dolmuş." }, statusCode: 400);
+
+            discount = Math.Min(subtotal, decimal.Round(subtotal * coupon.Percent / 100m, 2));
+        }
+
         var createdAt = DateTime.Now;
         var entity = new OrderEntity
         {
             UserId = user.Id,
-            Number = $"MM-{createdAt:ddHHmmss}",
+            Number = GenerateOrderNumber(createdAt),
             CreatedAt = createdAt,
             Summary = $"{lines.Sum(item => item.Quantity)} ürün • Siparişiniz alındı.",
             Note = request.Note.Trim(),
@@ -504,13 +584,19 @@ public static class ApiEndpoints
             Lines = lines
         };
 
+        using var tx = db.Database.BeginTransaction();
         if (!StockOps.TryHold(db, entity.Lines, out var error))
+        {
+            tx.Rollback();
             return Results.Json(new ErrorDto { Message = error }, statusCode: 400);
+        }
 
         entity.StockHeld = true;
         db.Orders.Add(entity);
         db.CartLines.RemoveRange(db.CartLines.Where(item => item.UserId == user.Id));
+        NotificationOps.AddOrderReceived(db, entity);
         db.SaveChanges();
+        tx.Commit();
         return Results.Ok(ToOrder(entity, user));
     }
 
@@ -527,6 +613,7 @@ public static class ApiEndpoints
         entity.CancelReason = request.Reason?.Trim() ?? string.Empty;
         entity.Progress = 0;
         entity.Status = OrderStatus.Cancelled;
+        NotificationOps.AddOrderCancelled(db, entity);
         db.SaveChanges();
         var user = db.Users.AsNoTracking().FirstOrDefault(item => item.Id == entity.UserId);
         return Results.Ok(ToOrder(entity, user));
@@ -569,6 +656,23 @@ public static class ApiEndpoints
             entity.CancelReason = request.Reason?.Trim() ?? string.Empty;
         if (status is OrderStatus.DeliveryFailed)
             entity.FailReason = request.Reason?.Trim() ?? string.Empty;
+
+        switch (status)
+        {
+            case OrderStatus.Preparing:
+                NotificationOps.AddOrderPreparing(db, entity);
+                break;
+            case OrderStatus.Delivered:
+                NotificationOps.AddOrderDelivered(db, entity);
+                break;
+            case OrderStatus.DeliveryFailed:
+                NotificationOps.AddOrderDeliveryFailed(db, entity);
+                break;
+            case OrderStatus.Cancelled:
+                NotificationOps.AddOrderCancelled(db, entity);
+                break;
+        }
+
         db.SaveChanges();
         var user = db.Users.AsNoTracking().FirstOrDefault(item => item.Id == entity.UserId);
         return Results.Ok(ToOrder(entity, user));
@@ -592,6 +696,7 @@ public static class ApiEndpoints
         entity.Summary = $"{quantity} ürün • Kurye ({courier.FullName}) yolda.";
         entity.Progress = 0.75;
         entity.Status = OrderStatus.OnTheWay;
+        NotificationOps.AddOrderOnTheWay(db, entity);
         db.SaveChanges();
         var user = db.Users.AsNoTracking().FirstOrDefault(item => item.Id == entity.UserId);
         return Results.Ok(ToOrder(entity, user));
@@ -615,6 +720,7 @@ public static class ApiEndpoints
         entity.Progress = 1;
         entity.FailReason = string.Empty;
         entity.Status = OrderStatus.Delivered;
+        NotificationOps.AddOrderDelivered(db, entity);
         db.SaveChanges();
         var user = db.Users.AsNoTracking().FirstOrDefault(item => item.Id == entity.UserId);
         return Results.Ok(ToOrder(entity, user));
@@ -633,6 +739,7 @@ public static class ApiEndpoints
         entity.FailReason = request.Reason?.Trim() ?? string.Empty;
         entity.Progress = 0.5;
         entity.Status = OrderStatus.DeliveryFailed;
+        NotificationOps.AddOrderDeliveryFailed(db, entity);
         db.SaveChanges();
         var user = db.Users.AsNoTracking().FirstOrDefault(item => item.Id == entity.UserId);
         return Results.Ok(ToOrder(entity, user));
@@ -649,14 +756,15 @@ public static class ApiEndpoints
             return Results.Json(new ErrorDto { Message = error }, statusCode: 400);
         if (HasDuplicate(db, n.Email, n.Digits, null, out error))
             return Results.Json(new ErrorDto { Message = error }, statusCode: 400);
-        db.Users.Add(new UserEntity
+        var courier = new UserEntity
         {
             FullName = n.FullName,
             Phone = n.Phone,
             Email = n.Email,
-            Password = n.Password,
             IsCourier = true
-        });
+        };
+        courier.Password = PasswordService.Hash(courier, n.Password);
+        db.Users.Add(courier);
         db.SaveChanges();
         return Results.Ok();
     }
@@ -674,7 +782,7 @@ public static class ApiEndpoints
         user.Phone = n.Phone;
         user.Email = n.Email;
         if (n.Password.Length > 0)
-            user.Password = n.Password;
+            user.Password = PasswordService.Hash(user, n.Password);
         foreach (var order in db.Orders.Include(item => item.Lines).Where(item => item.CourierId == id))
         {
             order.CourierName = n.FullName;
@@ -697,18 +805,513 @@ public static class ApiEndpoints
         return Results.Ok();
     }
 
+    private static IResult ListFavorites(ClaimsPrincipal principal, AppDbContext db)
+    {
+        var userId = UserId(principal);
+        var productIds = db.Favorites
+            .AsNoTracking()
+            .Where(item => item.UserId == userId)
+            .OrderByDescending(item => item.Id)
+            .Select(item => item.ProductId)
+            .ToList();
+
+        if (productIds.Count == 0)
+            return Results.Ok(new List<ProductDto>());
+
+        var names = CategoryNames(db);
+        var products = db.Products
+            .AsNoTracking()
+            .Where(item => productIds.Contains(item.Id))
+            .ToDictionary(item => item.Id);
+
+        var ordered = productIds
+            .Where(products.ContainsKey)
+            .Select(id => ToProduct(products[id], NameOf(names, products[id].CategoryId)))
+            .ToList();
+
+        return Results.Ok(ordered);
+    }
+
+    private static IResult AddFavorite(string productId, ClaimsPrincipal principal, AppDbContext db)
+    {
+        var userId = UserId(principal);
+        if (string.IsNullOrWhiteSpace(productId) || !db.Products.Any(item => item.Id == productId))
+            return Results.NotFound();
+
+        if (!db.Favorites.Any(item => item.UserId == userId && item.ProductId == productId))
+        {
+            db.Favorites.Add(new FavoriteEntity { UserId = userId, ProductId = productId });
+            db.SaveChanges();
+        }
+
+        return Results.Ok();
+    }
+
+    private static IResult RemoveFavorite(string productId, ClaimsPrincipal principal, AppDbContext db)
+    {
+        var userId = UserId(principal);
+        var rows = db.Favorites.Where(item => item.UserId == userId && item.ProductId == productId);
+        db.Favorites.RemoveRange(rows);
+        db.SaveChanges();
+        return Results.Ok();
+    }
+
+    private static IResult ListNotifications(ClaimsPrincipal principal, AppDbContext db)
+    {
+        var userId = UserId(principal);
+        var rows = db.Notifications
+            .AsNoTracking()
+            .Where(item => item.UserId == userId)
+            .OrderByDescending(item => item.Id)
+            .Take(100)
+            .Select(item => new NotificationDto
+            {
+                Id = item.Id,
+                Kind = (int)item.Kind,
+                Title = item.Title,
+                Message = item.Message,
+                TimeText = item.TimeText,
+                OrderNumber = item.OrderNumber,
+                IsRead = item.IsRead
+            })
+            .ToList();
+
+        return Results.Ok(rows);
+    }
+
+    private static IResult MarkAllNotificationsRead(ClaimsPrincipal principal, AppDbContext db)
+    {
+        var userId = UserId(principal);
+        foreach (var row in db.Notifications.Where(item => item.UserId == userId && !item.IsRead))
+            row.IsRead = true;
+        db.SaveChanges();
+        return Results.Ok();
+    }
+
+    private static IResult NotifyCustomersBroadcast(BroadcastRequest request, AppDbContext db)
+    {
+        var count = NotificationOps.NotifyCustomers(db, request.Title, request.Message);
+        return Results.Ok(new BroadcastNotifyResponse { Count = count });
+    }
+
+    private static IResult ListCampaigns(AppDbContext db)
+    {
+        CampaignOps.EnsureCurrent(db);
+        var rows = db.DiscountCampaigns
+            .AsNoTracking()
+            .Include(item => item.Targets)
+            .OrderByDescending(item => item.Id)
+            .ToList()
+            .Select(ToCampaign)
+            .ToList();
+        return Results.Ok(rows);
+    }
+
+    private static IResult SaveCampaign(DiscountCampaignDto dto, AppDbContext db)
+    {
+        var title = dto.Title.Trim();
+        if (title.Length == 0)
+            return Results.Json(new ErrorDto { Message = "Kampanya başlığını yazın." }, statusCode: 400);
+
+        if (dto.Percent is < 1 or > 90)
+            return Results.Json(new ErrorDto { Message = "İndirim oranı 1 ile 90 arasında olmalı." }, statusCode: 400);
+
+        if (dto.Scope == CampaignOps.ScopeCategories && dto.CategoryIds.Count == 0)
+            return Results.Json(new ErrorDto { Message = "En az bir kategori seçin." }, statusCode: 400);
+
+        if (dto.Scope == CampaignOps.ScopeProducts && dto.ProductIds.Count == 0)
+            return Results.Json(new ErrorDto { Message = "En az bir ürün seçin." }, statusCode: 400);
+
+        var couponCode = string.Empty;
+        if (dto.Scope == CampaignOps.ScopeCoupon)
+        {
+            couponCode = CampaignOps.NormalizeCoupon(dto.CouponCode);
+            if (couponCode.Length < 4)
+                return Results.Json(new ErrorDto { Message = "Kupon kodu en az 4 karakter olmalı." }, statusCode: 400);
+
+            var taken = db.DiscountCampaigns.Any(item =>
+                item.Id != dto.Id
+                && item.Scope == CampaignOps.ScopeCoupon
+                && item.CouponCode == couponCode);
+            if (taken)
+                return Results.Json(new ErrorDto { Message = "Bu kupon kodu zaten kullanılıyor." }, statusCode: 400);
+        }
+
+        if (dto.EndAt is DateTime end && end.Date < dto.StartAt.Date)
+            return Results.Json(new ErrorDto { Message = "Bitiş tarihi başlangıçtan önce olamaz." }, statusCode: 400);
+
+        var entity = dto.Id > 0
+            ? db.DiscountCampaigns
+                .Include(item => item.Targets)
+                .Include(item => item.Snapshots)
+                .FirstOrDefault(item => item.Id == dto.Id)
+            : null;
+        var isNew = entity is null;
+        entity ??= new DiscountCampaignEntity();
+
+        if (entity.IsApplied)
+            CampaignOps.Revert(db, entity);
+
+        entity.Title = title;
+        entity.Percent = decimal.Round(dto.Percent, 0);
+        entity.Scope = dto.Scope;
+        entity.StartAt = dto.StartAt.Date;
+        entity.EndAt = dto.EndAt?.Date.AddDays(1).AddTicks(-1);
+        entity.IsActive = dto.IsActive;
+        entity.CouponCode = couponCode;
+
+        entity.Targets.Clear();
+        if (dto.Scope == CampaignOps.ScopeCategories)
+        {
+            foreach (var id in dto.CategoryIds.Distinct())
+                entity.Targets.Add(new DiscountCampaignTargetEntity { CategoryId = id });
+        }
+        else if (dto.Scope == CampaignOps.ScopeProducts)
+        {
+            foreach (var id in dto.ProductIds.Distinct())
+                entity.Targets.Add(new DiscountCampaignTargetEntity { ProductId = id });
+        }
+
+        if (isNew)
+            db.DiscountCampaigns.Add(entity);
+
+        db.SaveChanges();
+
+        if (CampaignOps.ShouldApply(entity) && entity.Scope != CampaignOps.ScopeCoupon)
+        {
+            db.Entry(entity).Collection(item => item.Targets).Load();
+            CampaignOps.Apply(db, entity);
+            db.SaveChanges();
+        }
+
+        return Results.Ok(ToCampaign(entity));
+    }
+
+    private static IResult DeleteCampaign(int id, AppDbContext db)
+    {
+        var entity = db.DiscountCampaigns
+            .Include(item => item.Targets)
+            .Include(item => item.Snapshots)
+            .FirstOrDefault(item => item.Id == id);
+        if (entity is null)
+            return Results.Ok();
+
+        if (entity.IsApplied)
+            CampaignOps.Revert(db, entity);
+
+        db.DiscountCampaigns.Remove(entity);
+        db.SaveChanges();
+        return Results.Ok();
+    }
+
+    private static IResult ValidateCoupon(string code, AppDbContext db)
+    {
+        var coupon = CampaignOps.FindActiveCoupon(db, code);
+        return coupon is null
+            ? Results.NotFound(new ErrorDto { Message = "Kupon kodu geçersiz veya süresi dolmuş." })
+            : Results.Ok(ToCampaign(coupon));
+    }
+
+    private static IResult ListBanners(AppDbContext db) =>
+        Results.Ok(db.HomeBanners
+            .AsNoTracking()
+            .OrderByDescending(item => item.IsActive)
+            .ThenByDescending(item => item.Id)
+            .Select(item => new HomeBannerDto
+            {
+                Id = item.Id,
+                Eyebrow = item.Eyebrow,
+                Title = item.Title,
+                ImageUrl = item.ImageUrl,
+                IsActive = item.IsActive
+            })
+            .ToList());
+
+    private static IResult SaveBanner(HomeBannerDto dto, AppDbContext db)
+    {
+        var title = dto.Title.Trim();
+        var eyebrow = dto.Eyebrow.Trim();
+        if (title.Length == 0 || eyebrow.Length == 0)
+            return Results.Json(new ErrorDto { Message = "Üst yazı ve başlığı yazın." }, statusCode: 400);
+
+        var entity = dto.Id > 0 ? db.HomeBanners.FirstOrDefault(item => item.Id == dto.Id) : null;
+        var isNew = entity is null;
+        entity ??= new HomeBannerEntity();
+        entity.Eyebrow = eyebrow;
+        entity.Title = title;
+        entity.ImageUrl = dto.ImageUrl.Trim();
+        entity.IsActive = dto.IsActive;
+
+        if (isNew)
+            db.HomeBanners.Add(entity);
+
+        db.SaveChanges();
+
+        if (entity.IsActive)
+        {
+            foreach (var banner in db.HomeBanners)
+                banner.IsActive = banner.Id == entity.Id;
+            db.SaveChanges();
+        }
+
+        return Results.Ok(new HomeBannerDto
+        {
+            Id = entity.Id,
+            Eyebrow = entity.Eyebrow,
+            Title = entity.Title,
+            ImageUrl = entity.ImageUrl,
+            IsActive = entity.IsActive
+        });
+    }
+
+    private static IResult DeleteBanner(int id, AppDbContext db)
+    {
+        var entity = db.HomeBanners.FirstOrDefault(item => item.Id == id);
+        if (entity is not null)
+        {
+            db.HomeBanners.Remove(entity);
+            db.SaveChanges();
+        }
+        return Results.Ok();
+    }
+
+    private static IResult ActivateBanner(int id, AppDbContext db)
+    {
+        foreach (var banner in db.HomeBanners)
+            banner.IsActive = banner.Id == id;
+        db.SaveChanges();
+        return Results.Ok();
+    }
+
+    private static IResult ListBroadcasts(AppDbContext db) =>
+        Results.Ok(db.Broadcasts
+            .AsNoTracking()
+            .OrderByDescending(item => item.Id)
+            .Select(item => new BroadcastDto
+            {
+                Id = item.Id,
+                Title = item.Title,
+                Message = item.Message,
+                SentAt = item.SentAt
+            })
+            .ToList());
+
+    private static IResult CreateBroadcast(BroadcastRequest request, AppDbContext db)
+    {
+        var title = request.Title.Trim();
+        var message = request.Message.Trim();
+        if (title.Length == 0 || message.Length == 0)
+            return Results.Json(new ErrorDto { Message = "Başlık ve metni yazın." }, statusCode: 400);
+
+        var entity = new BroadcastEntity
+        {
+            Title = title,
+            Message = message,
+            SentAt = DateTime.Now
+        };
+        db.Broadcasts.Add(entity);
+        db.SaveChanges();
+        return Results.Ok(new BroadcastDto
+        {
+            Id = entity.Id,
+            Title = entity.Title,
+            Message = entity.Message,
+            SentAt = entity.SentAt
+        });
+    }
+
+    private static async Task<IResult> UploadImage(HttpRequest httpRequest, IWebHostEnvironment env)
+    {
+        if (!httpRequest.HasFormContentType)
+            return Results.Json(new ErrorDto { Message = "Görsel dosyası gerekli." }, statusCode: 400);
+
+        var form = await httpRequest.ReadFormAsync();
+        var file = form.Files.GetFile("file") ?? form.Files.FirstOrDefault();
+        if (file is null || file.Length == 0)
+            return Results.Json(new ErrorDto { Message = "Boş dosya yüklenemez." }, statusCode: 400);
+
+        if (file.Length > 5 * 1024 * 1024)
+            return Results.Json(new ErrorDto { Message = "Görsel en fazla 5 MB olabilir." }, statusCode: 400);
+
+        var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+        if (ext is not (".jpg" or ".jpeg" or ".png" or ".webp"))
+            return Results.Json(new ErrorDto { Message = "Yalnızca JPG, PNG veya WEBP görselleri desteklenir." }, statusCode: 400);
+
+        var folder = Path.Combine(env.ContentRootPath, "wwwroot", "uploads");
+        Directory.CreateDirectory(folder);
+        var fileName = $"{Guid.NewGuid():N}{ext}";
+        var fullPath = Path.Combine(folder, fileName);
+
+        await using (var stream = File.Create(fullPath))
+            await file.CopyToAsync(stream);
+
+        var url = $"{httpRequest.Scheme}://{httpRequest.Host}/uploads/{fileName}";
+        return Results.Ok(new UploadResponse { Url = url });
+    }
+
+    private static IResult GetAdminDashboard(AppDbContext db)
+    {
+        var today = DateTime.Today;
+        var orders = db.Orders.AsNoTracking().Include(item => item.Lines).OrderByDescending(item => item.CreatedAt).ToList();
+        var nonCancelled = orders.Where(item => item.Status is not OrderStatus.Cancelled and not OrderStatus.DeliveryFailed).ToList();
+        var todayOrders = orders.Where(item => item.CreatedAt >= today).ToList();
+        var todayRevenue = todayOrders
+            .Where(item => item.Status is not OrderStatus.Cancelled and not OrderStatus.DeliveryFailed)
+            .Sum(item => item.Total);
+
+        var products = db.Products.AsNoTracking().ToList();
+        var names = CategoryNames(db);
+        var lowStock = products
+            .Where(item => item.Stock <= 5)
+            .OrderBy(item => item.Stock)
+            .ThenBy(item => item.Name)
+            .Take(10)
+            .Select(item => ToProduct(item, NameOf(names, item.CategoryId)))
+            .ToList();
+
+        var recent = orders.Take(5).ToList();
+        var recentUserIds = recent.Select(item => item.UserId).Distinct().ToList();
+        var users = db.Users.AsNoTracking().Where(item => recentUserIds.Contains(item.Id)).ToDictionary(item => item.Id);
+
+        return Results.Ok(new AdminDashboardDto
+        {
+            TodayRevenue = todayRevenue,
+            TotalRevenue = nonCancelled.Sum(item => item.Total),
+            TodayOrderCount = todayOrders.Count,
+            ActiveOrderCount = orders.Count(item => item.Status is OrderStatus.New or OrderStatus.Preparing or OrderStatus.OnTheWay),
+            DeliveredOrderCount = orders.Count(item => item.Status is OrderStatus.Delivered),
+            CancelledOrderCount = orders.Count(item => item.Status is OrderStatus.Cancelled or OrderStatus.DeliveryFailed),
+            CustomerCount = db.Users.Count(item => !item.IsAdmin && !item.IsCourier),
+            LowStockCount = products.Count(item => item.Stock is > 0 and <= 5),
+            OutOfStockCount = products.Count(item => item.Stock <= 0),
+            ActiveProductCount = products.Count(item => item.IsActive && item.Stock > 0),
+            RecentOrders = recent.Select(item => ToOrder(item, users.GetValueOrDefault(item.UserId))).ToList(),
+            LowStockProducts = lowStock
+        });
+    }
+
+    private static IResult GetAdminCustomers(AppDbContext db)
+    {
+        var customers = db.Users
+            .AsNoTracking()
+            .Where(item => !item.IsAdmin && !item.IsCourier)
+            .OrderBy(item => item.FullName)
+            .ToList();
+
+        var stats = db.Orders
+            .AsNoTracking()
+            .GroupBy(item => item.UserId)
+            .Select(group => new
+            {
+                UserId = group.Key,
+                OrderCount = group.Count(),
+                TotalSpent = group
+                    .Where(order => order.Status != OrderStatus.Cancelled && order.Status != OrderStatus.DeliveryFailed)
+                    .Sum(order => order.Total),
+                LastOrderAt = group.Max(order => (DateTime?)order.CreatedAt)
+            })
+            .ToDictionary(item => item.UserId);
+
+        return Results.Ok(customers.Select(user =>
+        {
+            stats.TryGetValue(user.Id, out var stat);
+            return new AdminCustomerDto
+            {
+                Id = user.Id,
+                FullName = user.FullName,
+                Phone = user.Phone,
+                Email = user.Email,
+                OrderCount = stat?.OrderCount ?? 0,
+                TotalSpent = stat?.TotalSpent ?? 0m,
+                LastOrderAt = stat?.LastOrderAt
+            };
+        }).ToList());
+    }
+
+    private static IResult GetAdminReports(AppDbContext db, int days = 30)
+    {
+        days = Math.Clamp(days, 1, 365);
+        var since = DateTime.Today.AddDays(-(days - 1));
+        var orders = db.Orders
+            .AsNoTracking()
+            .Include(item => item.Lines)
+            .Where(item => item.CreatedAt >= since)
+            .ToList();
+
+        var validOrders = orders
+            .Where(item => item.Status is not OrderStatus.Cancelled and not OrderStatus.DeliveryFailed)
+            .ToList();
+        var revenue = validOrders.Sum(item => item.Total);
+
+        var topProducts = validOrders
+            .SelectMany(item => item.Lines)
+            .GroupBy(line => line.Name)
+            .Select(group => new TopProductDto
+            {
+                Name = group.Key,
+                Quantity = group.Sum(line => line.Quantity),
+                Revenue = group.Sum(line => line.Price * line.Quantity)
+            })
+            .OrderByDescending(item => item.Quantity)
+            .ThenByDescending(item => item.Revenue)
+            .Take(10)
+            .ToList();
+
+        return Results.Ok(new AdminReportDto
+        {
+            Days = days,
+            Revenue = revenue,
+            OrderCount = orders.Count,
+            DeliveredCount = orders.Count(item => item.Status is OrderStatus.Delivered),
+            CancelledCount = orders.Count(item => item.Status is OrderStatus.Cancelled),
+            FailedCount = orders.Count(item => item.Status is OrderStatus.DeliveryFailed),
+            AverageOrderValue = validOrders.Count == 0 ? 0 : decimal.Round(revenue / validOrders.Count, 2),
+            TopProducts = topProducts
+        });
+    }
+
+    private static DiscountCampaignDto ToCampaign(DiscountCampaignEntity entity) => new()
+    {
+        Id = entity.Id,
+        Title = entity.Title,
+        Percent = entity.Percent,
+        Scope = entity.Scope,
+        StartAt = entity.StartAt,
+        EndAt = entity.EndAt,
+        IsActive = entity.IsActive,
+        IsApplied = entity.IsApplied,
+        CouponCode = entity.CouponCode,
+        CategoryIds = entity.Targets.Where(item => item.CategoryId is int).Select(item => item.CategoryId!.Value).ToList(),
+        ProductIds = entity.Targets.Where(item => !string.IsNullOrWhiteSpace(item.ProductId)).Select(item => item.ProductId!).ToList()
+    };
+
+    private static string GenerateOrderNumber(DateTime createdAt) =>
+        $"MM-{createdAt:ddHHmmss}-{Random.Shared.Next(1000, 9999)}";
+
     public class ActiveRequest
     {
         public bool IsActive { get; set; }
     }
 
-    private static List<OrderDto> LoadOrders(AppDbContext db, Func<OrderEntity, bool> match)
+    private static List<OrderDto> LoadOrders(AppDbContext db, Expression<Func<OrderEntity, bool>> match)
     {
-        var users = db.Users.AsNoTracking().ToDictionary(item => item.Id);
-        return db.Orders.AsNoTracking().Include(item => item.Lines)
-            .OrderByDescending(item => item.CreatedAt)
-            .ToList()
+        var orders = db.Orders
+            .AsNoTracking()
+            .Include(item => item.Lines)
             .Where(match)
+            .OrderByDescending(item => item.CreatedAt)
+            .ToList();
+
+        if (orders.Count == 0)
+            return [];
+
+        var userIds = orders.Select(item => item.UserId).Distinct().ToList();
+        var users = db.Users
+            .AsNoTracking()
+            .Where(item => userIds.Contains(item.Id))
+            .ToDictionary(item => item.Id);
+
+        return orders
             .Select(item => ToOrder(item, users.GetValueOrDefault(item.UserId)))
             .ToList();
     }
@@ -819,12 +1422,23 @@ public static class ApiEndpoints
         var value = username.Trim();
         if (value.Length == 0)
             return null;
-        var users = db.Users.ToList();
-        var email = users.FirstOrDefault(item => item.Email.Equals(value, StringComparison.OrdinalIgnoreCase));
-        if (email is not null)
-            return email;
+
+        var lowered = value.ToLowerInvariant();
+        var byEmail = db.Users.FirstOrDefault(item => item.Email.ToLower() == lowered);
+        if (byEmail is not null)
+            return byEmail;
+
         var digits = NormalizePhone(value);
-        return users.FirstOrDefault(item => NormalizePhone(item.Phone) == digits);
+        if (digits.Length < 10)
+            return null;
+
+        var phoneMatch = db.Users
+            .AsNoTracking()
+            .Select(item => new { item.Id, item.Phone })
+            .ToList()
+            .FirstOrDefault(item => NormalizePhone(item.Phone) == digits);
+
+        return phoneMatch is null ? null : db.Users.FirstOrDefault(item => item.Id == phoneMatch.Id);
     }
 
     private static bool TryNormalizeCustomer(
@@ -866,13 +1480,19 @@ public static class ApiEndpoints
     private static bool HasDuplicate(AppDbContext db, string email, string digits, int? excludeUserId, out string error)
     {
         error = string.Empty;
-        var users = db.Users.ToList();
-        if (users.Any(item => item.Id != excludeUserId && item.Email.Equals(email, StringComparison.OrdinalIgnoreCase)))
+        var lowered = email.ToLowerInvariant();
+        if (db.Users.Any(item => item.Id != excludeUserId && item.Email.ToLower() == lowered))
         {
             error = "Bu e-posta ile kayıtlı bir hesap var.";
             return true;
         }
-        if (users.Any(item => item.Id != excludeUserId && NormalizePhone(item.Phone) == digits))
+
+        var phones = db.Users
+            .AsNoTracking()
+            .Where(item => item.Id != excludeUserId)
+            .Select(item => item.Phone)
+            .ToList();
+        if (phones.Any(phone => NormalizePhone(phone) == digits))
         {
             error = "Bu telefon ile kayıtlı bir hesap var.";
             return true;
