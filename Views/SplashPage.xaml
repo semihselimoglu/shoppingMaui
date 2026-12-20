@@ -30,7 +30,7 @@
                    VerticalOptions="Center" />
         </Border>
 
-        <Label Text="MAHALLE&#x0a;MARKET"
+        <Label Text="SANAL&#x0a;MARKET"
                FontFamily="MontserratBold"
                FontSize="32"
                TextColor="{StaticResource Primary}"

@@ -34,7 +34,7 @@
                     </Border>
                     <VerticalStackLayout Spacing="0" VerticalOptions="Center"
                                          IsVisible="{Binding IsSidebarExpanded}">
-                        <Label Text="Market Intelligence"
+                        <Label Text="Sanal Market"
                                FontFamily="MontserratSemiBold"
                                FontSize="16"
                                TextColor="{StaticResource OnPrimaryContainer}" />
@@ -671,7 +671,10 @@
                                                     <Border.StrokeShape>
                                                         <RoundRectangle CornerRadius="4" />
                                                     </Border.StrokeShape>
-                                                    <Image Source="{Binding ImageUrl}" Aspect="AspectFill" />
+                                                    <Image Source="{Binding ImageUrl, Converter={StaticResource MediaUrlConverter}}"
+                                                           Aspect="AspectFill"
+                                                           HorizontalOptions="Fill"
+                                                           VerticalOptions="Fill" />
                                                 </Border>
                                                 <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
                                                     <Label Text="{Binding Name}"

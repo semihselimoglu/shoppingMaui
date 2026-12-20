@@ -54,9 +54,11 @@ public partial class AdminSettingsViewModel : ObservableObject
         };
     }
 
-    public void Reload()
+    public void Reload() => _ = ReloadAsync();
+
+    public async Task ReloadAsync()
     {
-        _settings.Reload();
+        await Task.Run(() => _settings.Reload());
         var current = _settings.Current;
         DeliveryFeeText = current.DeliveryFee.ToString("0.##");
         MinCartText = current.MinCartAmount.ToString("0.##");

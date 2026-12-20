@@ -32,7 +32,7 @@
                         <TapGestureRecognizer Tapped="OnCardTapped" />
                     </Border.GestureRecognizers>
                     <Grid>
-                        <Image Source="{Binding ImageUrl}"
+                        <Image Source="{Binding ImageUrl, Converter={StaticResource MediaUrlConverter}}"
                                Aspect="AspectFit"
                                HorizontalOptions="Fill"
                                VerticalOptions="Fill" />

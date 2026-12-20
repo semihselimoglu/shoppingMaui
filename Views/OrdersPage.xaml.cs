@@ -14,4 +14,11 @@ public partial class OrdersPage : ContentPage
         InitializeComponent();
         BindingContext = viewModel;
     }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        if (BindingContext is OrdersViewModel viewModel)
+            await viewModel.RefreshOrdersCommand.ExecuteAsync(null);
+    }
 }

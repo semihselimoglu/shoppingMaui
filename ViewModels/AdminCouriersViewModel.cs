@@ -70,9 +70,11 @@ public partial class AdminCouriersViewModel : ObservableObject
         };
     }
 
-    public void Reload()
+    public void Reload() => _ = ReloadAsync();
+
+    public async Task ReloadAsync()
     {
-        _all = _auth.GetCouriers().ToList();
+        _all = (await Task.Run(() => _auth.GetCouriers())).ToList();
         Refresh();
     }
 

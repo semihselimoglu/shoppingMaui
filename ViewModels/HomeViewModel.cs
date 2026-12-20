@@ -12,6 +12,8 @@ public partial class HomeViewModel : ObservableObject
     private readonly CartService _cart;
     private readonly AddressService _addresses;
     private readonly NotificationService _notifications;
+    private DateTime _loadedAt;
+    private bool _loading;
 
     public string DeliveryAddress => _addresses.Selected?.Summary ?? "Adres ekle";
 
@@ -25,6 +27,14 @@ public partial class HomeViewModel : ObservableObject
 
     [ObservableProperty]
     public partial PromoBanner Banner { get; set; } = new();
+
+    [ObservableProperty]
+    public partial ImageSource? BannerImage { get; set; }
+
+    public bool HasBannerImage => BannerImage is not null;
+
+    partial void OnBannerImageChanged(ImageSource? value) =>
+        OnPropertyChanged(nameof(HasBannerImage));
 
     public ObservableCollection<CategoryChip> Chips { get; } = [];
     public ObservableCollection<Product> CampaignProducts { get; } = [];
@@ -47,69 +57,62 @@ public partial class HomeViewModel : ObservableObject
             if (e.PropertyName == nameof(NotificationService.UnreadCount))
                 OnPropertyChanged(nameof(NotificationCount));
         };
-        Reload();
     }
 
-    public void Reload()
-    {
-        Banner = _catalog.GetBanner();
+    public Task EnsureLoadedAsync() => ReloadAsync(force: true);
 
-        Chips.Clear();
-        foreach (var chip in _catalog.GetChips())
-            Chips.Add(chip);
-
-        CampaignProducts.Clear();
-        foreach (var product in _catalog.GetCampaignProducts())
-            CampaignProducts.Add(product);
-
-        Categories.Clear();
-        foreach (var category in _catalog.GetCategories())
-            Categories.Add(category);
-
-        FrequentProducts.Clear();
-        foreach (var product in _catalog.GetFrequentProducts())
-            FrequentProducts.Add(product);
-    }
+    public void Reload() => _ = ReloadAsync();
 
     [RelayCommand]
-    private async Task RefreshAsync()
+    private Task RefreshAsync() => ReloadAsync(force: true);
+
+    private async Task ReloadAsync(bool force = false)
     {
+        if (_loading)
+            return;
+
+        if (!force && _loadedAt != default && DateTime.UtcNow - _loadedAt < TimeSpan.FromSeconds(20))
+            return;
+
+        _loading = true;
         IsRefreshing = true;
         try
         {
-            var data = await Task.Run(() =>
-            {
-                _notifications.Reload();
-                return (
-                    Banner: _catalog.GetBanner(),
-                    Chips: _catalog.GetChips(),
-                    Campaigns: _catalog.GetCampaignProducts(),
-                    Categories: _catalog.GetCategories(),
-                    Frequent: _catalog.GetFrequentProducts()
-                );
-            });
+            var bannerTask = Task.Run(() => _catalog.GetBanner());
+            var categoriesTask = Task.Run(() => _catalog.GetCategories());
+            var campaignsTask = Task.Run(() => _catalog.GetCampaignProducts());
+            var frequentTask = Task.Run(() => _catalog.GetFrequentProducts());
+            var notificationsTask = Task.Run(() => _notifications.Reload());
 
-            Banner = data.Banner;
+            await Task.WhenAll(bannerTask, categoriesTask, campaignsTask, frequentTask, notificationsTask);
+
+            Banner = bannerTask.Result;
+            BannerImage = await Helpers.MediaImages.LoadAsync(Banner.ImageUrl);
+            OnPropertyChanged(nameof(HasBannerImage));
+            var categories = categoriesTask.Result;
 
             Chips.Clear();
-            foreach (var chip in data.Chips)
+            foreach (var chip in _catalog.GetChips())
                 Chips.Add(chip);
 
             CampaignProducts.Clear();
-            foreach (var product in data.Campaigns)
+            foreach (var product in campaignsTask.Result)
                 CampaignProducts.Add(product);
 
             Categories.Clear();
-            foreach (var category in data.Categories)
+            foreach (var category in categories)
                 Categories.Add(category);
 
             FrequentProducts.Clear();
-            foreach (var product in data.Frequent)
+            foreach (var product in frequentTask.Result)
                 FrequentProducts.Add(product);
+
+            _loadedAt = DateTime.UtcNow;
         }
         finally
         {
             IsRefreshing = false;
+            _loading = false;
         }
     }
 

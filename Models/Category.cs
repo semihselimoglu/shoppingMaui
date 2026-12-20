@@ -12,4 +12,6 @@ public class Category
 
     public string IconGlyph => Helpers.CategoryIcons.Glyph(IconKey);
     public string ProductCountText => ProductCount.ToString();
+    public bool HasImage => !string.IsNullOrWhiteSpace(ImageUrl);
+    public bool ShowIcon => !HasImage;
 }

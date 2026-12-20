@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using ShoppingMaui.Helpers;
 using ShoppingMaui.Models;
 using ShoppingMaui.Services.Api;
 
@@ -12,8 +13,11 @@ public partial class CartService : ObservableObject
     private readonly ICatalogService _catalog;
     private readonly CampaignService _campaigns;
     private readonly StoreSettingsService _settings;
+    private readonly object _persistGate = new();
+    private CancellationTokenSource? _persistCts;
     private bool _suppressPersist;
     private string _couponCode = string.Empty;
+    private decimal _couponPercent;
     private decimal _discount;
 
     public ObservableCollection<CartLine> Lines { get; } = [];
@@ -52,14 +56,14 @@ public partial class CartService : ObservableObject
         _auth.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(AuthService.UserId) or null)
-                Load();
+                _ = Task.Run(Load);
         };
         _settings.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(StoreSettingsService.Current) or null)
-                Recalculate();
+                UiThread.Invoke(Recalculate);
         };
-        Load();
+        _ = Task.Run(Load);
     }
 
     public int GetQuantity(string productId) =>
@@ -68,14 +72,13 @@ public partial class CartService : ObservableObject
     public bool TryAdd(Product product, out string error)
     {
         error = string.Empty;
-        var live = _catalog.GetProduct(product.Id);
-        if (live is null || live.Stock <= 0)
+        if (product.Stock <= 0)
         {
             error = "Bu ürün tükendi.";
             return false;
         }
 
-        if (!live.IsActive)
+        if (!product.IsActive)
         {
             error = "Bu ürün satışta değil.";
             return false;
@@ -83,16 +86,16 @@ public partial class CartService : ObservableObject
 
         var existing = Lines.FirstOrDefault(line => line.Product.Id == product.Id);
         var quantity = existing?.Quantity ?? 0;
-        if (quantity >= live.Stock)
+        if (quantity >= product.Stock)
         {
-            error = $"Stokta {live.Stock} {live.Unit} kaldı.";
+            error = $"Stokta {product.Stock} {product.Unit} kaldı.";
             return false;
         }
 
         if (existing is not null)
             existing.Quantity++;
         else
-            Lines.Add(new CartLine { Product = live, Quantity = 1 });
+            Lines.Add(new CartLine { Product = product, Quantity = 1 });
 
         Recalculate();
         return true;
@@ -129,12 +132,20 @@ public partial class CartService : ObservableObject
         Recalculate();
     }
 
-    public void SyncWithCatalog()
+    public void Reload() => _ = Task.Run(Load);
+
+    public async Task SyncWithCatalogAsync()
     {
+        var snapshot = Lines.ToList();
+        var liveItems = await Task.Run(() =>
+            snapshot.Select(line => (Line: line, Live: _catalog.GetProduct(line.Product.Id))).ToList());
+
         _suppressPersist = true;
-        foreach (var line in Lines.ToList())
+        foreach (var (line, live) in liveItems)
         {
-            var live = _catalog.GetProduct(line.Product.Id);
+            if (!Lines.Contains(line))
+                continue;
+
             if (live is null || live.Stock <= 0 || !live.IsActive)
             {
                 Lines.Remove(line);
@@ -143,7 +154,8 @@ public partial class CartService : ObservableObject
 
             var quantity = Math.Min(line.Quantity, live.Stock);
             var index = Lines.IndexOf(line);
-            Lines[index] = new CartLine { Product = live, Quantity = quantity };
+            if (index >= 0)
+                Lines[index] = new CartLine { Product = live, Quantity = quantity };
         }
 
         Recalculate();
@@ -168,6 +180,7 @@ public partial class CartService : ObservableObject
         }
 
         _couponCode = coupon.CouponCode;
+        _couponPercent = coupon.Percent;
         SaveCoupon();
         Recalculate();
         return true;
@@ -176,6 +189,7 @@ public partial class CartService : ObservableObject
     public void ClearCoupon()
     {
         _couponCode = string.Empty;
+        _couponPercent = 0;
         SaveCoupon();
         Recalculate();
     }
@@ -195,19 +209,19 @@ public partial class CartService : ObservableObject
 
     private void Load()
     {
-        _suppressPersist = true;
-        Lines.Clear();
-
+        var mapped = new List<CartLine>();
         if (_auth.UserId is not null)
         {
             var cart = _api.Get<CartDto>("api/cart");
             foreach (var row in cart?.Items ?? [])
             {
-                var product = _catalog.GetProduct(row.ProductId);
+                var product = row.Product is not null
+                    ? MapProduct(row.Product)
+                    : _catalog.GetProduct(row.ProductId);
                 if (product is null || product.Stock <= 0 || !product.IsActive)
                     continue;
 
-                Lines.Add(new CartLine
+                mapped.Add(new CartLine
                 {
                     Product = product,
                     Quantity = Math.Min(row.Quantity, product.Stock)
@@ -215,10 +229,17 @@ public partial class CartService : ObservableObject
             }
         }
 
-        RestoreCoupon();
-        Recalculate();
-        _suppressPersist = false;
-        Persist();
+        UiThread.Invoke(() =>
+        {
+            _suppressPersist = true;
+            Lines.Clear();
+            foreach (var line in mapped)
+                Lines.Add(line);
+
+            RestoreCoupon();
+            Recalculate();
+            _suppressPersist = false;
+        });
     }
 
     private void Recalculate()
@@ -249,17 +270,23 @@ public partial class CartService : ObservableObject
             return;
         }
 
-        var coupon = _campaigns.FindActiveCoupon(_couponCode);
-        if (coupon is null)
+        if (_couponPercent <= 0)
         {
-            _couponCode = string.Empty;
-            _discount = 0;
-            SaveCoupon();
-            return;
+            var coupon = _campaigns.FindActiveCoupon(_couponCode);
+            if (coupon is null)
+            {
+                _couponCode = string.Empty;
+                _couponPercent = 0;
+                _discount = 0;
+                SaveCoupon();
+                return;
+            }
+
+            _couponCode = coupon.CouponCode;
+            _couponPercent = coupon.Percent;
         }
 
-        _couponCode = coupon.CouponCode;
-        _discount = decimal.Round(Subtotal * coupon.Percent / 100m, 2);
+        _discount = decimal.Round(Subtotal * _couponPercent / 100m, 2);
         if (_discount > Subtotal)
             _discount = Subtotal;
     }
@@ -271,6 +298,7 @@ public partial class CartService : ObservableObject
         _couponCode = _auth.UserId is null
             ? string.Empty
             : Preferences.Default.Get(CouponKey, string.Empty);
+        _couponPercent = 0;
     }
 
     private void SaveCoupon()
@@ -289,13 +317,53 @@ public partial class CartService : ObservableObject
         if (_suppressPersist || _auth.UserId is null)
             return;
 
-        _api.Put("api/cart", new CartDto
+        var payload = new CartDto
         {
             Items = Lines.Select(line => new CartItemDto
             {
                 ProductId = line.Product.Id,
                 Quantity = line.Quantity
             }).ToList()
-        });
+        };
+
+        CancellationToken token;
+        lock (_persistGate)
+        {
+            _persistCts?.Cancel();
+            _persistCts = new CancellationTokenSource();
+            token = _persistCts.Token;
+        }
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await Task.Delay(350, token);
+                if (!token.IsCancellationRequested)
+                    await _api.PutAsync("api/cart", payload, token);
+            }
+            catch (OperationCanceledException)
+            {
+            }
+        }, token);
     }
+
+    private Product MapProduct(ProductDto item) => new()
+    {
+        Id = item.Id,
+        CategoryId = item.CategoryId,
+        CategoryName = item.CategoryName,
+        Name = item.Name,
+        Description = item.Description,
+        Sku = item.Sku,
+        Unit = item.Unit,
+        Price = item.Price,
+        OriginalPrice = item.OriginalPrice,
+        ImageUrl = _api.MediaUrl(item.ImageUrl),
+        Badge = item.Badge,
+        IsDiscountBadge = item.IsDiscountBadge,
+        Stock = item.Stock,
+        IsActive = item.IsActive,
+        ExcludeFromMinCart = item.ExcludeFromMinCart
+    };
 }

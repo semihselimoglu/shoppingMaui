@@ -22,4 +22,5 @@ public interface ICatalogService
     void SaveProduct(Product product);
     void DeleteProduct(string id);
     void SetProductActive(string id, bool isActive);
+    void Invalidate();
 }

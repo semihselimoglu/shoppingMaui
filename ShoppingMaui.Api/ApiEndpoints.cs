@@ -197,7 +197,9 @@ public static class ApiEndpoints
             ?? db.HomeBanners.AsNoTracking().FirstOrDefault();
         return Results.Ok(new BannerDto
         {
-            Eyebrow = row?.Eyebrow ?? "Mahalle Market",
+            Eyebrow = string.IsNullOrWhiteSpace(row?.Eyebrow) || row.Eyebrow == "Mahalle Market"
+                ? "Sanal Market"
+                : row.Eyebrow,
             Title = row?.Title ?? "Taze ürünler kapında",
             ImageUrl = row?.ImageUrl ?? string.Empty
         });
@@ -232,7 +234,9 @@ public static class ApiEndpoints
         var isNew = entity is null;
         entity ??= new CategoryEntity();
         entity.Name = dto.Name.Trim();
-        entity.ImageUrl = dto.ImageUrl.Trim();
+        if (!TryNormalizeImageUrl(dto.ImageUrl, out var categoryImage, out var categoryImageError))
+            return Results.Json(new ErrorDto { Message = categoryImageError }, statusCode: 400);
+        entity.ImageUrl = categoryImage;
         entity.IconKey = string.IsNullOrWhiteSpace(dto.IconKey) ? "category" : dto.IconKey;
         entity.IsActive = dto.IsActive;
         if (isNew)
@@ -279,18 +283,19 @@ public static class ApiEndpoints
         return Results.Ok();
     }
 
-    private static IResult GetShopProducts(AppDbContext db, int? categoryId, string? q, bool campaigns = false, bool frequent = false)
+    private static IResult GetShopProducts(AppDbContext db, ClaimsPrincipal principal, int? categoryId, string? q, bool campaigns = false, bool frequent = false)
     {
         CampaignOps.EnsureCurrent(db);
+        var names = CategoryNames(db);
+        if (frequent)
+            return Results.Ok(GetFrequentProducts(db, principal, names));
+
         var query = db.Products.AsNoTracking().Where(item => item.IsActive && item.Stock > 0);
         if (campaigns)
             query = query.Where(item => item.IsCampaign);
-        else if (frequent)
-            query = query.Where(item => item.IsFrequent);
         else if (categoryId is int id)
             query = query.Where(item => item.CategoryId == id);
 
-        var names = CategoryNames(db);
         var items = query.ToList();
         if (!string.IsNullOrWhiteSpace(q))
         {
@@ -336,7 +341,9 @@ public static class ApiEndpoints
         entity.Unit = string.IsNullOrWhiteSpace(dto.Unit) ? "Adet" : dto.Unit.Trim();
         entity.Price = dto.Price;
         entity.OriginalPrice = dto.OriginalPrice is > 0 ? dto.OriginalPrice : null;
-        entity.ImageUrl = dto.ImageUrl.Trim();
+        if (!TryNormalizeImageUrl(dto.ImageUrl, out var productImage, out var productImageError))
+            return Results.Json(new ErrorDto { Message = productImageError }, statusCode: 400);
+        entity.ImageUrl = productImage;
         entity.Stock = Math.Max(0, dto.Stock);
         entity.ExcludeFromMinCart = dto.ExcludeFromMinCart;
         entity.IsActive = entity.Stock <= 0 ? false : dto.IsActive;
@@ -477,13 +484,25 @@ public static class ApiEndpoints
         return Results.Ok();
     }
 
-    private static IResult GetCart(ClaimsPrincipal principal, AppDbContext db) =>
-        Results.Ok(new CartDto
+    private static IResult GetCart(ClaimsPrincipal principal, AppDbContext db)
+    {
+        var names = CategoryNames(db);
+        var lines = db.CartLines.AsNoTracking().Where(item => item.UserId == UserId(principal)).ToList();
+        var ids = lines.Select(item => item.ProductId).Distinct().ToList();
+        var products = db.Products.AsNoTracking().Where(item => ids.Contains(item.Id)).ToDictionary(item => item.Id);
+
+        return Results.Ok(new CartDto
         {
-            Items = db.CartLines.AsNoTracking().Where(item => item.UserId == UserId(principal))
-                .Select(item => new CartItemDto { ProductId = item.ProductId, Quantity = item.Quantity })
-                .ToList()
+            Items = lines.Select(item => new CartItemDto
+            {
+                ProductId = item.ProductId,
+                Quantity = item.Quantity,
+                Product = products.TryGetValue(item.ProductId, out var product)
+                    ? ToProduct(product, NameOf(names, product.CategoryId))
+                    : null
+            }).ToList()
         });
+    }
 
     private static IResult SaveCart(CartDto dto, ClaimsPrincipal principal, AppDbContext db)
     {
@@ -609,6 +628,7 @@ public static class ApiEndpoints
             return Results.Json(new ErrorDto { Message = "Bu sipariş iptal edilemez." }, statusCode: 400);
 
         StockOps.Release(db, entity);
+        RestoreCart(db, entity);
         entity.Summary = "Sipariş iptal edildi.";
         entity.CancelReason = request.Reason?.Trim() ?? string.Empty;
         entity.Progress = 0;
@@ -631,6 +651,8 @@ public static class ApiEndpoints
 
         if (status is OrderStatus.Cancelled or OrderStatus.DeliveryFailed)
             StockOps.Release(db, entity);
+        if (status is OrderStatus.Cancelled)
+            RestoreCart(db, entity);
         else if (status is OrderStatus.Delivered && !StockOps.TryEnsureHeld(db, entity, out var holdError))
             return Results.Json(new ErrorDto { Message = holdError }, statusCode: 400);
 
@@ -1039,7 +1061,9 @@ public static class ApiEndpoints
         entity ??= new HomeBannerEntity();
         entity.Eyebrow = eyebrow;
         entity.Title = title;
-        entity.ImageUrl = dto.ImageUrl.Trim();
+        if (!TryNormalizeImageUrl(dto.ImageUrl, out var bannerImage, out var bannerImageError))
+            return Results.Json(new ErrorDto { Message = bannerImageError }, statusCode: 400);
+        entity.ImageUrl = bannerImage;
         entity.IsActive = dto.IsActive;
 
         if (isNew)
@@ -1145,8 +1169,33 @@ public static class ApiEndpoints
         await using (var stream = File.Create(fullPath))
             await file.CopyToAsync(stream);
 
-        var url = $"{httpRequest.Scheme}://{httpRequest.Host}/uploads/{fileName}";
+        var url = $"/uploads/{fileName}";
         return Results.Ok(new UploadResponse { Url = url });
+    }
+
+    private static bool TryNormalizeImageUrl(string? url, out string normalized, out string error)
+    {
+        normalized = (url ?? string.Empty).Trim();
+        error = string.Empty;
+        if (normalized.Length == 0)
+            return true;
+
+        if (normalized.Contains(":\\", StringComparison.Ordinal)
+            || normalized.StartsWith("\\\\", StringComparison.Ordinal)
+            || normalized.Contains("/com.companyname.shoppingmaui/", StringComparison.OrdinalIgnoreCase)
+            || normalized.Contains("\\com.companyname.shoppingmaui\\", StringComparison.OrdinalIgnoreCase))
+        {
+            error = "Görsel telefonda görünsün diye sunucuya yüklenmeli veya http(s) linki olmalı.";
+            return false;
+        }
+
+        if (Uri.TryCreate(normalized, UriKind.Absolute, out var uri)
+            && uri.AbsolutePath.StartsWith("/uploads/", StringComparison.OrdinalIgnoreCase))
+        {
+            normalized = uri.AbsolutePath;
+        }
+
+        return true;
     }
 
     private static IResult GetAdminDashboard(AppDbContext db)
@@ -1340,12 +1389,80 @@ public static class ApiEndpoints
         FailReason = entity.FailReason,
         Items = entity.Lines.Select(line => new OrderLineDto
         {
+            ProductId = line.ProductId,
             Name = line.Name,
             Quantity = line.Quantity,
             Price = line.Price,
             ImageUrl = line.ImageUrl
         }).ToList()
     };
+
+    private static List<ProductDto> GetFrequentProducts(AppDbContext db, ClaimsPrincipal principal, Dictionary<int, string> names)
+    {
+        var userId = principal.Identity?.IsAuthenticated == true ? UserId(principal) : 0;
+        var ranked = RankOrderedProducts(db, userId > 0 ? userId : null);
+        if (ranked.Count == 0 && userId > 0)
+            ranked = RankOrderedProducts(db, null);
+
+        if (ranked.Count == 0)
+        {
+            return db.Products.AsNoTracking()
+                .Where(item => item.IsActive && item.Stock > 0 && item.IsFrequent)
+                .ToList()
+                .Select(item => ToProduct(item, NameOf(names, item.CategoryId)))
+                .ToList();
+        }
+
+        var ids = ranked.Select(item => item.ProductId).ToList();
+        var products = db.Products.AsNoTracking()
+            .Where(item => ids.Contains(item.Id) && item.IsActive && item.Stock > 0)
+            .ToDictionary(item => item.Id);
+
+        return ranked
+            .Where(item => products.ContainsKey(item.ProductId))
+            .Select(item => ToProduct(products[item.ProductId], NameOf(names, products[item.ProductId].CategoryId)))
+            .ToList();
+    }
+
+    private static List<(string ProductId, int Quantity)> RankOrderedProducts(AppDbContext db, int? userId)
+    {
+        var orders = db.Orders.AsNoTracking()
+            .Where(item => item.Status != OrderStatus.Cancelled && item.Status != OrderStatus.DeliveryFailed);
+        if (userId is int id)
+            orders = orders.Where(item => item.UserId == id);
+
+        return orders
+            .SelectMany(item => item.Lines)
+            .Where(line => line.ProductId != "")
+            .GroupBy(line => line.ProductId)
+            .Select(group => new { ProductId = group.Key, Quantity = group.Sum(line => line.Quantity) })
+            .OrderByDescending(item => item.Quantity)
+            .Take(12)
+            .ToList()
+            .Select(item => (item.ProductId, item.Quantity))
+            .ToList();
+    }
+
+    private static void RestoreCart(AppDbContext db, OrderEntity entity)
+    {
+        foreach (var line in entity.Lines.Where(item => !string.IsNullOrWhiteSpace(item.ProductId) && item.Quantity > 0))
+        {
+            var existing = db.CartLines.FirstOrDefault(item => item.UserId == entity.UserId && item.ProductId == line.ProductId);
+            if (existing is null)
+            {
+                db.CartLines.Add(new CartLineEntity
+                {
+                    UserId = entity.UserId,
+                    ProductId = line.ProductId,
+                    Quantity = line.Quantity
+                });
+            }
+            else
+            {
+                existing.Quantity += line.Quantity;
+            }
+        }
+    }
 
     private static bool CanAdminChange(OrderStatus current, OrderStatus next) => next switch
     {

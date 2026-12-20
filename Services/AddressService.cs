@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using ShoppingMaui.Helpers;
 using ShoppingMaui.Models;
 using ShoppingMaui.Services.Api;
 
@@ -22,9 +23,9 @@ public partial class AddressService : ObservableObject
         _auth.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(AuthService.UserId) or null)
-                Load();
+                _ = Task.Run(Load);
         };
-        Load();
+        _ = Task.Run(Load);
     }
 
     public DeliveryAddress? Find(string? id) =>
@@ -90,38 +91,45 @@ public partial class AddressService : ObservableObject
 
     private void Load()
     {
-        Addresses.Clear();
-        Selected = null;
+        var rows = _auth.UserId is null
+            ? []
+            : _api.Get<List<AddressDto>>("api/addresses") ?? [];
 
-        if (_auth.UserId is null)
+        UiThread.Invoke(() =>
         {
-            Notify();
-            return;
-        }
+            Addresses.Clear();
+            Selected = null;
 
-        foreach (var row in _api.Get<List<AddressDto>>("api/addresses") ?? [])
-        {
-            Addresses.Add(new DeliveryAddress
+            if (_auth.UserId is null)
             {
-                Id = row.Id.ToString(),
-                Title = row.Title,
-                Detail = row.Detail,
-                IsDefault = row.IsDefault
-            });
-        }
+                Notify();
+                return;
+            }
 
-        var selected = Addresses.FirstOrDefault(item => item.Id == _auth.SelectedAddressId?.ToString())
-            ?? Addresses.FirstOrDefault(item => item.IsDefault)
-            ?? Addresses.FirstOrDefault();
+            foreach (var row in rows)
+            {
+                Addresses.Add(new DeliveryAddress
+                {
+                    Id = row.Id.ToString(),
+                    Title = row.Title,
+                    Detail = row.Detail,
+                    IsDefault = row.IsDefault
+                });
+            }
 
-        if (selected is not null)
-        {
-            Selected = selected;
-            foreach (var item in Addresses)
-                item.IsSelected = item.Id == selected.Id;
-        }
+            var selected = Addresses.FirstOrDefault(item => item.Id == _auth.SelectedAddressId?.ToString())
+                ?? Addresses.FirstOrDefault(item => item.IsDefault)
+                ?? Addresses.FirstOrDefault();
 
-        Notify();
+            if (selected is not null)
+            {
+                Selected = selected;
+                foreach (var item in Addresses)
+                    item.IsSelected = item.Id == selected.Id;
+            }
+
+            Notify();
+        });
     }
 
     private void Notify() => OnPropertyChanged(nameof(Selected));

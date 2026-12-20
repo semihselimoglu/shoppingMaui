@@ -88,7 +88,7 @@ public class AdminAnalyticsService
         return dto is null ? null : MapProduct(dto);
     }
 
-    private static Product MapProduct(ProductDto item) => new()
+    private Product MapProduct(ProductDto item) => new()
     {
         Id = item.Id,
         CategoryId = item.CategoryId,
@@ -99,7 +99,7 @@ public class AdminAnalyticsService
         Unit = item.Unit,
         Price = item.Price,
         OriginalPrice = item.OriginalPrice,
-        ImageUrl = item.ImageUrl,
+        ImageUrl = _api.MediaUrl(item.ImageUrl),
         Badge = item.Badge,
         IsDiscountBadge = item.IsDiscountBadge,
         Stock = item.Stock,

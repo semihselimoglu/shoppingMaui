@@ -14,7 +14,7 @@ public partial class StoreSettingsService : ObservableObject
     public StoreSettingsService(MarketApi api)
     {
         _api = api;
-        Reload();
+        _ = Task.Run(Reload);
     }
 
     public void Reload()

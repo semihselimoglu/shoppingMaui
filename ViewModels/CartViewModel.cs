@@ -70,9 +70,11 @@ public partial class CartViewModel : ObservableObject
         RefreshAddress();
     }
 
-    public void Reload()
+    public void Reload() => _ = ReloadAsync();
+
+    public async Task ReloadAsync()
     {
-        _cart.SyncWithCatalog();
+        await _cart.SyncWithCatalogAsync();
         Refresh();
         RefreshAddress();
     }
@@ -138,7 +140,7 @@ public partial class CartViewModel : ObservableObject
         if (order is null)
         {
             await Shell.Current.DisplayAlert("Sipariş", error, "Tamam");
-            _cart.SyncWithCatalog();
+            await _cart.SyncWithCatalogAsync();
             Refresh();
             return;
         }

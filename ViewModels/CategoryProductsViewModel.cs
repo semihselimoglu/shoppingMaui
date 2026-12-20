@@ -14,9 +14,12 @@ public partial class CategoryProductsViewModel : ObservableObject, IQueryAttribu
     [ObservableProperty]
     public partial string Title { get; set; } = "Ürünler";
 
+    [ObservableProperty]
+    public partial bool IsBusy { get; set; }
+
     public ObservableCollection<Product> Products { get; } = [];
     public bool HasItems => Products.Count > 0;
-    public bool IsEmpty => Products.Count == 0;
+    public bool IsEmpty => !IsBusy && Products.Count == 0;
 
     public CategoryProductsViewModel(ICatalogService catalog, CartService cart)
     {
@@ -24,7 +27,7 @@ public partial class CategoryProductsViewModel : ObservableObject, IQueryAttribu
         _cart = cart;
     }
 
-    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    public async void ApplyQueryAttributes(IDictionary<string, object> query)
     {
         Title = Read(query, "title") is { Length: > 0 } title
             ? Uri.UnescapeDataString(title)
@@ -32,20 +35,31 @@ public partial class CategoryProductsViewModel : ObservableObject, IQueryAttribu
 
         var search = Read(query, "q");
         var campaigns = Read(query, "campaigns") is "1" or "true";
-        IReadOnlyList<Product> items = !string.IsNullOrWhiteSpace(search)
-            ? _catalog.SearchProducts(Uri.UnescapeDataString(search))
-            : campaigns
-                ? _catalog.GetCampaignProducts()
-                : int.TryParse(Read(query, "categoryId"), out var categoryId)
-                    ? _catalog.GetProductsByCategory(categoryId)
-                    : [];
+        int.TryParse(Read(query, "categoryId"), out var categoryId);
 
-        Products.Clear();
-        foreach (var product in items)
-            Products.Add(product);
-
-        OnPropertyChanged(nameof(HasItems));
+        IsBusy = true;
         OnPropertyChanged(nameof(IsEmpty));
+        try
+        {
+            var items = await Task.Run(() =>
+                !string.IsNullOrWhiteSpace(search)
+                    ? _catalog.SearchProducts(Uri.UnescapeDataString(search))
+                    : campaigns
+                        ? _catalog.GetCampaignProducts()
+                        : categoryId > 0
+                            ? _catalog.GetProductsByCategory(categoryId)
+                            : []);
+
+            Products.Clear();
+            foreach (var product in items)
+                Products.Add(product);
+        }
+        finally
+        {
+            IsBusy = false;
+            OnPropertyChanged(nameof(HasItems));
+            OnPropertyChanged(nameof(IsEmpty));
+        }
     }
 
     [RelayCommand]

@@ -15,11 +15,11 @@ public partial class HomePage : ContentPage
         BindingContext = viewModel;
     }
 
-    protected override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
         if (BindingContext is HomeViewModel viewModel)
-            viewModel.Reload();
+            await viewModel.EnsureLoadedAsync();
     }
 
     private void OnSearchCompleted(object? sender, EventArgs e)

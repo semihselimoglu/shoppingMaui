@@ -21,6 +21,77 @@ public class MarketApi
     public string? Token { get; set; }
     public string BaseUrl { get; private set; }
 
+    public string MediaUrl(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+            return string.Empty;
+
+        var value = url.Trim();
+        if (File.Exists(value))
+            return value;
+
+        if (value.StartsWith("//", StringComparison.Ordinal))
+            value = "https:" + value;
+
+        if (!value.Contains("://", StringComparison.Ordinal))
+        {
+            if (value.StartsWith('/'))
+                return CombineBase(value);
+
+            if (value.StartsWith("uploads/", StringComparison.OrdinalIgnoreCase))
+                return CombineBase("/" + value);
+
+            if (LooksLikeHostPath(value))
+                value = "https://" + value;
+            else
+                return value;
+        }
+
+        if (!Uri.TryCreate(value, UriKind.Absolute, out var uri)
+            || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+        {
+            return value;
+        }
+
+        if (ShouldServeFromApi(uri))
+            return RewriteToBase(uri);
+
+        return uri.AbsoluteUri;
+    }
+
+    private string CombineBase(string path) =>
+        BaseUrl.TrimEnd('/') + (path.StartsWith('/') ? path : "/" + path);
+
+    private string RewriteToBase(Uri uri)
+    {
+        var current = new Uri(BaseUrl);
+        var builder = new UriBuilder(uri)
+        {
+            Scheme = current.Scheme,
+            Host = current.Host,
+            Port = current.Port
+        };
+        return builder.Uri.AbsoluteUri;
+    }
+
+    private static bool ShouldServeFromApi(Uri uri) =>
+        uri.AbsolutePath.StartsWith("/uploads/", StringComparison.OrdinalIgnoreCase)
+        || uri.Host is "localhost" or "127.0.0.1" or "10.0.2.2" or "0.0.0.0" or "::1";
+
+    private static bool LooksLikeHostPath(string value)
+    {
+        if (value.Contains(' ') || value.Contains('\\'))
+            return false;
+
+        var slash = value.IndexOf('/');
+        var host = slash >= 0 ? value[..slash] : value;
+        return host.Contains('.')
+            && !host.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase)
+            && !host.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase)
+            && !host.EndsWith(".png", StringComparison.OrdinalIgnoreCase)
+            && !host.EndsWith(".webp", StringComparison.OrdinalIgnoreCase);
+    }
+
     public event Action? Unauthorized;
 
     public MarketApi()

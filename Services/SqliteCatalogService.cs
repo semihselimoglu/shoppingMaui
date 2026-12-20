@@ -142,6 +142,10 @@ public class SqliteCatalogService : ICatalogService
         db.SaveChanges();
     }
 
+    public void Invalidate()
+    {
+    }
+
     public void SetProductActive(string id, bool isActive)
     {
         using var db = _dbFactory.CreateDbContext();

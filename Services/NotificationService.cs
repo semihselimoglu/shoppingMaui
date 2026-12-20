@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using ShoppingMaui.Helpers;
 using ShoppingMaui.Models;
 using ShoppingMaui.Services.Api;
 
@@ -22,9 +23,9 @@ public partial class NotificationService : ObservableObject
         _auth.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(AuthService.UserId) or null)
-                Load();
+                _ = Task.Run(Load);
         };
-        Load();
+        _ = Task.Run(Load);
     }
 
     // Order notifications are created server-side on order mutations; reload if current user is affected.
@@ -56,7 +57,7 @@ public partial class NotificationService : ObservableObject
             item.IsRead = true;
 
         if (_auth.UserId is not null)
-            _api.Post("api/notifications/read-all");
+            _ = Task.Run(() => _api.Post("api/notifications/read-all"));
 
         RefreshUnread();
     }
@@ -71,15 +72,17 @@ public partial class NotificationService : ObservableObject
 
     private void Load()
     {
-        Items.Clear();
-        if (_auth.UserId is not null)
+        var rows = _auth.UserId is null
+            ? []
+            : _api.Get<List<NotificationDto>>("api/notifications") ?? [];
+
+        UiThread.Invoke(() =>
         {
-            var rows = _api.Get<List<NotificationDto>>("api/notifications") ?? [];
+            Items.Clear();
             foreach (var row in rows)
                 Items.Add(Map(row));
-        }
-
-        RefreshUnread();
+            RefreshUnread();
+        });
     }
 
     private void RefreshUnread() => UnreadCount = Items.Count(item => !item.IsRead);

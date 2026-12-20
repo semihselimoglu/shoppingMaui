@@ -144,11 +144,18 @@ public partial class AdminCampaignsViewModel : ObservableObject
         };
     }
 
-    public void Reload()
+    public void Reload() => _ = ReloadAsync();
+
+    public async Task ReloadAsync()
     {
-        _discounts = _campaigns.GetDiscounts().ToList();
-        _banners = _campaigns.GetBanners().ToList();
-        _broadcasts = _campaigns.GetBroadcasts().ToList();
+        var data = await Task.Run(() => (
+            Discounts: _campaigns.GetDiscounts().ToList(),
+            Banners: _campaigns.GetBanners().ToList(),
+            Broadcasts: _campaigns.GetBroadcasts().ToList()
+        ));
+        _discounts = data.Discounts;
+        _banners = data.Banners;
+        _broadcasts = data.Broadcasts;
         Refresh();
     }
 
@@ -223,7 +230,7 @@ public partial class AdminCampaignsViewModel : ObservableObject
         {
             _editorKind = "banner";
             EditorTitle = "Yeni banner";
-            EditEyebrow = "Mahalle Market";
+            EditEyebrow = "Sanal Market";
             EditTitle = string.Empty;
             EditImageUrl = string.Empty;
             EditIsActive = _banners.All(item => !item.IsActive);

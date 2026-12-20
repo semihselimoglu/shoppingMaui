@@ -49,10 +49,12 @@ public partial class CourierOrdersViewModel : ObservableObject
         Refresh();
     }
 
-    public void Reload()
+    public void Reload() => _ = ReloadAsync();
+
+    public async Task ReloadAsync()
     {
         _orders.CourierOrders.CollectionChanged -= OnOrdersChanged;
-        _orders.ReloadCourier();
+        await Task.Run(() => _orders.ReloadCourier());
         _orders.CourierOrders.CollectionChanged += OnOrdersChanged;
         Refresh();
     }

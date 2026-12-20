@@ -30,7 +30,7 @@
                                VerticalOptions="Center" />
                     </Border>
                     <VerticalStackLayout Spacing="0" VerticalOptions="Center" IsVisible="{Binding IsSidebarExpanded}">
-                        <Label Text="Market Intelligence" FontFamily="MontserratSemiBold" FontSize="16" TextColor="{StaticResource OnPrimaryContainer}" />
+                        <Label Text="Sanal Market" FontFamily="MontserratSemiBold" FontSize="16" TextColor="{StaticResource OnPrimaryContainer}" />
                         <Label Text="Admin Panel" FontFamily="Inter" FontAttributes="Bold" FontSize="11" TextColor="{StaticResource OnPrimaryContainer}" Opacity="0.8" />
                     </VerticalStackLayout>
                 </HorizontalStackLayout>
@@ -353,7 +353,11 @@
                                            HorizontalOptions="Center"
                                            VerticalOptions="Center"
                                            IsVisible="{Binding HasEditImage, Converter={StaticResource InverseBoolConverter}}" />
-                                    <Image Source="{Binding EditImageUrl}" Aspect="AspectFill" IsVisible="{Binding HasEditImage}" />
+                                    <Image Source="{Binding EditImageUrl, Converter={StaticResource MediaUrlConverter}}"
+                                           Aspect="AspectFill"
+                                           WidthRequest="72"
+                                           HeightRequest="72"
+                                           IsVisible="{Binding HasEditImage}" />
                                 </Grid>
                             </Border>
                             <Button Text="Galeriden / kamera"
@@ -366,6 +370,10 @@
                                     HeightRequest="40"
                                     HorizontalOptions="Start"
                                     Padding="16,0" />
+                            <Entry Text="{Binding EditImageUrl}"
+                                   Placeholder="veya görsel adresi"
+                                   FontFamily="Inter"
+                                   FontSize="13" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Spacing="8">
                             <Label Text="İKON SEÇİMİ" FontFamily="Inter" FontAttributes="Bold" FontSize="11" TextColor="{StaticResource OnSurfaceVariant}" />

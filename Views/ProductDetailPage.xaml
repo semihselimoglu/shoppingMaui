@@ -30,7 +30,10 @@
                 <Border HeightRequest="240" Stroke="{StaticResource BorderSubtle}" StrokeThickness="1" BackgroundColor="{StaticResource SurfaceContainerLowest}">
                     <Border.StrokeShape><RoundRectangle CornerRadius="16" /></Border.StrokeShape>
                     <Grid>
-                        <Image Source="{Binding Product.ImageUrl}" Aspect="AspectFit" />
+                        <Image Source="{Binding Product.ImageUrl, Converter={StaticResource MediaUrlConverter}}"
+                               Aspect="AspectFit"
+                               HorizontalOptions="Fill"
+                               VerticalOptions="Fill" />
                         <Border IsVisible="{Binding Product.HasBadge}"
                                 Margin="12"
                                 Padding="8,4"

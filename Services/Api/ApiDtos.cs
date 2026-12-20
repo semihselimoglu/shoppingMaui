@@ -119,6 +119,7 @@ internal class CartItemDto
 {
     public string ProductId { get; set; } = string.Empty;
     public int Quantity { get; set; }
+    public ProductDto? Product { get; set; }
 }
 
 internal class CartDto
@@ -139,6 +140,7 @@ internal class PlaceOrderRequest
 
 internal class OrderLineDto
 {
+    public string ProductId { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public int Quantity { get; set; }
     public decimal Price { get; set; }

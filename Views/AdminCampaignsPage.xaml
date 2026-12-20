@@ -30,7 +30,7 @@
                                VerticalOptions="Center" />
                     </Border>
                     <VerticalStackLayout Spacing="0" VerticalOptions="Center" IsVisible="{Binding IsSidebarExpanded}">
-                        <Label Text="Market Intelligence" FontFamily="MontserratSemiBold" FontSize="16" TextColor="{StaticResource OnPrimaryContainer}" />
+                        <Label Text="Sanal Market" FontFamily="MontserratSemiBold" FontSize="16" TextColor="{StaticResource OnPrimaryContainer}" />
                         <Label Text="Admin Panel" FontFamily="Inter" FontAttributes="Bold" FontSize="11" TextColor="{StaticResource OnPrimaryContainer}" Opacity="0.8" />
                     </VerticalStackLayout>
                 </HorizontalStackLayout>
@@ -246,7 +246,11 @@
                                             <Border.StrokeShape>
                                                 <RoundRectangle CornerRadius="8" />
                                             </Border.StrokeShape>
-                                            <Image Source="{Binding ImageUrl}" Aspect="AspectFill" IsVisible="{Binding HasImage}" />
+                                            <Image Source="{Binding ImageUrl, Converter={StaticResource MediaUrlConverter}}"
+                                                   Aspect="AspectFill"
+                                                   WidthRequest="72"
+                                                   HeightRequest="48"
+                                                   IsVisible="{Binding HasImage}" />
                                         </Border>
                                         <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
                                             <Label Text="{Binding Eyebrow}" FontFamily="Inter" FontSize="11" TextColor="{StaticResource Outline}" />
@@ -418,9 +422,10 @@
                                 </VerticalStackLayout>
                                 <VerticalStackLayout Spacing="6">
                                     <Label Text="GÖRSEL" FontFamily="Inter" FontAttributes="Bold" FontSize="11" TextColor="{StaticResource OnSurfaceVariant}" />
-                                    <Image Source="{Binding EditImageUrl}"
+                                    <Image Source="{Binding EditImageUrl, Converter={StaticResource MediaUrlConverter}}"
                                            HeightRequest="96"
                                            Aspect="AspectFill"
+                                           HorizontalOptions="Fill"
                                            IsVisible="{Binding HasEditImage}" />
                                     <Button Text="Galeriden / kamera"
                                             Command="{Binding PickImageCommand}"

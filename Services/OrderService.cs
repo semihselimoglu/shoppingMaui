@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using ShoppingMaui.Helpers;
 using ShoppingMaui.Models;
 using ShoppingMaui.Services.Api;
 
@@ -10,26 +11,36 @@ public class OrderService
     private readonly MarketApi _api;
     private readonly AuthService _auth;
     private readonly NotificationService _notifications;
+    private readonly CartService _cart;
+    private readonly ICatalogService _catalog;
 
     public ObservableCollection<Order> Orders { get; } = [];
     public ObservableCollection<Order> AllOrders { get; } = [];
     public ObservableCollection<Order> CourierOrders { get; } = [];
 
-    public OrderService(MarketApi api, AuthService auth, NotificationService notifications)
+    public OrderService(MarketApi api, AuthService auth, NotificationService notifications, CartService cart, ICatalogService catalog)
     {
         _api = api;
         _auth = auth;
         _notifications = notifications;
+        _cart = cart;
+        _catalog = catalog;
         _auth.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(AuthService.UserId) or null)
             {
-                Load();
-                LoadCourier();
+                _ = Task.Run(() =>
+                {
+                    Load();
+                    LoadCourier();
+                });
             }
         };
-        Load();
-        LoadCourier();
+        _ = Task.Run(() =>
+        {
+            Load();
+            LoadCourier();
+        });
     }
 
     public Order? Place(
@@ -79,6 +90,8 @@ public class OrderService
         Orders.Insert(0, order);
         InsertAll(order);
         _notifications.AddReceived(order);
+        _catalog.Invalidate();
+        _cart.Reload();
         return order;
     }
 
@@ -151,6 +164,8 @@ public class OrderService
         var cancelled = Map(dto);
         Replace(existing, cancelled);
         _notifications.AddCancelled(cancelled);
+        _catalog.Invalidate();
+        _cart.Reload();
         return cancelled;
     }
 
@@ -176,6 +191,7 @@ public class OrderService
                 break;
             case OrderStatus.Cancelled:
                 _notifications.AddCancelled(updated);
+                _catalog.Invalidate();
                 break;
             case OrderStatus.DeliveryFailed:
                 _notifications.AddDeliveryFailed(updated);
@@ -189,29 +205,41 @@ public class OrderService
 
     public void ReloadAll()
     {
-        AllOrders.Clear();
-        foreach (var dto in _api.Get<List<OrderDto>>("api/orders/all") ?? [])
-            AllOrders.Add(Map(dto));
+        var rows = (_api.Get<List<OrderDto>>("api/orders/all") ?? []).Select(Map).ToList();
+        UiThread.Invoke(() =>
+        {
+            AllOrders.Clear();
+            foreach (var order in rows)
+                AllOrders.Add(order);
+        });
     }
 
     private void Load()
     {
-        Orders.Clear();
-        if (_auth.UserId is null)
-            return;
+        var rows = _auth.UserId is null
+            ? []
+            : (_api.Get<List<OrderDto>>("api/orders") ?? []).Select(Map).ToList();
 
-        foreach (var dto in _api.Get<List<OrderDto>>("api/orders") ?? [])
-            Orders.Add(Map(dto));
+        UiThread.Invoke(() =>
+        {
+            Orders.Clear();
+            foreach (var order in rows)
+                Orders.Add(order);
+        });
     }
 
     private void LoadCourier()
     {
-        CourierOrders.Clear();
-        if (!_auth.IsCourier || _auth.UserId is null)
-            return;
+        var rows = !_auth.IsCourier || _auth.UserId is null
+            ? []
+            : (_api.Get<List<OrderDto>>("api/orders/courier") ?? []).Select(Map).ToList();
 
-        foreach (var dto in _api.Get<List<OrderDto>>("api/orders/courier") ?? [])
-            CourierOrders.Add(Map(dto));
+        UiThread.Invoke(() =>
+        {
+            CourierOrders.Clear();
+            foreach (var order in rows)
+                CourierOrders.Add(order);
+        });
     }
 
     private void InsertAll(Order order)
@@ -257,7 +285,7 @@ public class OrderService
             list.RemoveAt(index);
     }
 
-    private static Order Map(OrderDto dto)
+    private Order Map(OrderDto dto)
     {
         var culture = new CultureInfo("tr-TR");
         return new Order
@@ -285,10 +313,11 @@ public class OrderService
             FailReason = dto.FailReason,
             Items = dto.Items.Select(line => new OrderLine
             {
+                ProductId = line.ProductId,
                 Name = line.Name,
                 Quantity = line.Quantity,
                 Price = line.Price,
-                ImageUrl = line.ImageUrl
+                ImageUrl = _api.MediaUrl(line.ImageUrl)
             }).ToList()
         };
     }

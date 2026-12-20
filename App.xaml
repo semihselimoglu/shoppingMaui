@@ -12,6 +12,7 @@
             </ResourceDictionary.MergedDictionaries>
             <converters:IntToBoolConverter x:Key="IntToBoolConverter" />
             <converters:InverseBoolConverter x:Key="InverseBoolConverter" />
+            <converters:MediaUrlConverter x:Key="MediaUrlConverter" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

@@ -15,10 +15,10 @@ public partial class CartPage : ContentPage
         BindingContext = viewModel;
     }
 
-    protected override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
         if (BindingContext is CartViewModel viewModel)
-            viewModel.Reload();
+            await viewModel.ReloadAsync();
     }
 }

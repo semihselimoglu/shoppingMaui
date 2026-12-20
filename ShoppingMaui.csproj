@@ -23,7 +23,7 @@
 		<NoWarn>$(NoWarn);XC0025</NoWarn>
 
 		<!-- Display name -->
-		<ApplicationTitle>Mahalle Market</ApplicationTitle>
+		<ApplicationTitle>Sanal Market</ApplicationTitle>
 
 		<!-- App Identifier -->
 		<ApplicationId>com.companyname.shoppingmaui</ApplicationId>

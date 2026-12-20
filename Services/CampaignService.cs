@@ -59,7 +59,7 @@ public class CampaignService
                 Id = item.Id,
                 Eyebrow = item.Eyebrow,
                 Title = item.Title,
-                ImageUrl = item.ImageUrl,
+                ImageUrl = _api.MediaUrl(item.ImageUrl),
                 IsActive = item.IsActive
             })
             .ToList();
@@ -69,9 +69,11 @@ public class CampaignService
         var active = _api.Get<BannerDto>("api/catalog/banner");
         return new PromoBanner
         {
-            Eyebrow = active?.Eyebrow ?? "Mahalle Market",
+            Eyebrow = string.IsNullOrWhiteSpace(active?.Eyebrow) || active.Eyebrow == "Mahalle Market"
+                ? "Sanal Market"
+                : active.Eyebrow,
             Title = active?.Title ?? "Taze ürünler kapına gelsin",
-            ImageUrl = active?.ImageUrl ?? string.Empty
+            ImageUrl = _api.MediaUrl(active?.ImageUrl)
         };
     }
 

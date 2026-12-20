@@ -148,10 +148,15 @@
                         <RoundRectangle CornerRadius="16" />
                     </Border.StrokeShape>
                     <Grid>
-                        <Image Source="{Binding Banner.ImageUrl}"
+                        <BoxView Color="{StaticResource PrimaryContainer}" />
+                        <Image Source="{Binding BannerImage}"
                                Aspect="AspectFill"
-                               IsVisible="{Binding Banner.HasImage}" />
-                        <BoxView Color="{StaticResource PrimaryContainer}" Opacity="0.72" />
+                               HeightRequest="160"
+                               HorizontalOptions="Fill"
+                               VerticalOptions="Fill"
+                               IsVisible="{Binding HasBannerImage}" />
+                        <BoxView Color="#9900450D"
+                                 IsVisible="{Binding HasBannerImage}" />
                         <VerticalStackLayout Padding="24" VerticalOptions="Center" Spacing="8">
                             <Border Padding="8,4"
                                     HorizontalOptions="Start"
@@ -250,7 +255,22 @@
                                             <Border.StrokeShape>
                                                 <RoundRectangle CornerRadius="20" />
                                             </Border.StrokeShape>
-                                            <Image Source="{Binding ImageUrl}" Aspect="AspectFill" />
+                                            <Grid>
+                                                <Label Text="{Binding IconGlyph}"
+                                                       FontFamily="MaterialIcons"
+                                                       FontSize="20"
+                                                       TextColor="{StaticResource Primary}"
+                                                       HorizontalOptions="Center"
+                                                       VerticalOptions="Center"
+                                                       IsVisible="{Binding ShowIcon}" />
+                                                <Image Source="{Binding ImageUrl, Converter={StaticResource MediaUrlConverter}}"
+                                                       Aspect="AspectFill"
+                                                       WidthRequest="40"
+                                                       HeightRequest="40"
+                                                       HorizontalOptions="Fill"
+                                                       VerticalOptions="Fill"
+                                                       IsVisible="{Binding HasImage}" />
+                                            </Grid>
                                         </Border>
                                     </Grid>
                                 </Border>

@@ -88,8 +88,10 @@
                                         <Border.StrokeShape>
                                             <RoundRectangle CornerRadius="8" />
                                         </Border.StrokeShape>
-                                        <Image Source="{Binding ImageUrl}"
-                                               Aspect="AspectFill" />
+                                        <Image Source="{Binding ImageUrl, Converter={StaticResource MediaUrlConverter}}"
+                                               Aspect="AspectFill"
+                                               WidthRequest="80"
+                                               HeightRequest="80" />
                                     </Border>
 
                                     <VerticalStackLayout Grid.Column="1"

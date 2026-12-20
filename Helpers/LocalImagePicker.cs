@@ -31,14 +31,23 @@ public static class LocalImagePicker
 
             var localPath = await SaveAsync(result);
             var api = IPlatformApplication.Current?.Services.GetService<MarketApi>();
-            if (api is not null)
+            if (api is null)
             {
-                var uploadedUrl = await api.UploadImageAsync(localPath);
-                if (!string.IsNullOrWhiteSpace(uploadedUrl))
-                    return uploadedUrl;
+                await Shell.Current.DisplayAlert("Görsel", "API bağlantısı yok. Görsel yüklenemedi.", "Tamam");
+                return null;
             }
 
-            return localPath;
+            var uploadedUrl = await api.UploadImageAsync(localPath);
+            if (!string.IsNullOrWhiteSpace(uploadedUrl))
+                return uploadedUrl;
+
+            await Shell.Current.DisplayAlert(
+                "Görsel",
+                string.IsNullOrWhiteSpace(api.LastError)
+                    ? "Görsel sunucuya yüklenemedi. API'nin çalıştığından emin olun."
+                    : api.LastError,
+                "Tamam");
+            return null;
         }
         catch (Exception ex)
         {

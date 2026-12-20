@@ -102,10 +102,14 @@ public partial class AdminProductsViewModel : ObservableObject
         };
     }
 
-    public void Reload()
+    public void Reload() => _ = ReloadAsync();
+
+    public async Task ReloadAsync()
     {
-        _all = _catalog.GetAllProducts().ToList();
-        LoadCategories();
+        var products = await Task.Run(() => _catalog.GetAllProducts().ToList());
+        var categories = await Task.Run(() => _catalog.GetCategories().ToList());
+        _all = products;
+        ApplyCategories(categories);
         Refresh();
     }
 
@@ -285,7 +289,9 @@ public partial class AdminProductsViewModel : ObservableObject
         Reload();
     }
 
-    private void LoadCategories()
+    private void LoadCategories() => ApplyCategories(_catalog.GetCategories().ToList());
+
+    private void ApplyCategories(IReadOnlyList<Category> categories)
     {
         var selectedFilterId = SelectedCategoryFilter?.Id ?? 0;
         var selectedEditId = SelectedEditCategory?.Id ?? 0;
@@ -293,7 +299,7 @@ public partial class AdminProductsViewModel : ObservableObject
         EditCategories.Clear();
         CategoryFilters.Add(new Category { Id = 0, Name = "Tüm Kategoriler" });
         EditCategories.Add(new Category { Id = 0, Name = "Kategori yok" });
-        foreach (var category in _catalog.GetCategories())
+        foreach (var category in categories)
         {
             CategoryFilters.Add(category);
             EditCategories.Add(category);

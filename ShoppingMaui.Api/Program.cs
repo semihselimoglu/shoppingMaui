@@ -76,7 +76,7 @@ using (var scope = app.Services.CreateScope())
 
 app.MapGet("/", () => Results.Ok(new
 {
-    name = "Mahalle Market API",
+    name = "Sanal Market API",
     health = "/api/health",
     database = "/api/health/db"
 }));
@@ -84,7 +84,7 @@ app.MapGet("/", () => Results.Ok(new
 app.MapGet("/api/health", () => Results.Ok(new
 {
     ok = true,
-    name = "Mahalle Market API"
+    name = "Sanal Market API"
 }));
 
 app.MapGet("/api/health/db", async (AppDbContext db) =>

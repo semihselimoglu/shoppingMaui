@@ -68,10 +68,12 @@ public partial class AdminOrdersViewModel : ObservableObject
         };
     }
 
-    public void Reload()
+    public void Reload() => _ = ReloadAsync();
+
+    public async Task ReloadAsync()
     {
         _orders.AllOrders.CollectionChanged -= OnOrdersChanged;
-        _orders.ReloadAll();
+        await Task.Run(() => _orders.ReloadAll());
         _orders.AllOrders.CollectionChanged += OnOrdersChanged;
         Refresh();
     }

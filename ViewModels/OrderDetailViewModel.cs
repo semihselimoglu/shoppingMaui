@@ -64,7 +64,7 @@ public partial class OrderDetailViewModel : ObservableObject, IQueryAttributable
         {
             await Shell.Current.DisplayAlert(
                 "İptal edilemedi",
-                "Sipariş yola çıktığı için artık iptal edilemez.",
+                "Bu sipariş artık iptal edilemez.",
                 "Tamam");
             Order = _orders.Find(Order.Number);
             NotifyOrderFlags();
@@ -74,6 +74,10 @@ public partial class OrderDetailViewModel : ObservableObject, IQueryAttributable
         Order = updated;
         CancelReason = string.Empty;
         NotifyOrderFlags();
+        await Shell.Current.DisplayAlert(
+            "Sipariş iptal edildi",
+            "Ürünler sepete geri alındı. Düzenleyip yeniden sipariş verebilirsiniz.",
+            "Tamam");
     }
 
     partial void OnOrderChanged(Order? value) => NotifyOrderFlags();

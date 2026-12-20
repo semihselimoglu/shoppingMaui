@@ -79,9 +79,11 @@ public partial class AdminCategoriesViewModel : ObservableObject
         };
     }
 
-    public void Reload()
+    public void Reload() => _ = ReloadAsync();
+
+    public async Task ReloadAsync()
     {
-        _all = _catalog.GetAllCategories().ToList();
+        _all = (await Task.Run(() => _catalog.GetAllCategories())).ToList();
         Refresh();
     }
 

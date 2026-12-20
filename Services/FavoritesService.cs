@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using ShoppingMaui.Helpers;
 using ShoppingMaui.Models;
 using ShoppingMaui.Services.Api;
 
@@ -22,9 +23,9 @@ public partial class FavoritesService : ObservableObject
         _auth.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(AuthService.UserId) or null)
-                Load();
+                _ = Task.Run(Load);
         };
-        Load();
+        _ = Task.Run(Load);
     }
 
     public bool Contains(string productId) =>
@@ -43,11 +44,19 @@ public partial class FavoritesService : ObservableObject
         if (_auth.UserId is null || Contains(product.Id))
             return;
 
-        if (!_api.Post($"api/favorites/{Uri.EscapeDataString(product.Id)}"))
-            return;
-
         Items.Insert(0, product);
         Count = Items.Count;
+        _ = Task.Run(() =>
+        {
+            if (_api.Post($"api/favorites/{Uri.EscapeDataString(product.Id)}"))
+                return;
+
+            UiThread.Invoke(() =>
+            {
+                Items.Remove(product);
+                Count = Items.Count;
+            });
+        });
     }
 
     public void Remove(Product product)
@@ -55,32 +64,32 @@ public partial class FavoritesService : ObservableObject
         if (_auth.UserId is null)
             return;
 
-        if (!_api.Delete($"api/favorites/{Uri.EscapeDataString(product.Id)}"))
-            return;
-
         var match = Items.FirstOrDefault(item => item.Id == product.Id);
         if (match is not null)
             Items.Remove(match);
 
         Count = Items.Count;
+        _ = Task.Run(() => _api.Delete($"api/favorites/{Uri.EscapeDataString(product.Id)}"));
     }
 
     public void Reload() => Load();
 
     private void Load()
     {
-        Items.Clear();
-        if (_auth.UserId is not null)
+        var rows = _auth.UserId is null
+            ? []
+            : _api.Get<List<ProductDto>>("api/favorites") ?? [];
+
+        UiThread.Invoke(() =>
         {
-            var rows = _api.Get<List<ProductDto>>("api/favorites") ?? [];
+            Items.Clear();
             foreach (var row in rows)
                 Items.Add(MapProduct(row));
-        }
-
-        Count = Items.Count;
+            Count = Items.Count;
+        });
     }
 
-    private static Product MapProduct(ProductDto item) => new()
+    private Product MapProduct(ProductDto item) => new()
     {
         Id = item.Id,
         CategoryId = item.CategoryId,
@@ -91,7 +100,7 @@ public partial class FavoritesService : ObservableObject
         Unit = item.Unit,
         Price = item.Price,
         OriginalPrice = item.OriginalPrice,
-        ImageUrl = item.ImageUrl,
+        ImageUrl = _api.MediaUrl(item.ImageUrl),
         Badge = item.Badge,
         IsDiscountBadge = item.IsDiscountBadge,
         Stock = item.Stock,

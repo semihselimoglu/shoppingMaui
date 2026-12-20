@@ -15,11 +15,11 @@ public partial class AdminProductsPage : ContentPage
         BindingContext = viewModel;
     }
 
-    protected override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
         if (BindingContext is AdminProductsViewModel viewModel)
-            viewModel.Reload();
+            await viewModel.ReloadAsync();
     }
 
     protected override void OnSizeAllocated(double width, double height)
