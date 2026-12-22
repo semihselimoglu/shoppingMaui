@@ -149,14 +149,14 @@
                     </Border.StrokeShape>
                     <Grid>
                         <BoxView Color="{StaticResource PrimaryContainer}" />
-                        <Image Source="{Binding BannerImage}"
+                        <Image Source="{Binding Banner.ImageUrl, Converter={StaticResource MediaUrlConverter}}"
                                Aspect="AspectFill"
                                HeightRequest="160"
                                HorizontalOptions="Fill"
                                VerticalOptions="Fill"
-                               IsVisible="{Binding HasBannerImage}" />
+                               IsVisible="{Binding Banner.HasImage}" />
                         <BoxView Color="#9900450D"
-                                 IsVisible="{Binding HasBannerImage}" />
+                                 IsVisible="{Binding Banner.HasImage}" />
                         <VerticalStackLayout Padding="24" VerticalOptions="Center" Spacing="8">
                             <Border Padding="8,4"
                                     HorizontalOptions="Start"

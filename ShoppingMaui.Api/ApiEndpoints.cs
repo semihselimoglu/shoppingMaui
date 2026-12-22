@@ -1470,7 +1470,7 @@ public static class ApiEndpoints
         OrderStatus.OnTheWay => current is OrderStatus.New or OrderStatus.Preparing or OrderStatus.DeliveryFailed,
         OrderStatus.Delivered => current is OrderStatus.OnTheWay,
         OrderStatus.DeliveryFailed => current is OrderStatus.OnTheWay,
-        OrderStatus.Cancelled => current is not OrderStatus.Delivered and not OrderStatus.Cancelled,
+        OrderStatus.Cancelled => current is not OrderStatus.Cancelled,
         _ => false
     };
 

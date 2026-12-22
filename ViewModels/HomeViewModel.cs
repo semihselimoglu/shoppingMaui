@@ -28,14 +28,6 @@ public partial class HomeViewModel : ObservableObject
     [ObservableProperty]
     public partial PromoBanner Banner { get; set; } = new();
 
-    [ObservableProperty]
-    public partial ImageSource? BannerImage { get; set; }
-
-    public bool HasBannerImage => BannerImage is not null;
-
-    partial void OnBannerImageChanged(ImageSource? value) =>
-        OnPropertyChanged(nameof(HasBannerImage));
-
     public ObservableCollection<CategoryChip> Chips { get; } = [];
     public ObservableCollection<Product> CampaignProducts { get; } = [];
     public ObservableCollection<Category> Categories { get; } = [];
@@ -87,8 +79,6 @@ public partial class HomeViewModel : ObservableObject
             await Task.WhenAll(bannerTask, categoriesTask, campaignsTask, frequentTask, notificationsTask);
 
             Banner = bannerTask.Result;
-            BannerImage = await Helpers.MediaImages.LoadAsync(Banner.ImageUrl);
-            OnPropertyChanged(nameof(HasBannerImage));
             var categories = categoriesTask.Result;
 
             Chips.Clear();

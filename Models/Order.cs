@@ -66,7 +66,7 @@ public class Order
     public bool CanMarkPreparing => Status is OrderStatus.New;
     public bool CanDispatch => Status is OrderStatus.New or OrderStatus.Preparing or OrderStatus.DeliveryFailed;
     public bool CanMarkDelivered => Status is OrderStatus.OnTheWay;
-    public bool CanAdminCancel => Status is not OrderStatus.Delivered and not OrderStatus.Cancelled;
+    public bool CanAdminCancel => Status is not OrderStatus.Cancelled;
     public bool CanCourierComplete => Status is OrderStatus.OnTheWay;
 
     public string StatusLabel => Status switch
